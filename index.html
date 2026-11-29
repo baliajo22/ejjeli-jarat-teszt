@@ -4108,7 +4108,7 @@ function workCard(){ if(!state) return ''; const W=state.work, noCoffee=state.qu
   if(state.active) return '';
   const r=workRate(), j=workJob();
   return `<section class="card work-card ${noCoffee?'hot':''}"><span class="label">${ic('coin')}${noCoffee?'Elfogyott a kávé? Vállalj műszakot!':'Műszak'}</span>
-    <h3 style="margin:2px 0">${esc(j[0])}</h3><p class="muted" style="margin:0 0 8px">${esc(j[1])} Óránként <b>${fmt(r)} Ft</b>, kávé nélkül. Amíg dolgozol, nem vállalhatsz küldetést.</p>
+    <h3 style="margin:2px 0">${esc(j[0])}</h3><p class="muted" style="margin:0 0 8px"><span>${esc(j[1])}</span> <span>${HT(`Óránként <b>${fmt(r)} Ft</b>, kávé nélkül. Amíg dolgozol, nem vállalhatsz küldetést.`,`<b>${fmt(r)} Ft</b> per hour, no coffee needed. While you work, you can't take jobs.`)}</span></p>
     <div class="work-pick"><input type="range" id="workh" min="1" max="${WORK_MAX_H}" step="1" value="${WORK_PICK}" aria-label="Órák száma" data-rate="${r}">
       <div class="row between work-sum"><span><b class="mono" id="workhv">${WORK_PICK}</b> óra</span><b class="mono work-pay">+<span id="workpay">${fmt(r*WORK_PICK)}</span> Ft</b></div>
       <button class="btn primary" data-act="workstart">${ic('clock')}Munkába állok</button></div></section>`; }
