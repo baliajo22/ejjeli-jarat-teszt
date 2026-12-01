@@ -4303,6 +4303,7 @@ function cehCols(){ if(view!=='ceh'||typeof matchMedia!=='function'||!matchMedia
     if(e===head){ phase=1; B.appendChild(e); continue; }
     if(!phase){ A.appendChild(e); continue; }
     if(e.matches('.seg')){ B.insertBefore(e,head); continue; }
+    if(e.matches('.gw-card')){ A.appendChild(e); continue; }   // a folyamatban lévő harcok balra, a jelenet alá
     if(guildTab==='fejlesztes'&&first){ first=false; B.appendChild(e); continue; }
     R.appendChild(e); }
   m.innerHTML=''; m.appendChild(C); foot.forEach(f=>m.appendChild(f)); }
