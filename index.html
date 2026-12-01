@@ -2763,7 +2763,7 @@ function renderMemberGuild(){
   const {g,leader}=mg, L=leader.guildLadder||[], myI=L.findIndex(e=>e.me), rank=myI+1;
   let html=gHead(g,{member:true,rank,ladLen:L.length,treasury:g.treasury+pendingDonations()})+gTabs();
   const off=isOfficer();
-  if(guildTab==='fejlesztes') return html+renderGuildUpg(g,true,off)+contribList(g);
+  if(guildTab==='fejlesztes') return html+renderGuildUpg(g,true,off);
   if(guildTab==='chat') return html+chatBox();
   if(guildTab==='boss') return html+raidCard();
   if(guildTab==='harc'&&off) return html+renderGuildWar();
