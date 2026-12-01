@@ -1853,7 +1853,8 @@ main.wrap:has(>.ach-grid){column-count:1!important;max-width:1200px!important}
 .ach-grid>.card{margin:0!important}
 .ach-h{display:flex;gap:12px;align-items:center}
 .ach-h>div{display:flex;flex-direction:column}
-.ach-e{font-size:30px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.06);flex:none}
+.ach-e img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.ach-e{font-size:30px;width:56px;height:56px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.06);flex:none}
 .ach-pips{display:flex;gap:6px;margin:10px 0 6px}
 .ach-pips i{flex:1;height:8px;border-radius:6px;background:rgba(255,255,255,.08)}
 .ach-pips i.on{background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent)}
@@ -4165,7 +4166,7 @@ function renderEred(){ const st=state, pts=st.achPts||achPtsOf(st), n=achCount(s
   if(T.length) html+=`<section class="card"><span class="label">${ic('trophy')}Megjelenített cím</span><p class="note" style="margin:4px 0 8px">Ez látszik a neved alatt, mások is ezt látják.</p><div class="row" style="gap:6px;flex-wrap:wrap">${T.map(t=>`<button class="chip ach-title ${curTitle(st)===t?'on':''}" data-act="titlesel" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></section>`;
   html+=`<div class="ach-grid">`;
   for(const a of ACH){ const v=achVal(st,a), t=Math.min(5,(st.ach||{})[a.k]||0), nx=a.t[t], prev=t?a.t[t-1]:0, pct=t>=5?100:Math.max(0,Math.min(100,(v-prev)/(nx-prev)*100));
-    html+=`<section class="card ach ${t?'t'+t:''}"><div class="ach-h"><span class="ach-e">${a.e}</span><div><b>${a.n}</b><span class="note">${a.d}</span></div></div>
+    html+=`<section class="card ach ${t?'t'+t:''}"><div class="ach-h"><span class="ach-e"><img src="ach/${a.k}.webp" alt="" loading="lazy" onerror="this.replaceWith('${a.e}')"></span><div><b>${a.n}</b><span class="note">${a.d}</span></div></div>
       <div class="ach-pips">${ACH_TIERS.map(([nm,c],i)=>`<i title="${nm}: ${fmt(a.t[i])}" class="${i<t?'on':''}" style="--c:${c}"></i>`).join('')}</div>
       <div class="ach-bar"><i style="width:${pct}%;background:${t>=5?ACH_TIERS[4][1]:ACH_TIERS[t][1]}"></i></div>
       <div class="row between ach-foot"><span class="mono">${fmt(v)}${t<5?` / ${fmt(nx)}`:''}</span><span class="note">${t>=5?'<b style="color:#c58bff">Legendás ✓</b>':`Következő: <b style="color:${ACH_TIERS[t][1]}">${ACH_TIERS[t][0]}</b>`}</span></div>
