@@ -609,6 +609,10 @@ small.up{color:var(--ok)} small.down{color:var(--bad)} small.eq{color:var(--mute
 .boss-head{display:flex;gap:14px;align-items:flex-start}
 .boss-port{width:92px;height:92px;flex:none}
 .boss-big{flex-direction:column;align-items:center;text-align:center;gap:0}
+.boss-info h2{margin:4px 0 6px;font-size:24px}.boss-info p{margin:0}
+.boss-big .boss-nm{margin:6px 0 0!important;font-size:20px!important}
+main.wrap:has(>.deep-grid.g3){column-count:1!important;max-width:1560px!important}
+@media (min-width:1100px){.deep-grid.g3{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr)!important}}
 .boss-big h2{font-size:26px!important}
 .boss-big p{max-width:520px}
 .boss-big .boss-port{width:min(100%,300px);height:auto;aspect-ratio:1;margin:12px auto 4px;border-radius:20px;box-shadow:0 0 40px rgba(236,101,82,.25)}
@@ -3341,7 +3345,7 @@ function openAppHow(){ const ios=IS_IOS;
   <button class="btn primary" data-act="closemg">Értem</button></div></div>`; }
 function addHelpBtn(){ addGuestBar(); guestPingMaybe(); addAppHint(); if(!state||!HELP[helpKey()]) return;
   if(view==='karakter'){ const col=document.querySelectorAll('.doll .doll-col')[1]; if(col&&!col.querySelector('.help-btn')){ const b=document.createElement('button'); b.className='help-btn help-inline'; b.dataset.act='help'; b.setAttribute('aria-label',HT('Segítség','Help')); b.title=HT('Segítség','Help'); b.textContent='?'; col.appendChild(b); } return; }
-  const host=$('main.wrap .scene')||$('main.wrap > section'); if(!host||host.querySelector('.help-btn')) return;
+  const host=$('main.wrap .scene')||$('main.wrap > section')||$('main.wrap .deep-col > section'); if(!host||host.querySelector('.help-btn')) return;
   host.classList.add('has-help'); const b=document.createElement('button'); b.className='help-btn'; b.dataset.act='help'; b.setAttribute('aria-label',HT('Segítség','Help')); b.title=HT('Segítség','Help'); b.textContent='?'; host.appendChild(b); }
 
 /* ================= albérlet (lakás): élesben a 40. szinttől, a tesztoldalon azonnal ================= */
@@ -3836,13 +3840,13 @@ function deepBoardHtml(){
   return `</div><div class="deep-col"><section class="card deep-board"><span class="label">${ic('trophy')}Legmélyebbre jutottak</span><p class="note" style="margin:4px 0 0">Ki hányadik emeletig jutott le a Mélységben.</p><div class="ladder" style="margin-top:8px">${B.map((r,i)=>`${i&&r.rank-B[i-1].rank>1?'<div class="lad-gap">···</div>':''}<div class="lad-row ${r.me?'me':''}" ${r.key&&!r.me?`role="button" tabindex="0" data-act="inspect" data-id="${r.key}"`:''}><span class="lad-rank r${r.rank<=3?r.rank:0}">${r.rank}</span>${portrait(artOf(r.cls,r.sex||'m',r.name),'lad-port')}<span class="lad-name">${esc(r.name)}<span class="lad-lvl mono">${r.level}. szint</span></span><b class="mono">${r.best?r.best+'. em.':'–'}</b></div>`).join('')}</div></section></div></div>`;
 }
 function renderDeep(){
-  let html=`${kazBar()}<div class="deep-grid"><div class="deep-col"><section class="scene deep-scene"><span class="label">${ic('down')}A város legalja</span><h2>A Mélység</h2><p>A város alatt is van még lejjebb. A Mélységnek nincs alja: minden emelet erősebb az előzőnél, minden tizediken egy főgonosz vár. Te meddig jutsz le?</p></section>`;
+  let html=`${kazBar()}<div class="deep-grid ${state.level>=DEEP_LVL?'g3':''}"><div class="deep-col"><section class="scene deep-scene"><span class="label">${ic('down')}A város legalja</span><h2>A Mélység</h2><p>A város alatt is van még lejjebb. A Mélységnek nincs alja: minden emelet erősebb az előzőnél, minden tizediken egy főgonosz vár. Te meddig jutsz le?</p></section>`;
   if(state.level<DEEP_LVL) return html+`<section class="card lock-card">${ic('lock')}<div><h3>A ${DEEP_LVL}. szinten nyílik meg</h3><p class="muted">Még ${DEEP_LVL-state.level} szintet kell lépned. Akkor lemerülhetsz: végtelen emelet, minden tizediken főgonosz, különleges tárgyak, pogácsa és címek.</p></div></section>`+deepBoardHtml();
   const D=deepSt(), f=D.f, left=Math.max(0,(state.dungeonReadyAt||0)-now()), x=deepFoe(f);
   const nextT=DEEP_TITLES.find(t=>D.best<t[0]);
   html+=`<section class="card deep-card"><div class="deep-stats"><div><b class="mono">${f}.</b><span>Következő emelet</span></div><div><b class="mono">${D.best}</b><span>Legmélyebb</span></div><div><b class="mono">${left?fmtTime(left):'Most'}</b><span>Következő lejutás</span></div></div>
     ${nextT?`<div class="note" style="text-align:center;margin-top:6px">${ic('trophy')}${nextT[0]}. emeletnél: „${nextT[1]}” cím</div>`:''}</section>`;
-  html+=`<section class="card dung deep ${x.boss?'deep-boss':''}"><div class="dung-next deep-big">${portrait(ENEMY_ART[x.art],'deep-port')}<div><div class="label">${f}. emelet${x.boss?' · főgonosz':''}</div><div class="item-name">${esc(x.name)}</div>
+  html+=`</div><div class="deep-col"><section class="card dung deep ${x.boss?'deep-boss':''}"><div class="dung-next deep-big">${portrait(ENEMY_ART[x.art],'deep-port')}<div><div class="label">${f}. emelet${x.boss?' · főgonosz':''}</div><div class="item-name">${esc(x.name)}</div>
     <div class="item-stats"><span>${x.level}. szint · ${CLASSES[x.cls].name}</span></div></div></div><div class="q-rewards"><span class="rw rw-gold">${ic('coin')}<b>+${fmt(x.gold)}</b> Ft</span><span class="rw rw-xp">${ic('xp')}<b>+${fmt(x.xp)}</b> XP</span>${x.boss?`<span class="rw rw-spec">${ic('box')}<b>Különleges</b> tárgy</span><span class="rw rw-pog">${pogIc()}<b>+1</b></span>`:`<span class="rw rw-item">${ic('box')}<b>${Math.round(FLOOR_DROP*100)}%</b> tárgy</span>`}</div>
     ${state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`<button class="btn dung-btn pog-btn" data-act="deepgo" data-pog="1" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Lemerülök most · 1 pogácsa</button>`:`<button class="btn primary dung-btn" data-act="deepgo">${ic('down')}Lemerülök</button>`}</section>`;
   html+=deepBoardHtml();
@@ -4771,21 +4775,21 @@ function bossReady(){ if(!state||state.level<1) return false; const B=bossBoard(
 function renderBoss(){
   const B=cityBoss(), board=bossBoard(), b=bossDay(), free=BOSS_FREE-b.used, paid=BOSS_PAID-b.paid, wk=weekKey(), claimed=(state.bossClaimed||{})[wk];
   const pct=Math.max(0,board.hp/board.max*100), me=board.meIdx>=0?board.rows[board.meIdx]:null;
-  let html=kazBar()+`<section class="card boss-card ${board.dead?'dead':''}"><div class="boss-head boss-big"><span class="label">${ic('pin')}A heti városi főgonosz</span><h2>${esc(B.name)}</h2><p class="muted">${esc(B.desc)}</p>${portrait(ENEMY_ART[B.art],'boss-port')}</div>
-    <div class="boss-hp"><i style="width:${pct}%"></i><span class="mono">${board.dead?'LEGYŐZVE!':`${fmt(board.hp)} / ${fmt(board.max)}`}</span></div>
-    ${board.dead?'':`<div class="boss-hit"><div class="note">${ic('fight')}Csapások ma: ${free>0?`<b>${free}/${BOSS_FREE}</b> ingyen`:`ingyen elfogyott · pogácsáért még <b>${paid}/${BOSS_PAID}</b>`}</div>
-      ${free>0?`<button class="btn primary big" data-act="bosshit">${ic('fight')}Lecsapok</button>`:`<button class="btn pog-btn big" data-act="bosshit" data-pog="1" ${paid<=0||(state.pog||0)<1?'disabled':''}>${pogIc()}1 · Lecsapok</button>`}</div>`}
-    <div class="row between note"><span>${ic('user')} ${board.rows.length} hős harcol ellene</span><span>${ic('clock')} még ${fmtLeft(weekLeft())}</span></div></section>`;
+  let html=kazBar()+`<div class="deep-grid g3"><div class="deep-col"><section class="card boss-info"><span class="label">${ic('pin')}A heti városi főgonosz</span><h2>${esc(B.name)}</h2><p class="muted">${esc(B.desc)}</p><div class="row between note" style="margin-top:10px"><span>${ic('user')} ${board.rows.length} hős harcol ellene</span><span>${ic('clock')} még ${fmtLeft(weekLeft())}</span></div></section>`;
   if(board.dead){
     if(me&&!claimed){ const r=bossReward(board.meIdx); html+=`<section class="card boss-win"><h3>${ic('trophy')}A város győzött!</h3><p>A ${board.meIdx+1}. lettél a sebzési listán. A jutalmad: <b>Heti láda</b>, <b>+${r.pog} pogácsa</b> és <b>${fmt(r.gold)} Ft</b>.</p><button class="btn primary" data-act="bossclaim" style="width:100%">Jutalom átvétele</button></section>`; }
     else html+=`<section class="card"><p class="muted" style="margin:0">${me?'Átvetted a jutalmad. Hétfőn új főgonosz érkezik.':'Ezen a héten lemaradtál. Hétfőn új főgonosz érkezik, akkor szállj be te is!'}</p></section>`;
   }
-  html+=`<section class="card"><div class="row between" style="margin-bottom:8px"><span class="label">${ic('trophy')}Sebzési lista</span>${me?`<span class="note">te: ${board.meIdx+1}. · ${fmt(me.dmg)}</span>`:''}</div><div class="ladder">`;
+  html+=`</div><div class="deep-col"><section class="card boss-card ${board.dead?'dead':''}"><div class="boss-head boss-big">${portrait(ENEMY_ART[B.art],'boss-port')}</div>
+    <div class="boss-hp"><i style="width:${pct}%"></i><span class="mono">${board.dead?'LEGYŐZVE!':`${fmt(board.hp)} / ${fmt(board.max)}`}</span></div>
+    ${board.dead?'':`<div class="boss-hit"><div class="note">${ic('fight')}Csapások ma: ${free>0?`<b>${free}/${BOSS_FREE}</b> ingyen`:`ingyen elfogyott · pogácsáért még <b>${paid}/${BOSS_PAID}</b>`}</div>
+      ${free>0?`<button class="btn primary big" data-act="bosshit">${ic('fight')}Lecsapok</button>`:`<button class="btn pog-btn big" data-act="bosshit" data-pog="1" ${paid<=0||(state.pog||0)<1?'disabled':''}>${pogIc()}1 · Lecsapok</button>`}</div>`}</section>`;
+  html+=`</div><div class="deep-col"><section class="card"><div class="row between" style="margin-bottom:8px"><span class="label">${ic('trophy')}Sebzési lista</span>${me?`<span class="note">te: ${board.meIdx+1}. · ${fmt(me.dmg)}</span>`:''}</div><div class="ladder">`;
   const show=new Set(board.rows.slice(0,10).map((_,i)=>i)); if(board.meIdx>=10) show.add(board.meIdx); let prev=-1;
   [...show].sort((a,b)=>a-b).forEach(i=>{ const r=board.rows[i]; if(i>prev+1) html+=`<div class="lad-gap">···</div>`; prev=i;
     html+=`<div class="lad-row pl-row ${r.me?'me':''}" data-act="inspect" data-id="${r.me?'me':r.cid?pkey(r.cid):r.key}" role="button" tabindex="0"><span class="lad-rank r${i<3?i+1:0}">${i+1}</span><span class="lad-pw">${portrait(artOf(r.cls,sexLook(r),r.name),frc(r.me?'me':r.cid,'lad-port'))}${petIc(r.me?'me':r.cid)}</span><span class="lad-name">${esc(r.name)}${r.me?' <em>te</em>':''}</span><span class="lad-lvl mono">${fmt(r.dmg)}</span></div>`; });
   if(!board.rows.length) html+=`<p class="muted">Még senki nem csapott le rá. Legyél te az első!</p>`;
-  html+=`</div></section><section class="card"><span class="label">${ic('box')}Ha a város legyőzi</span><p class="note" style="margin:6px 0 0">Mindenki, aki legalább egyszer lecsapott, kap egy <b>Heti ládát</b> és forintot. Pogácsa a helyezés szerint: 1. hely +10, 2–3. hely +5, 4–10. hely +3, mindenki más +1. Minden csapás után azonnal kapsz egy kis forintot és XP-t is. A jutalmat a hét végéig vedd át!</p></section>`;
+  html+=`</div></section><section class="card"><span class="label">${ic('box')}Ha a város legyőzi</span><p class="note" style="margin:6px 0 0">Mindenki, aki legalább egyszer lecsapott, kap egy <b>Heti ládát</b> és forintot. Pogácsa a helyezés szerint: 1. hely +10, 2–3. hely +5, 4–10. hely +3, mindenki más +1. Minden csapás után azonnal kapsz egy kis forintot és XP-t is. A jutalmat a hét végéig vedd át!</p></section></div></div>`;
   return html;
 }
 
