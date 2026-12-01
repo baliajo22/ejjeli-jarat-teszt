@@ -6425,7 +6425,11 @@ async function refSync(){ if(!SB||!ONLINE.user||!state||RF.busy) return; RF.busy
   catch(e){ RF.at=now(); } finally{ RF.busy=false; } }
 setInterval(()=>{ if(state&&ONLINE.user){ refSync(); giftClaim(); } },120000);
 /* ---------- gifts from the game's owner (gifts table): picked up once, with a notice ---------- */
-async function giftClaim(){ if(!SB||!ONLINE.user||!state||giftClaim.busy) return; giftClaim.busy=true; const cid=state.cid;
+async function achBackfill(){ if(!SB||!ONLINE.user||!state||state.lifeBf||achBackfill.busy) return; achBackfill.busy=true;
+  try{ const cid=state.cid, {data,error}=await SB.from('ach_backfill').select('life').eq('char_id',cid).maybeSingle();
+    if(!error&&state&&state.cid===cid){ const L=state.life||(state.life={}); if(data&&data.life) for(const [k,v] of Object.entries(data.life)){ const n=Math.floor(+v||0); if(n>(L[k]||0)) L[k]=n; }
+      state.lifeBf=1; save(); achCheck(); } }catch(e){ console.warn(e); } achBackfill.busy=false; }
+async function giftClaim(){ achBackfill(); if(!SB||!ONLINE.user||!state||giftClaim.busy) return; giftClaim.busy=true; const cid=state.cid;
   try{ await founderClaim(cid); const {data,error}=await SB.rpc('gift_claim',{cid}); if(error||!data) return; const g=Array.isArray(data)?data[0]:data;
     const pog=+((g&&g.pog)||0), gold=+((g&&g.gold)||0); if((!pog&&!gold)||!state||state.cid!==cid) return;
     state.pog=(state.pog||0)+pog; state.gold=(state.gold||0)+gold; save(); flushCloud(); if(!battle) render();
