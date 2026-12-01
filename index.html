@@ -409,6 +409,10 @@ main{flex:1;padding-block:16px calc(110px + env(safe-area-inset-bottom,0px));dis
 .dung-done{color:var(--ok)}
 .dung-next{display:grid;grid-template-columns:56px 1fr;gap:4px 12px;align-items:center;background:var(--panel);border-radius:10px;padding:10px}
 .dung-next .port{width:56px;height:56px}
+.dung-next.dn-big{grid-template-columns:120px 1fr;gap:4px 16px}
+.dung-next.dn-big .port{width:120px;height:120px;border-radius:16px}
+.dung-next.dn-big .item-name{font-size:18px}
+@media (max-width:420px){.dung-next.dn-big{grid-template-columns:96px 1fr}.dung-next.dn-big .port{width:96px;height:96px}}
 .dung-next>div{min-width:0}
 .dung-btn{grid-column:1/-1;margin-top:6px}
 .map{position:relative;aspect-ratio:3/4;max-width:100%;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#171a2c;box-shadow:0 16px 40px rgba(0,0,0,.35)}
@@ -5215,7 +5219,7 @@ function dungCard(d,left){
   else if(done) html+=`<div class="dung-done">${ic('trophy')}${d.dawn?'Legyőzted, a hajnal itt is győzött.':`A főgonosz legyőzve, megszerezted az óra egy darabját.`}</div>`;
   else {
     const f=dungeonFoe(d,fl);
-    html+=`<div class="dung-next">${portrait(ENEMY_ART[d.art[fl]],d.dawn?'dawn':'')}<div><div class="label">${fl+1}. emelet${fl===9?' · főgonosz':''}</div><div class="item-name">${esc(d.floors[fl])}</div>
+    html+=`<div class="dung-next dn-big">${portrait(ENEMY_ART[d.art[fl]],d.dawn?'dawn':'')}<div><div class="label">${fl+1}. emelet${fl===9?' · főgonosz':''}</div><div class="item-name">${esc(d.floors[fl])}</div>
       <div class="item-stats"><span>${f.level}. szint · ${CLASSES[f.cls].name}</span></div></div></div><div class="q-rewards"><span class="rw rw-gold">${ic('coin')}<b>+${fmt(f.gold)}</b> Ft</span><span class="rw rw-xp">${ic('xp')}<b>+${fmt(f.xp)}</b> XP</span>${f.boss?`<span class="rw rw-spec">${ic('box')}<b>Különleges</b> tárgy</span><span class="rw rw-pog">${pogIc()}<b>+${POG_BOSS}</b></span>`:`<span class="rw rw-item">${ic('box')}<b>${Math.round(FLOOR_DROP*100)}%</b> tárgy</span><span class="rw rw-spec"><b>${Math.round(SPECIAL_CHANCE*100)}%</b> különleges</span><span class="rw rw-pog">${pogIc()}<b>${Math.round(POG_RATE.floor*100)}%</b></span>`}</div>
       ${state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`<button class="btn dung-btn pog-btn" data-act="dungeon" data-pog="1" data-id="${d.id}" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Lemerülök most · 1 pogácsa</button>`:`<button class="btn primary dung-btn" data-act="dungeon" data-id="${d.id}">${ic('down')}Lemerülök</button>`}`;
   }
