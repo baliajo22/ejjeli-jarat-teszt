@@ -4294,7 +4294,7 @@ function kocsmaCols(){ if(view!=='kocsma'||typeof matchMedia!=='function'||!matc
   const bf=C.querySelector('.bf-card'); if(bf) L.appendChild(bf);
   const top=[...M.children].filter(e=>e.matches('.mg-group,figure.banner,.scene')); top.reverse().forEach(e=>M.prepend(e)); const wk=M.querySelector(':scope>.work-card'); if(wk) M.appendChild(wk);
   m.innerHTML=''; m.appendChild(C); foot.forEach(f=>m.appendChild(f)); }
-// gépen a céh oldala fix oszlopokban: bal = jelenet, közép = céh adatai + fülek (fejlesztésnél a kassza is), jobb = a fül tartalma
+// gépen a céh oldala fix oszlopokban: bal = jelenet, közép = fülek + céh adatai (fejlesztésnél a kassza is), jobb = a fül tartalma
 function cehCols(){ if(view!=='ceh'||typeof matchMedia!=='function'||!matchMedia('(min-width:1200px)').matches) return;
   const m=document.querySelector('main.wrap'); if(!m||m.querySelector('.ceh-cols')) return; const head=m.querySelector(':scope>.g-head-wrap'); if(!head) return;
   const C=document.createElement('div'); C.className='koc-cols ceh-cols'; const A=document.createElement('div'), B=document.createElement('div'), R=document.createElement('div'); [A,B,R].forEach(x=>{ x.className='kc'; C.appendChild(x); });
@@ -4302,7 +4302,7 @@ function cehCols(){ if(view!=='ceh'||typeof matchMedia!=='function'||!matchMedia
   for(const e of [...m.children]){ if(e.matches('.fb-mini')){ foot.push(e); continue; }
     if(e===head){ phase=1; B.appendChild(e); continue; }
     if(!phase){ A.appendChild(e); continue; }
-    if(e.matches('.seg')){ B.appendChild(e); continue; }
+    if(e.matches('.seg')){ B.insertBefore(e,head); continue; }
     if(guildTab==='fejlesztes'&&first){ first=false; B.appendChild(e); continue; }
     R.appendChild(e); }
   m.innerHTML=''; m.appendChild(C); foot.forEach(f=>m.appendChild(f)); }
