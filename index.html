@@ -4440,10 +4440,9 @@ function renderKarakter(){
       <div class="v">${s[k]}${bonus?`<small>+${bonus}</small>`:''}</div>
       <button class="btn small ${c.main===k?'primary':''}" data-act="train" data-s="${k}" ${state.gold<cost?'disabled':''}>+1 · ${cost} Ft</button></div>`;
   }
-  html+=`</section>`; const colB=html+skills;
+  html+=`</section>`; const colB=achCard()+html+skills;
   html=bagCard()+frames;
   html+=(typeof inviteCard==='function'?inviteCard():'');
-  html+=achCard();
   html+=`<section class="card row between"><div><div class="label">${ic('user')}Hőseid</div><div class="note">A mostani hősöd mentve marad, bármikor visszaléphetsz.</div></div><button class="btn small primary" data-act="switchchar">Karakterváltás</button></section>`;
   return `<div class="kar-cols"><div class="kc">${colA}</div><div class="kc">${colB}</div><div class="kc">${html}</div></div>`;
 }
