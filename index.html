@@ -1849,7 +1849,9 @@ html.winter .tabs .in{-webkit-backdrop-filter:none;backdrop-filter:none}
 .ach-title{cursor:pointer;border:0;font:inherit;font-weight:700;color:inherit}
 .ach-title.on{background:rgba(242,194,48,.18);color:#ffd75e;box-shadow:inset 0 0 0 1px rgba(242,194,48,.5)}
 .ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-main.wrap:has(>.ach-grid){column-count:1!important;max-width:1200px!important}
+main.wrap:has(>.ach-grid){column-count:1!important;max-width:1640px!important}
+@media(min-width:1280px){.ach-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}}
+@media(min-width:1500px){.ach-grid{grid-template-columns:repeat(5,1fr)}}
 .ach-grid>.card{margin:0!important}
 .ach-h{display:flex;gap:12px;align-items:center}
 .ach-h>div{display:flex;flex-direction:column}
