@@ -2992,7 +2992,7 @@ function newPlayer(name, cls){
 }
 /* new server: the server reset this hero to a bare level-1 copy; build a full fresh hero but keep who they are */
 function seasonFresh(s){ const prev=state; newPlayer(s.name,s.cls); const f=state; state=prev;
-  for(const k of ['cid','sex','look','rev','savedAt','founder']) if(s[k]!=null) f[k]=s[k];
+  for(const k of ['cid','sex','look','skin','skins','rev','savedAt','founder']) if(s[k]!=null) f[k]=s[k];
   f.season=2; delete f.reset2; return f; }
 function migrate(s){ if(s&&s.reset2) s=seasonFresh(s); if(s&&!s.sex) s.sex='m';
   if(!s) return s;
@@ -6346,7 +6346,7 @@ async function doOnlineDuel(id,pay){
   if(!sv.ok&&sv.missing) return doOnlineDuelLocal(id,pay);
   if(!sv.ok){ toast(sv.msg); return; }
   if(cool) spendPog(1);
-  const R=sv.data, oL=heroFighter(p0.data), me={...playerFighter(),...R.a}, o={...R.d,sex:oL.sex,frame:oL.frame||''}; me.art=artOf(me.cls,sexLook(state)); o.art=artOf(o.cls,o.sex,o.name);
+  const R=sv.data, oL=heroFighter(p0.data), me={...playerFighter(),...R.a}, o={...R.d,sex:oL.sex,frame:oL.frame||''}; me.art=artOf(me.cls,sexLook(state)); o.art=artOf(o.cls,sexLook(oL)||o.sex,o.name);
   const res={log:R.log,win:R.win}; let rw=''; track('arena',1); if(res.win) track('arena_win',1);
   if(res.win){ const g=Math.round((3+o.level*4)*goldMult()), x=Math.round(o.level*8*xpMult()); state.gold+=g; state.fame+=10; state.wins++; gainXp(x);
     rw=`<span class="chip">${ic('coin','ic-gold')}+${g} Ft</span><span class="chip">${ic('xp','ic-xp')}+${x} XP</span><span class="chip">${ic('fame','ic-fame')}+10 hírnév</span>`; }
@@ -6356,7 +6356,7 @@ async function doOnlineDuel(id,pay){
 async function doOnlineDuelLocal(id,pay){
   INSPECT=null; const p=ONLINE.players.find(x=>x.id===id); if(!p) return;
   if(state.arenaReadyAt>now()&&!(pay&&spendPog(1))) return;
-  const o=heroFighter(p.data); o.name=p.name; o.art=artOf(o.cls,o.sex,o.name);
+  const o=heroFighter(p.data); o.name=p.name; o.art=artOf(o.cls,sexLook(o)||o.sex,o.name);
   const me=playerFighter(), res=simulate(me,o); let rw=''; track('arena',1); if(res.win) track('arena_win',1);
   if(res.win){ const g=Math.round((3+o.level*4)*goldMult()), x=Math.round(o.level*8*xpMult()); state.gold+=g; state.fame+=10; state.wins++; gainXp(x);
     rw=`<span class="chip">${ic('coin','ic-gold')}+${g} Ft</span><span class="chip">${ic('xp','ic-xp')}+${x} XP</span><span class="chip">${ic('fame','ic-fame')}+10 hírnév</span>`; }
