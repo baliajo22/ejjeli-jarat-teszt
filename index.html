@@ -5706,16 +5706,16 @@ const XMAS_DUNG=[
    floors:['Hóemberrém','Jégtáncos kísértet','Forraltbor-szellem','Mézeskalács-manó','Jégcsap-denevér','Fenyőlidérc','Hólapátos troll','Árnyrénszarvas','Csengős manó','A Hóember Király']},
   {id:'x_krampusz',name:'Krampusz-éj a Vörösmarty téren',min:50,max:75,skin:'krampusz',p:.03,desc:'A karácsonyi vásár bezárt, de a bódék között csengők szólnak, és valaki virgácsot hoz.',
    floors:['Virgácsos ördögfióka','Zsákos kecsketroll','Láncos kísértet','Vásári boszorkány','Kecskefejű árny','Álarcos Perchta','Gonosz hóember','Fenyőtolvaj manók','Krampusz hírnöke','Krampusz']},
-  {id:'x_jeg',name:'A Jégpalota a Városligetben',min:75,max:999,skin:'jeg',p:.03,desc:'A műjégpálya alól egy egész palota nőtt ki. Odabent mindig mínusz húsz fok van.',
+  {id:'x_jeg',name:'A Jégpalota a Városligetben',min:75,max:120,rel:-10,skin:'jeg',p:.03,desc:'A műjégpálya alól egy egész palota nőtt ki. Odabent mindig mínusz húsz fok van.',
    floors:['Korcsolyás lovag','Fagyott vízköpő','Hóvihar-szellem','Jégfarkas','Dérlidérc','Tükörruhás dáma','Jéghattyú','Hópehelyraj','Sarki fény lidérce','A Jégkirálynő']}];
 XMAS_DUNG.forEach((d,j)=>{ d.art=d.floors.map((_,i)=>i<9?`img_${d.id}_${i}`:`img_x_boss_${j}`); d.art.forEach(k=>ENEMY_ART[k]=`<image href="boss/${k.slice(4)}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`); });
 function xmasSt(){ state.xmas=state.xmas||{}; return state.xmas; }
-function xmasFoe(d,fl){ const lv=Math.max(d.min,Math.min(d.max,state.level)), ref=DUNGEONS.filter(x=>!x.dawn).reduce((a,x)=>Math.abs(x.base-lv)<Math.abs(a.base-lv)?x:a), f=dungeonFoe(ref,fl);
-  return {...f, level:Math.min(d.max,lv+Math.floor(fl*.6)+(fl===9?2:0)), gold:Math.round(f.gold*(fl===9?.8:.5))}; }
+function xmasFoe(d,fl){ const lv=Math.max(d.min,Math.min(d.max,state.level+(d.rel||0))), ref=DUNGEONS.filter(x=>!x.dawn).reduce((a,x)=>Math.abs(x.base-lv)<Math.abs(a.base-lv)?x:a), f=dungeonFoe(ref,fl);
+  return {...f, level:d.rel?lv:Math.min(d.max,lv+Math.floor(fl*.6)+(fl===9?2:0)), gold:Math.round(f.gold*(fl===9?.8:.5))}; }
 function xmasDone(d){ return !!((state.xmasDone||{})[d.id]); }
 function xmasBtn(d,left,lbl){ return state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`<button class="btn dung-btn pog-btn big" data-act="xmasgo" data-pog="1" data-id="${d.id}" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Most · 1 pogácsa</button>`:`<button class="btn primary dung-btn big" data-act="xmasgo" data-id="${d.id}">${ic('fight')}${lbl}</button>`; }
 function xmasSkinNote(d){ const own=(state.skins||[]).includes(d.skin); return `<button class="skin-link" data-act="skinprev" data-k="${d.skin}" title="Megnézem a skint">${own?`<b style="color:#7be38f">✓ ${SKINS[d.skin].n} skin megvan</b>`:`<b>${Math.round(d.p*100)}%</b> esély a(z) <b>${SKINS[d.skin].n}</b> skinre`} ${ic('search')}</button>`; }
-function xmasCard(d,left){ const locked=state.level<d.min, done=xmasDone(d), fl=done?9:(xmasSt()[d.id]||0)%10, rng=`${d.min}${d.max<999?`–${d.max}`:'+'}. szint`;
+function xmasCard(d,left){ const locked=state.level<d.min, done=xmasDone(d), fl=done?9:(xmasSt()[d.id]||0)%10, rng=d.rel?`${d.min}. szinttől · ellenfelek a te szinted −10, legfeljebb ${d.max}`:`${d.min}–${d.max}. szint`;
   if(locked) return `<section class="card dung xmas locked"><div class="dung-head">${portrait(ENEMY_ART[d.art[9]],'')}<div><h3>${d.name}</h3><p class="muted">${d.desc}</p><div class="note">${rng}</div></div></div><div class="dung-lock">${ic('lock')}${d.min}. szinttől nyílik</div></section>`;
   const f=xmasFoe(d,fl);
   if(done) return `<section class="card dung xmas xmas-boss"><span class="label">${ic('fame')}${d.name}</span><div class="boss-head boss-big">${portrait(ENEMY_ART[d.art[9]],'boss-port')}</div><h2 class="xb-name">${esc(d.floors[9])}</h2><div class="note">${f.level}. szint · ${CLASSES[f.cls].name}</div>
