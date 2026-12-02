@@ -4617,7 +4617,7 @@ function renderKarakter(){
       <div class="doll-col">${DOLL_LEFT.map(dslot).join('')}<button class="look-edit" data-act="lookopen" title="Kinézet: nem, skin, cím" aria-label="Kinézet szerkesztése"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a1"/><stop offset="1" stop-color="#e2a42d"/></linearGradient></defs><path d="M4 20l1.2-4.6L15.6 5a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z" fill="url(#lkg)" stroke="#5a3a08" stroke-width="1.1" stroke-linejoin="round"/><path d="M14.2 6.4l3.4 3.4" stroke="#5a3a08" stroke-width="1.1"/><path d="M4 20l1.2-4.6 3.4 3.4z" fill="#2a1a05"/></svg></button></div>
       <div class="doll-center">
         ${livePortrait()}
-        <div><h2>${esc(state.name)}</h2>${founderBadge(state)}<div class="muted" style="font-size:13px">${state.level}. szintű ${c.name.toLowerCase()} · <span class="with-ic">${ic('fame','ic-fame')}${state.fame} hírnév</span></div>${(state.titles||[]).length?`<div class="title-chip">${ic('trophy')}${esc(curTitle(state))}</div>`:''}</div>
+        <div><h2>${esc(state.name)}</h2>${founderBadge(state)}<div class="muted" style="font-size:13px">${state.level}. szintű ${c.name.toLowerCase()} · <span class="with-ic">${ic('fame','ic-fame')}${state.fame} hírnév</span></div>${curTitle(state)?`<div class="title-chip">${ic('trophy')}${esc(curTitle(state))}</div>`:''}</div>
         <div class="wslot" data-drop="slot:fegyver" ${w?'data-tip="eq:fegyver"':''}><div class="drag-h" ${w?'data-drag="eq:fegyver"':''}>${w?itemTile(w):emptyTile('fegyver')}</div><div><div class="label">Fegyver</div>${w?`<div class="item-name r${w.rar}">${esc(w.name)}</div><div class="item-stats">${itemStats(w)}</div>`:'<div class="muted">Üres</div>'}</div></div>
       </div>
       <div class="doll-col">${DOLL_RIGHT.map(dslot).join('')}</div>
@@ -4794,11 +4794,11 @@ function withSeed(seed,fn){ let h=2166136261; for(const c of String(seed)) h=Mat
 function npcLook(e){ const lvl=entryLevel(e), o=state.arena.find(x=>x.id===e.id); return withSeed(e.id+':'+lvl,()=>{ const f=o?{...o,stats:{...o.stats}}:genFighter(e.name||'Ismeretlen',lvl,.96,e.cls||'kidobo'); const eq={}; for(const [sl] of SLOTS){ const r=Math.random(); eq[sl]=genItem(lvl,sl,f.cls,r<.1?3:r<.45?2:r<.85?1:0); } eq.fegyver={...eq.fegyver,min:f.wMin,max:f.wMax}; return {name:e.name||f.name,cls:f.cls,level:f.level,fighter:f,equip:eq,npc:true}; }); }
 const pkey=cid=>!cid?'':state&&cid===state.cid?'me':'p-'+cid;
 const pIns=cid=>cid?` data-act="inspect" data-id="${pkey(cid)}" role="button" tabindex="0"`:'';
-function inspectGeneric(cid){ const st=realData(cid); return st&&st.stats?{sex:sexLook(st)||'m',name:st.name,cls:st.cls,level:st.level,fighter:heroFighter(st),equip:st.equip||{},titles:st.titles,fame:st.fame,wins:st.wins,losses:st.losses,frame:st.frame,pet:st.pet}:null; }
+function inspectGeneric(cid){ const st=realData(cid); return st&&st.stats?{sex:sexLook(st)||'m',name:st.name,cls:st.cls,level:st.level,fighter:heroFighter(st),equip:st.equip||{},titles:st.titles,titleSel:st.titleSel,fame:st.fame,wins:st.wins,losses:st.losses,frame:st.frame,pet:st.pet}:null; }
 function inspectOf(key){
   if(key==='me') return {sex:sexLook(state),name:state.name,cls:state.cls,level:state.level,fighter:playerFighter(),equip:state.equip,titles:state.titles,titleSel:state.titleSel,frame:state.frame,pet:state.pet,me:true,home:homeOpen(state)?state.home:null};
-  if(key.startsWith('c-')){ const st=REAL[key.slice(2)]; if(st) return {sex:sexLook(st)||'m',name:st.name,cls:st.cls,level:st.level,fighter:heroFighter(st),equip:st.equip||{},titles:st.titles,fame:st.fame,wins:st.wins,losses:st.losses,frame:st.frame,pet:st.pet,duel:key,home:homeOpen(st)?homeOf(st):null}; }
-  if(key.startsWith('p-')&&typeof ONLINE!=='undefined'){ const p=ONLINE.players.find(x=>x.id===key.slice(2)); if(p){ const st=p.data; return {sex:sexLook(st)||'m',name:p.name,cls:p.cls,level:p.level,fighter:heroFighter(st),equip:st.equip||{},titles:st.titles,fame:st.fame,wins:st.wins,losses:st.losses,frame:st.frame,pet:st.pet,rating:p.rating,pduel:p.id}; } }
+  if(key.startsWith('c-')){ const st=REAL[key.slice(2)]; if(st) return {sex:sexLook(st)||'m',name:st.name,cls:st.cls,level:st.level,fighter:heroFighter(st),equip:st.equip||{},titles:st.titles,titleSel:st.titleSel,fame:st.fame,wins:st.wins,losses:st.losses,frame:st.frame,pet:st.pet,duel:key,home:homeOpen(st)?homeOf(st):null}; }
+  if(key.startsWith('p-')&&typeof ONLINE!=='undefined'){ const p=ONLINE.players.find(x=>x.id===key.slice(2)); if(p){ const st=p.data; return {sex:sexLook(st)||'m',name:p.name,cls:p.cls,level:p.level,fighter:heroFighter(st),equip:st.equip||{},titles:st.titles,titleSel:st.titleSel,fame:st.fame,wins:st.wins,losses:st.losses,frame:st.frame,pet:st.pet,rating:p.rating,pduel:p.id}; } }
   if(/^[cp]-/.test(key)){ const g=inspectGeneric(key.slice(2)); if(g) return g; }
   const e=state.ladder.find(x=>x.id===key); if(!e) return null;
   if(e.me) return inspectOf('me'); if(e.real) return inspectOf('c-'+e.cid);
@@ -4824,7 +4824,7 @@ function renderInspect(){
     <div class="doll">${dollFrame(x)}<div class="doll-bg" aria-hidden="true">${roomScene()}</div>
       <div class="doll-col">${DOLL_LEFT.map(slot).join('')}</div>
       <div class="doll-center"><div class="doll-pw">${portrait(artOf(x.cls,sexLook(x),x.name),'doll-port')}${petKeyOf(x)?`<div class="pet-sit">${petArt(petKeyOf(x))}</div>`:''}</div>
-        <div><h2>${esc(x.name)}</h2>${founderBadge(x)}<div class="muted" style="font-size:13px">${x.level}. szintű ${c.name.toLowerCase()}</div>${(x.titles||[]).length?`<div class="title-chip">${ic('trophy')}${esc(curTitle(x))}</div>`:''}
+        <div><h2>${esc(x.name)}</h2>${founderBadge(x)}<div class="muted" style="font-size:13px">${x.level}. szintű ${c.name.toLowerCase()}</div>${curTitle(x)?`<div class="title-chip">${ic('trophy')}${esc(curTitle(x))}</div>`:''}
         <div class="ins-meta">${x.home?homeChip(x.home):''}${x.rating!=null?`<span class="with-ic">${ic('trophy','ic-fame')}${x.rating} rangpont</span>`:''}${x.fame!=null?`<span class="with-ic">${ic('fame','ic-fame')}${x.fame} hírnév</span>`:''}${x.wins!=null?`<span>${x.wins} gy · ${x.losses} v</span>`:''}</div></div>
         <div class="wslot" ${w?'data-tip="ins:fegyver"':''}>${w?itemTile(w):emptyTile('fegyver')}<div><div class="label">Fegyver</div>${w?`<div class="item-name r${w.rar}">${esc(w.name)}</div>`:'<div class="muted">Üres</div>'}</div></div>
       </div>
@@ -6298,7 +6298,7 @@ async function pullRoster(){
 }
 /* other players: only what fights, profiles and guilds need (no bag, shop, quest or bot lists) -> ~5x less data */
 const PUB_SKIP=new Set(['inv','ladder','guildLadder','shop','quests','arena','bought','inbox','outbox']);
-const PUB_BASE=['skin','skins','home','founder','stats','equip','skills','guild','memberOf','sex','look','level','xp','rev','fame','wins','losses','vehicle','dungeons','frame','deep'];
+const PUB_BASE=['skin','skins','titles','titleSel','home','founder','stats','equip','skills','guild','memberOf','sex','look','level','xp','rev','fame','wins','losses','vehicle','dungeons','frame','deep'];
 function pubKeys(){ return [...new Set([...PUB_BASE,...Object.keys(state||{})])].filter(k=>!PUB_SKIP.has(k)&&/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)); }
 function pubCols(keys){ return 'id,user_id,name,cls,level,rating,'+keys.map(k=>`j_${k}:data->${k}`).join(','); }
 function pubRow(r,keys){ if(r.data!==undefined) return r; const d={_pub:1}; let any=false;
