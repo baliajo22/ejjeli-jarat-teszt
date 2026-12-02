@@ -3940,14 +3940,14 @@ function deepFoe(f){ const boss=f%10===0, ej=DUNGEONS.find(d=>d.id===FINAL_ID), 
 function deepRows(L){ L=L.filter(x=>x.best>0||x.me); if(!L.some(x=>x.me)) L.push({key:'me',me:true,name:state.name,cls:state.cls,sex:sexLook(state),level:state.level,best:(state.deep&&state.deep.best)||0});
   L.sort((a,b)=>b.best-a.best||b.level-a.level); L.forEach((x,i)=>x.rank=i+1); const top=L.slice(0,20), me=L.find(x=>x.me); if(me&&me.rank>20) top.push(me); return top; }
 async function loadDeepBoard(){ if(!SB||!ONLINE.user||loadDeepBoard.busy) return; loadDeepBoard.busy=true;
-  try{ const q=c=>SB.from('characters').select(c).gt('level',DEEP_LVL-1).limit(1000); let r=await q('id,user_id,name,cls,level,suspect,deep:data->deep,sex:data->sex,look:data->look');
-    if(r.error) r=await q('id,user_id,name,cls,level,deep:data->deep,sex:data->sex,look:data->look'); if(r.error) throw r.error;
+  try{ const q=c=>SB.from('characters').select(c).gt('level',DEEP_LVL-1).limit(1000); let r=await q('id,user_id,name,cls,level,suspect,deep:data->deep,sex:data->sex,look:data->look,skin:data->skin,skins:data->skins');
+    if(r.error) r=await q('id,user_id,name,cls,level,deep:data->deep,sex:data->sex,look:data->look,skin:data->skin,skins:data->skins'); if(r.error) throw r.error;
     ONLINE.deep=(r.data||[]).filter(p=>!p.suspect||p.user_id===ONLINE.user.id); ONLINE.deepAt=now();
     if(view==='kazamata'&&kazTab==='deep'&&!battle) render(); }
   catch(e){ console.warn('deep board',e); ONLINE.deepAt=now(); } finally{ loadDeepBoard.busy=false; } }
 function deepBoard(){ if(!ONLINE.deepAt||now()-ONLINE.deepAt>30000){ ONLINE.deepAt=now(); setTimeout(loadDeepBoard,0); }
   return deepRows((ONLINE.deep||[]).map(p=>{ const me=state&&p.id===state.cid, own=p.user_id===ONLINE.user.id;
-    return {key:me?'me':(own?'c-':'p-')+p.id,me,name:me?state.name:p.name,cls:p.cls,sex:me?sexLook(state):(sexLook({sex:p.sex,look:p.look,cls:p.cls})||'m'),level:me?state.level:p.level,best:me?((state.deep&&state.deep.best)||0):((p.deep&&p.deep.best)||0)}; })); }
+    return {key:me?'me':(own?'c-':'p-')+p.id,me,name:me?state.name:p.name,cls:p.cls,sex:me?sexLook(state):(sexLook({sex:p.sex,look:p.look,cls:p.cls,skin:p.skin,skins:p.skins})||'m'),level:me?state.level:p.level,best:me?((state.deep&&state.deep.best)||0):((p.deep&&p.deep.best)||0)}; })); }
 function deepBoardOffline(){ return deepRows((typeof realPlayers==='function'?realPlayers():[]).map(x=>{ const d=x.me?state:(typeof realData==='function'&&x.key?realData(String(x.key).replace(/^[cp]-/,'')):null); return {...x,best:(d&&d.deep&&d.deep.best)||0}; })); }
 function deepBoardHtml(){
   const B=deepBoard();
@@ -6314,7 +6314,7 @@ async function loadPlayers(){
           if(nb.length){ nb.sort((a,b)=>b.rating-a.rating); const ab=await cnt(SB.from('characters').select('id',{count:'exact',head:true}).gt('rating',nb[0].rating)); const base=ab.error||ab.count==null?150:ab.count; nb.forEach((p,i)=>{ p.rank=base+1+i; }); data=data.concat(nb); } } } }
     catch(e){ console.warn('rank window',e); }
     const mine=data.find(p=>state&&p.id===state.cid); if(mine&&mine.suspect&&!ONLINE.susNote){ ONLINE.susNote=true; toast('A szerver szokatlan változást észlelt a hősödnél, ezért egyelőre nem jelenik meg a ranglistán és nem harcolhat az arénában. Ha tévedés, szólj a játék gazdájának.'); }
-    ONLINE.all=data.filter(p=>p.data&&p.data.stats&&(!p.suspect||p.user_id===ONLINE.user.id)); { let k=0; ONLINE.all.forEach(p=>{ if(p._top) p.rank=++k; }); } ONLINE.all.forEach(p=>{ p.sex=(p.data.sex||'m')+(p.data.look&&p.data.look<lookCount(p.cls,p.data.sex||'m')?p.data.look:''); }); ONLINE.players=ONLINE.all.filter(p=>p.user_id!==ONLINE.user.id); const me=data.find(p=>state&&p.id===state.cid); ONLINE.myRating=me?me.rating:1000; ONLINE.playersAt=now();
+    ONLINE.all=data.filter(p=>p.data&&p.data.stats&&(!p.suspect||p.user_id===ONLINE.user.id)); { let k=0; ONLINE.all.forEach(p=>{ if(p._top) p.rank=++k; }); } ONLINE.all.forEach(p=>{ p.sex=sexLook({...p.data,cls:p.cls})||'m'; }); ONLINE.players=ONLINE.all.filter(p=>p.user_id!==ONLINE.user.id); const me=data.find(p=>state&&p.id===state.cid); ONLINE.myRating=me?me.rating:1000; ONLINE.playersAt=now();
     if((view==='arena'||view==='ceh')&&!battle) render(); if(view==='rang'&&!battle){ const sig=ONLINE.all.map(p=>[p.id,p.rating,p.level,p.data&&p.data.frame,p.data&&((p.data.guild&&p.data.guild.name)||(p.data.memberOf&&p.data.memberOf.name))].join(':')).join('|')+'#'+ONLINE.total;
       if(!$('#rlist')||!RANG.sig) { RANG.sig=sig; render(); } else if(sig!==RANG.sig){ RANG.sig=sig; const l=$('#rlist'), y=l?l.scrollTop:0, wy=window.scrollY; rangRefresh(); if(l) l.scrollTop=y; window.scrollTo(0,wy); } } }
   catch(e){ ONLINE.playersAt=now(); console.warn(e); } finally{ ONLINE.loadingPlayers=false; }
@@ -6376,7 +6376,7 @@ function rangSearchRemote(q){ q=String(q||'').trim(); clearTimeout(RS_T); if(q.l
     try{
       const [a,g]=await Promise.all([pubSelect(c=>SB.from('characters').select(c).ilike('name',pat).limit(30)), pubSelect(c=>SB.from('characters').select(c).ilike('data->guild->>name',pat).limit(30))]);
       const rows=[...((a&&a.data)||[]),...((g&&g.data)||[])].filter(p=>p.data&&p.data.stats&&(!p.suspect||p.user_id===ONLINE.user.id)); if(!rows.length) return;
-      ONLINE.all=ONLINE.all||[]; for(const p of rows){ if(ONLINE.all.some(x=>x.id===p.id)) continue; p.sex=(p.data.sex||'m')+(p.data.look&&p.data.look<lookCount(p.cls,p.data.sex||'m')?p.data.look:''); ONLINE.all.push(p); if(p.user_id!==ONLINE.user.id) ONLINE.players.push(p); }
+      ONLINE.all=ONLINE.all||[]; for(const p of rows){ if(ONLINE.all.some(x=>x.id===p.id)) continue; p.sex=sexLook({...p.data,cls:p.cls})||'m'; ONLINE.all.push(p); if(p.user_id!==ONLINE.user.id) ONLINE.players.push(p); }
       if(view==='rang') rangRefresh(); }catch(e){ console.warn(e); } },350); }
 /* ---------- scheduled guild war on the server: guild_wars + guild_war_signups ---------- */
 ONLINE_GW_MS=20000;
@@ -6402,7 +6402,7 @@ async function gwSign(war,side,on){
 async function gwFinish(war,result){ const {data,error}=await SB.from('guild_wars').update({status:'done',result}).eq('id',war.id).eq('status','pending').select('id'); if(error){ console.warn(error); return false; } return !!(data&&data.length); }
 async function gwPrefetch(ids){ const need=[...new Set(ids)].filter(id=>id!==state.cid&&!(ONLINE.all||[]).some(p=>p.id===id)); if(!need.length) return;
   const {data,error}=await pubSelect(c=>SB.from('characters').select(c).in('id',need)); if(error) return;
-  ONLINE.all=ONLINE.all||[]; for(const p of data||[]){ if(!p.data) continue; p.sex=p.data.sex||'m'; ONLINE.all.push(p); } }
+  ONLINE.all=ONLINE.all||[]; for(const p of data||[]){ if(!p.data) continue; p.sex=sexLook({...p.data,cls:p.cls})||'m'; ONLINE.all.push(p); } }
 setInterval(()=>{ if(state&&ONLINE.user&&guildChannel()) gwStale(); },30000);
 function onlineChar(cid){ const p=(ONLINE.all||[]).find(x=>x.id===cid); return p&&p.data?{...p.data,cid:p.id,name:p.name,cls:p.cls,level:p.level}:null; }
 function realData(cid){ if(!cid) return null; if(state&&cid===state.cid) return state; return onlineChar(cid)||listChars().find(c=>c.cid===cid)||null; }
