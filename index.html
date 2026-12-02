@@ -283,7 +283,10 @@ main{flex:1;padding-block:16px calc(110px + env(safe-area-inset-bottom,0px));dis
 .eff b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--text);font-weight:700}
 .dung.xmas{background:linear-gradient(160deg,rgba(120,170,255,.12),rgba(200,40,60,.08));border-color:rgba(170,210,255,.35)}
 .xmas-title{color:#cfe8ff}
-.look-edit{position:absolute;top:2px;left:2px;z-index:5;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(15,17,30,.75);cursor:pointer;font-size:16px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}.look-edit:hover{background:rgba(40,44,70,.9)}
+.look-edit{position:absolute;top:-10px;left:-16px;z-index:5;width:38px;height:38px;border-radius:11px;cursor:pointer;display:grid;place-items:center;padding:0;
+  background:linear-gradient(160deg,#3a2f63,#1a1730 70%);border:1.5px solid rgba(255,211,107,.75);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 14px -2px rgba(255,190,80,.55),inset 0 1px 0 rgba(255,255,255,.15);transition:transform .15s,box-shadow .15s}
+@media (max-width:520px){.look-edit{top:-2px;left:-2px;width:32px;height:32px;border-radius:9px}.look-edit svg{width:18px!important;height:18px!important}}
+.look-edit svg{width:22px;height:22px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}.look-edit:hover{transform:translateY(-1px) rotate(-6deg);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 20px 0 rgba(255,190,80,.8),inset 0 1px 0 rgba(255,255,255,.2)}
 .look-card{max-width:520px}.look-big .port{width:150px;height:150px;margin:6px auto 4px}.look-sec{margin-top:12px;text-align:left}.look-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .look-opt{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.1);font-size:11.5px;min-width:64px}.look-opt .port{width:56px;height:56px}.look-opt.on{border-color:var(--sodium);background:rgba(255,200,80,.1)}.look-opt em{position:absolute;top:4px;right:6px;font-style:normal}
 .skin-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-bottom:1px dashed currentColor}.skin-link .ic{width:14px;height:14px}.skin-link.xmas-csoda{color:#ffd36b;font-weight:700}
@@ -4600,7 +4603,7 @@ function renderKarakter(){
     <div class="doll">${dollFrame('me')}<div class="doll-bg" aria-hidden="true">${roomScene()}</div>
       <div class="doll-col">${DOLL_LEFT.map(dslot).join('')}</div>
       <div class="doll-center">
-        <button class="look-edit" data-act="lookopen" title="Kinézet: nem, skin, cím" aria-label="Kinézet szerkesztése">✏️</button>${livePortrait()}
+        <button class="look-edit" data-act="lookopen" title="Kinézet: nem, skin, cím" aria-label="Kinézet szerkesztése"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a1"/><stop offset="1" stop-color="#e2a42d"/></linearGradient></defs><path d="M4 20l1.2-4.6L15.6 5a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z" fill="url(#lkg)" stroke="#5a3a08" stroke-width="1.1" stroke-linejoin="round"/><path d="M14.2 6.4l3.4 3.4" stroke="#5a3a08" stroke-width="1.1"/><path d="M4 20l1.2-4.6 3.4 3.4z" fill="#2a1a05"/></svg></button>${livePortrait()}
         <div><h2>${esc(state.name)}</h2>${founderBadge(state)}<div class="muted" style="font-size:13px">${state.level}. szintű ${c.name.toLowerCase()} · <span class="with-ic">${ic('fame','ic-fame')}${state.fame} hírnév</span></div>${(state.titles||[]).length?`<div class="title-chip">${ic('trophy')}${esc(curTitle(state))}</div>`:''}</div>
         <div class="wslot" data-drop="slot:fegyver" ${w?'data-tip="eq:fegyver"':''}><div class="drag-h" ${w?'data-drag="eq:fegyver"':''}>${w?itemTile(w):emptyTile('fegyver')}</div><div><div class="label">Fegyver</div>${w?`<div class="item-name r${w.rar}">${esc(w.name)}</div><div class="item-stats">${itemStats(w)}</div>`:'<div class="muted">Üres</div>'}</div></div>
       </div>
