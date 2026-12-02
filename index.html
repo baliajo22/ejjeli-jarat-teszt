@@ -289,7 +289,8 @@ main{flex:1;padding-block:16px calc(110px + env(safe-area-inset-bottom,0px));dis
 @media (max-width:520px){.look-edit{top:-2px;left:-2px;width:32px;height:32px;border-radius:9px}.look-edit svg{width:18px!important;height:18px!important}}
 .look-edit svg{width:22px;height:22px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}.look-edit:hover{transform:translateY(-1px) rotate(-6deg);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 20px 0 rgba(255,190,80,.8),inset 0 1px 0 rgba(255,255,255,.2)}
 .look-card{max-width:520px}.look-big .port{width:150px;height:150px;margin:6px auto 4px}.look-sec{margin-top:12px;text-align:left}.look-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.look-opt{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.1);font-size:11.5px;min-width:64px}.look-opt .port{width:56px;height:56px}.look-opt.on{border-color:var(--sodium);background:rgba(255,200,80,.1)}.look-opt em{position:absolute;top:4px;right:6px;font-style:normal}
+.look-opt{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.1);font-size:11.5px;min-width:64px}.look-opt .port{width:56px;height:56px}.look-opt.on{border-color:var(--sodium);background:rgba(255,200,80,.1)}.look-card{max-height:92vh;overflow-y:auto}.look-frames .look-fr{cursor:default;min-width:84px;width:84px;padding:6px 4px 8px;gap:4px;text-align:center}.look-fr .port{width:56px;height:56px;margin:9px 0 8px}.look-frames{gap:10px}.look-card{max-width:600px}.look-fr .btn{padding:4px 8px;font-size:11px;min-height:0}.look-fr .fr-zoom{position:absolute;top:2px;right:2px;z-index:3}.look-fr .fr-on{position:static;color:#7be38f;font-style:normal;font-weight:700}
+.look-opt em{position:absolute;top:4px;right:6px;font-style:normal}
 .skin-link{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-bottom:1px dashed currentColor}.skin-link .ic{width:14px;height:14px}.skin-link.xmas-csoda{color:#ffd36b;font-weight:700}
 .skin-card{max-width:460px;text-align:center}.skin-big{padding:30px 0 34px}.skin-big .port{width:200px;height:200px;margin:0 auto}
 .skin-show{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.skin-show>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;opacity:.75}.skin-show>div.me{opacity:1}.skin-show .port{width:72px;height:72px}
@@ -3719,6 +3720,8 @@ function lookModal(){ if(!state) return; const sx=String(state.sex||'m')[0], own
     <span class="label">✏️ Kinézet</span><div class="look-big">${portrait(artOf(state.cls,sexLook(state)),fr)}</div>
     <div class="look-sec"><b>Karakter</b><div class="look-row">${sexBtn('m')}${sexBtn('f')}</div></div>
     <div class="look-sec"><b>Skin</b><div class="look-row">${skBtn('')}${Object.keys(SKINS).map(skBtn).join('')}</div>${own.length?'':'<p class="note" style="margin:6px 0 0">A skineket a téli kazamatákban szerezheted meg. Koppints egy lezártra, hogy megnézd.</p>'}</div>
+    <div class="look-sec"><b>Portrékeret</b> <span class="note">${(state.frames||[]).length}/${FRAMES.length} megvan · mindenki látja, erőt nem ad</span><div class="look-row look-frames">${[null,...FRAMES].map(f=>{ const has=!f||(state.frames||[]).includes(f.k), on=(f?f.k:'')===(state.frame||''), off=f&&f.lim&&!(typeof winterOn==='function'&&winterOn());
+      return `<div class="look-opt look-fr ${on?'on':''}">${f?`<button class="fr-zoom" data-act="frprev" data-k="${f.k}" title="Előnézet">${ic('search')}</button>`:''}${portrait(artOf(state.cls,sexLook(state)),f?'fr fr-'+f.k+(FRAME_IMG.includes(f.k)?' fr-img':''):'')}<span>${f?esc(f.n):'Nincs keret'}</span>${on?'<em class="fr-on">✓</em>':has?`<button class="btn small" data-act="frset" data-k="${f?f.k:''}">Felveszem</button>`:off?'<span class="note" style="font-size:10.5px">Most nem kapható</span>':`<button class="btn small primary" data-act="frbuy" data-k="${f.k}">${pogIc()}${f.p}</button>`}</div>`; }).join('')}</div></div>
     <div class="look-sec"><b>Megjelenített cím</b>${T.length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="chip ach-title ${!curTitle(state)?'on':''}" data-act="looktitle" data-t="">Nincs</button>${T.map(t=>`<button class="chip ach-title ${curTitle(state)===t?'on':''}" data-act="looktitle" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'<p class="note" style="margin:6px 0 0">Még nincs címed. Címet az Eredmények gyémánt és legendás fokozata és a Mélység ad.</p>'}</div>
     <button class="btn primary" data-act="closemg" style="width:100%;margin-top:12px">Kész</button></div></div>`; }
 function skinCard(){ if(!state) return ''; const own=new Set(state.skins||[]); if(!own.size&&!(typeof xmasOn==='function'&&xmasOn()&&state.level>=15)) return '';
@@ -3765,8 +3768,9 @@ function frPreview(k){ const f=FRAME_BY[k]; if(!f||!state) return; const old=sta
     <div class="frprev-doll">${doll}</div>
     <div class="frprev-small"><div class="lad-row">${portrait(art,frc({frame:k},'lad-port'))}<span class="lad-name">${esc(state.name)}<span class="lad-lvl mono">${state.level}. szint</span></span><b class="mono">${HT('így a ranglétrán','on the ranking')}</b></div></div>
     ${own?(state.frame===k?`<button class="btn" data-act="closemg">✓ Rajtad van</button>`:`<button class="btn primary" data-act="frset" data-k="${k}">Felveszem</button>`):off?`<p class="note" style="text-align:center;margin:0">Most nem kapható.</p>`:`<button class="btn primary" data-act="frbuy" data-k="${k}">${pogIc()}Megveszem · ${f.p} pogácsa</button>`}</div></div>`; }
-function frameAct(a,el){ const k=el.dataset.k||'';
+function frameAct(a,el){ const k=el.dataset.k||'', inLook=!!el.closest('.look-card');
   if(el.closest('.frprev-card')) $('#overlay-root').innerHTML='';
+  if(inLook) setTimeout(()=>{ if(!$('.frprev-card')) lookModal(); },0);
   if(a==='frset'){ if(k&&!(state.frames||[]).includes(k)) return; state.frame=k; save(); render(); toast(k?`Felvetted: ${FRAME_BY[k].n}.`:'Levetted a keretet.'); return; }
   if(a==='frbuy'){ const f=FRAME_BY[k]; if(!f||(state.frames||[]).includes(k)) return; if(f.lim&&!(typeof winterOn==='function'&&winterOn())) return; if(!spendPog(f.p)) return;
     state.frames=[...(state.frames||[]),k]; state.frame=k; save(); render(); toast(`Megvetted és felvetted: ${f.n}!`); } }
@@ -4617,7 +4621,7 @@ function renderKarakter(){
       <div>${ic('target','ic-crit')}<b>${Math.round(critChance(f)*100)}%</b><span>Krit</span></div>${(()=>{ const fx=f.fx||{}, bl=Math.min(FX_CAP.block,(c.block||0)+(fx.block||0)), dg=Math.min(FX_CAP.dodge,(c.dodge||0)+(fx.dodge||0));
         return (bl?`<div>${ic('shield','ic-armor')}<b>${Math.round(bl*100)}%</b><span>Pajzs</span><small class="der-max">esély hárításra</small></div>`:'')+(dg?`<div>${ic('target','ic-armor')}<b>${Math.round(dg*100)}%</b><span>Kitérés</span><small class="der-max">esély kitérni</small></div>`:''); })()}
     </div></section>`;
-  const colA=html+homeCard()+petCard(), frames=frameCard(), skills=skillsCard();
+  const colA=html+homeCard()+petCard(), frames='', skills=skillsCard();
   html=`<section class="card"><div class="row between" style="margin-bottom:4px"><span class="label">${ic('str')}Tulajdonságok</span><span class="note">Edzés forintért</span></div>`;
   for(const [k,n,d] of STATS){
     const cost=statCost(state.bought[k]), bonus=s[k]-state.stats[k];
