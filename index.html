@@ -4168,7 +4168,7 @@ const DEEP_BOSS=['A Mélység Kapusa','A Fenék Királya','Az Örök Sötétség
 const BOSS_FILES=['opera','ejfel','hid','gellert','sirkert','muzeum','bunker','kapu'];
 QUESTS.forEach(q=>{ if(!q[4]) return; const d=DUNGEONS.find(x=>x.id===q[4]), i=d?d.floors.indexOf(q[3]):-1; if(i>=0&&i<9) ENEMY_ART[q[3]]=`<image href="boss/${d.id}_${i}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`; });
 // new dungeons whose painted portraits have arrived (boss/<id>_0..9.webp)
-const ART_READY=['h_kave','h_parlament','h_villamos','h_del','h_szobor','h_szechenyi','h_bastya'], BOSS_READY=['h_kave'];   // floors 0–8 / boss (9) painted
+const ART_READY=['h_kave','h_parlament','h_villamos','h_del','h_szobor','h_szechenyi','h_bastya','a_vurstli','a_operett','a_romkert','a_duna','a_dugo','a_terasz'], BOSS_READY=['h_kave'];   // floors 0–8 / boss (9) painted
 const imgArt=k=>`<image href="boss/${k.slice(4)}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`;
 DUNGEONS.forEach(d=>{ if(!d.tmpArt||!ART_READY.includes(d.id)) return; d.art=d.art.map((x,i)=>i<9||BOSS_READY.includes(d.id)?`img_${d.id}_${i}`:x); d.art.forEach(k=>k.startsWith('img_'+d.id+'_')&&(ENEMY_ART[k]=imgArt(k))); });
 DUNGEONS.forEach(d=>{ if(d.tmpArt) return; const h=d.id.startsWith('h_'); d.art=d.art.map((x,i)=>h||i<9?`img_${d.id}_${i}`:x); d.art.forEach(k=>k.startsWith('img_')&&(ENEMY_ART[k]=`<image href="boss/${k.slice(4)}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`)); });   // hajnali kazamaták: saját festett képek
