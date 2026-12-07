@@ -790,6 +790,7 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.mg-ic img.ic.pic.mg-pic{width:24px;height:24px;margin:0;transform:scale(1.2)}
 .loot-card{--rc:var(--r-common);position:relative;cursor:default!important;flex:1 0 100%;max-width:min(440px,100%);margin:6px auto 2px;padding:12px 14px;border-radius:16px;overflow:hidden;text-align:left;cursor:help;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--rc) 24%,transparent),transparent 62%),linear-gradient(180deg,#1c1929,#0d0b15);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 70%,transparent),0 0 26px -6px var(--rc),0 10px 30px rgba(0,0,0,.5);animation:lcIn .6s cubic-bezier(.2,1.4,.4,1) .45s both}
 .loot-card.lr1{--rc:var(--r-uncommon)}.loot-card.lr2{--rc:var(--r-rare)}.loot-card.lr3{--rc:var(--r-epic)}.loot-card.lr4{--rc:var(--r-special)}
 .lc-rays{position:absolute;left:50%;top:45%;width:560px;height:560px;margin:-280px 0 0 -280px;background:repeating-conic-gradient(color-mix(in srgb,var(--rc) 40%,transparent) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 70%);mask:radial-gradient(closest-side,#000 15%,transparent 70%);opacity:0;animation:lcRays 14s linear infinite;pointer-events:none}
@@ -4685,8 +4686,8 @@ function maybeShowLogin(){ if(!state||battle||$('#overlay-root').firstElementChi
 
 function minigameBar(){
   dayReset();
-  return `<div class="mg-group"><div class="mg-bar"><button class="mg-chip mg-wide" data-act="opentasks"><span class="mg-ic">${chestIc()}</span>Feladatok${tasksClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button></div>
-    <div class="mg-bar"><button class="mg-chip" data-act="openwheel"><span class="mg-ic">${svg(`<circle cx="32" cy="34" r="24" fill="${OR}"/><path d="M32 34L32 10M32 34L52 22M32 34L52 46M32 34L32 58M32 34L12 46M32 34L12 22" stroke-width="2"/><circle cx="32" cy="34" r="5" fill="${Y}"/>`)}</span>Szerencsekerék${state.wheelFree?'<span class="mg-dot" aria-label="ingyen pörgetés"></span>':''}</button>
+  return `<div class="mg-group"><div class="mg-bar"><button class="mg-chip mg-wide" data-act="opentasks"><span class="mg-ic">${pic('chest','mg-pic')}</span>Feladatok${tasksClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button></div>
+    <div class="mg-bar"><button class="mg-chip" data-act="openwheel"><span class="mg-ic">${pic('wheel','mg-pic')}</span>Szerencsekerék${state.wheelFree?'<span class="mg-dot" aria-label="ingyen pörgetés"></span>':''}</button>
     <button class="mg-chip" data-act="openpoker"><span class="mg-ic">${svg(`<rect x="8" y="14" width="36" height="36" rx="7" fill="${WH}"/><circle cx="18" cy="24" r="3.5" fill="${K}" stroke="none"/><circle cx="26" cy="32" r="3.5" fill="${K}" stroke="none"/><circle cx="34" cy="40" r="3.5" fill="${K}" stroke="none"/>`)}</span>Kockapóker</button></div></div>`;
 }
 function minigameCard(){
