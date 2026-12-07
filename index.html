@@ -846,6 +846,9 @@ html.in-play .bf-card{display:none!important}
 .overlay.bf .hpin .lag{background:rgba(190,255,205,.35)!important}
 .overlay.bf .fighter.right .hpin .lag{background:rgba(255,190,185,.35)!important}
 @media(min-width:821px){.overlay.bf .fighter .bar{aspect-ratio:1383/135}}
+.hptxt{display:none}
+@media(min-width:821px){.overlay.bf .hptxt{display:grid;place-items:center;position:absolute;left:9.2%;right:9.2%;top:24%;bottom:25%;z-index:4;font:700 clamp(11px,1.05vw,14px)/1 var(--f-mono);color:#fff;letter-spacing:.02em;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8);pointer-events:none}
+.overlay.bf .fighter .hpnum{display:none}}
 .overlay.bf .vs b{width:clamp(76px,10vw,132px)!important;height:clamp(76px,10vw,132px)!important;background:url(ui/vs_badge.webp) center/contain no-repeat!important;font-size:0!important;color:transparent!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7));animation:bfvs2 1.8s ease-in-out infinite!important}
 @keyframes bfvs2{50%{transform:scale(1.07) rotate(-3deg);filter:drop-shadow(0 6px 22px rgba(242,163,58,.75))}}
 @media(max-width:600px){.overlay.bf .vs b{width:58px!important;height:58px!important}}
@@ -5635,9 +5638,9 @@ function openBattle(a,b,res,rewardsHtml){
   battle={a,b,res,i:0,rewardsHtml,timer:null}; const bgk=BATTLE_BG; BATTLE_BG=null;
   $('#overlay-root').innerHTML=`<div class="overlay bf" role="dialog" aria-label="Harc"><div class="sheet wrap has-bg"><div class="bf-flash" aria-hidden="true"></div><div class="bf-banner" aria-hidden="true"></div><div class="b-bg" aria-hidden="true">${battleScene(bgk)}</div>
     <div class="versus">
-      <div class="fighter" id="fa"><div class="pw">${portrait(a.art,frc(a))}${petIc(a)}</div><b>${esc(a.name)}${lvTxt(a)}</b><div class="bar hp"><span class="hpin"><u class="lag" id="la"></u><i id="ha" style="width:100%"></i></span></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hna">${a.hp}/${a.hp}</span></span></div>
+      <div class="fighter" id="fa"><div class="pw">${portrait(a.art,frc(a))}${petIc(a)}</div><b>${esc(a.name)}${lvTxt(a)}</b><div class="bar hp"><span class="hpin"><u class="lag" id="la"></u><i id="ha" style="width:100%"></i></span><span class="hptxt" id="hta">${a.hp}/${a.hp}</span></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hna">${a.hp}/${a.hp}</span></span></div>
       <span class="vs"><b>VS</b></span><div class="bf-ground" aria-hidden="true"></div>
-      <div class="fighter right" id="fb"><div class="pw">${portrait(b.art,frc(b))}${petIc(b)}</div><b>${esc(b.name)}${lvTxt(b)}</b><div class="bar hp" style="--ok:var(--bad)"><span class="hpin"><u class="lag" id="lb"></u><i id="hb" style="width:100%;background:var(--bad)"></i></span></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hnb">${b.hp}/${b.hp}</span></span></div>
+      <div class="fighter right" id="fb"><div class="pw">${portrait(b.art,frc(b))}${petIc(b)}</div><b>${esc(b.name)}${lvTxt(b)}</b><div class="bar hp" style="--ok:var(--bad)"><span class="hpin"><u class="lag" id="lb"></u><i id="hb" style="width:100%;background:var(--bad)"></i></span><span class="hptxt" id="htb">${b.hp}/${b.hp}</span></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hnb">${b.hp}/${b.hp}</span></span></div>
     </div>
     <button class="bf-logbtn" data-act="bflog" aria-expanded="false">${ic('mail')}${HT('Harcnapló','Fight log')} <span class="bf-chev">▾</span></button>
     <div class="blog" id="blog" aria-live="polite"></div>
@@ -5822,7 +5825,7 @@ function coinBurst(anchor){
     c.animate([{transform:`translate(${cx}px,${cy}px) scale(.4)`,opacity:1},{transform:`translate(${cx+dx}px,${cy+dy}px) scale(1.1)`,opacity:1,offset:.55},{transform:`translate(${cx+dx*1.2}px,${cy+dy+60}px) scale(.8)`,opacity:0}],{duration:1000+Math.random()*400,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>c.remove();
   }
 }
-function setHp(hA,hB){ const B=battle; $('#ha').style.width=hA/B.a.hp*100+'%'; $('#hb').style.width=hB/B.b.hp*100+'%'; const la=$('#la'), lb=$('#lb'); if(la) la.style.width=hA/B.a.hp*100+'%'; if(lb) lb.style.width=hB/B.b.hp*100+'%'; $('#hna').textContent=`${hA}/${B.a.hp}`; $('#hnb').textContent=`${hB}/${B.b.hp}`; }
+function setHp(hA,hB){ const B=battle; $('#ha').style.width=hA/B.a.hp*100+'%'; $('#hb').style.width=hB/B.b.hp*100+'%'; const la=$('#la'), lb=$('#lb'); if(la) la.style.width=hA/B.a.hp*100+'%'; if(lb) lb.style.width=hB/B.b.hp*100+'%'; $('#hna').textContent=`${hA}/${B.a.hp}`; $('#hnb').textContent=`${hB}/${B.b.hp}`; { const x=$('#hta'), y=$('#htb'); if(x) x.textContent=`${fmt(hA)} / ${fmt(B.a.hp)}`; if(y) y.textContent=`${fmt(hB)} / ${fmt(B.b.hp)}`; } }
 function endBattle(){
   const B=battle; if(!B||B.ended) return; B.ended=true; clearTimeout(B.timer);
   const L=B.res.log[B.res.log.length-1]; if(L) setHp(L.hA,L.hB);
