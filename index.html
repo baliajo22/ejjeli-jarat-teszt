@@ -821,7 +821,11 @@ html.in-play .bf-card{display:none!important}
 .overlay.bf .bf-logbtn .ic{width:14px;height:14px}.overlay.bf .bf-chev{transition:transform .2s}.overlay.bf .logopen .bf-chev{transform:rotate(180deg)}
 .overlay.bf .blog{height:68px;flex:none;font-size:13px;transition:height .25s;z-index:2}
 .overlay.bf .logopen .blog{height:min(240px,32dvh)}
-.overlay.bf #bend{flex:none;z-index:2}
+.overlay.bf #bend{flex:none;z-index:2;align-items:center}
+.overlay.bf #bend .btn{width:auto;min-width:min(260px,70%);align-self:center;padding-inline:40px}
+.overlay.bf #bend .rewards{justify-content:center}
+.overlay.bf .blog{width:min(560px,100%);align-self:center}
+.overlay.bf .fighter:has(.fr-img) .pw{margin-bottom:clamp(18px,3vw,34px)}
 .overlay.bf #bend .result{display:none}
 .overlay.bf .ko-stamp{left:50%!important;right:auto!important;top:50%;font-size:clamp(26px,4vw,48px);border-width:5px}
 @media(max-width:600px){.overlay.bf .versus{grid-template-columns:1fr auto 1fr}.overlay.bf .vs b{width:42px;height:42px;font-size:20px}.overlay.bf .fighter .port{width:38vw;height:38vw}.overlay.bf .fighter.right{align-items:stretch}.overlay.bf .fighter.right b,.overlay.bf .fighter.right .hpnum{align-self:flex-end}}
