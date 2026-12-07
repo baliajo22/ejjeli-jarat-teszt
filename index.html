@@ -797,30 +797,6 @@ html.in-play .bf-card{display:none!important}
 .btn.bag-junk{align-self:flex-start;justify-content:center;width:100%}
 .bag-junk.conf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border-radius:12px;background:rgba(242,163,58,.1);box-shadow:inset 0 0 0 1px rgba(242,163,58,.4);font-size:13px}
 .bag-junk.conf span{flex:1 1 100%}
-.bag-sheet{gap:10px;touch-action:pan-y;will-change:transform}
-.bs-grip{display:none;width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:-8px auto 0}
-@media (hover:none){.bs-grip{display:block}}
-.bs-top{display:flex;align-items:center;gap:8px;min-height:36px;padding-right:44px}
-.bs-top .ins-x{top:10px}
-.bs-nav{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center}
-.bs-nav:disabled{opacity:.3}
-.bs-pos{font-size:13px;color:var(--muted)}
-.bs-head{display:flex;gap:12px;align-items:center}
-.bs-head .itile{width:72px!important;height:72px!important;flex:none}
-.bs-ht{display:flex;flex-direction:column;gap:3px;min-width:0}
-.bs-ht .item-name{font-size:17px;line-height:1.2}
-.bs-sub{font-size:12.5px;color:var(--muted)}
-.bs-v{align-self:flex-start;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:999px}
-.bs-v.up{color:#58e38c;background:rgba(88,227,140,.12)}.bs-v.down{color:#ff8f80;background:rgba(255,120,100,.12)}.bs-v.same{color:#d9d3c5;background:rgba(255,255,255,.08)}
-.bs-cmp{width:100%;border-collapse:collapse;font-size:14px}
-.bs-cmp th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:right;padding:0 6px 4px}
-.bs-cmp td{padding:7px 6px;border-top:1px solid rgba(255,255,255,.06);text-align:right;white-space:nowrap}
-.bs-cmp td.bs-k{text-align:left;display:flex;align-items:center;gap:7px}
-.bs-cmp .ic{width:18px;height:18px}
-.bs-cmp b.up{color:#58e38c}.bs-cmp b.down{color:#ff8f80}.bs-cmp b.same{color:var(--muted)}
-.bs-eq{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04)}
-.bs-eq .itile{width:34px!important;height:34px!important;flex:none}
-.bag-sheet .bag-acts .btn{min-height:46px}
 .mg-ic img.ic.pic.mg-pic{width:24px;height:24px;margin:0;transform:scale(1.2)}
 .loot-card{--rc:var(--r-common);position:relative;cursor:default!important;flex:1 0 100%;max-width:min(440px,100%);margin:6px auto 2px;padding:12px 14px;border-radius:16px;overflow:hidden;text-align:left;cursor:help;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--rc) 24%,transparent),transparent 62%),linear-gradient(180deg,#1c1929,#0d0b15);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 70%,transparent),0 0 26px -6px var(--rc),0 10px 30px rgba(0,0,0,.5);animation:lcIn .6s cubic-bezier(.2,1.4,.4,1) .45s both}
 .loot-card.lr1{--rc:var(--r-uncommon)}.loot-card.lr2{--rc:var(--r-rare)}.loot-card.lr3{--rc:var(--r-epic)}.loot-card.lr4{--rc:var(--r-special)}
@@ -4932,30 +4908,13 @@ function bagCard(){
   h+=`<p class="note" style="margin:0">${HOVER?'Vidd az egeret egy tárgyra a részletekért, kattints rá, ha fel akarod venni vagy eladnád.':'Koppints egy tárgyra, és megjelenik, mit tehetsz vele.'} A ▲ jel azt mutatja, hogy jobb, mint ami rajtad van.</p>`;
   return h+`</section>`;
 }
-function bagCmpRows(it,eq){ const rows=[], d=(a,b)=>{ const v=Math.round(a-b); return v>0?`<b class="up">+${fmt(v)}</b>`:v<0?`<b class="down">−${fmt(-v)}</b>`:`<b class="same">=</b>`; };
-  if(it.slot==='fegyver') rows.push([ic('sword','ic-crit'),HT('Sebzés','Damage'),`${it.min}–${it.max}`,eq?`${eq.min}–${eq.max}`:'–',d((it.min+it.max)/2,eq?(eq.min+eq.max)/2:0)]);
-  if(it.armor||(eq&&eq.armor)) rows.push([ic('shield','ic-armor'),HT('Páncél','Armor'),fmt(it.armor||0),eq?fmt(eq.armor||0):'–',d(it.armor||0,eq?eq.armor||0:0)]);
-  for(const [k,n] of STATS){ const a=it.bonus[k]||0, b=(eq&&eq.bonus[k])||0; if(a||b) rows.push([ic(k,'ic-'+k),n,a?'+'+a:'–',b?'+'+b:'–',d(a,b)]); }
-  return rows.map(r=>`<tr><td class="bs-k">${r[0]}<span>${r[1]}</span></td><td class="mono">${r[2]}</td><td class="mono muted">${r[3]}</td><td class="mono">${r[4]}</td></tr>`).join(''); }
-function openBagPop(id){ const it=state.inv.find(x=>x.id===id); if(!it) return; BAG.sel=id; const eq=state.equip[it.slot], gain=itemScore(it)-itemScore(eq), L=bagList(), i=L.findIndex(x=>x.id===id);
-  const verdict=gain>.5?`<span class="bs-v up">▲ ${HT('Jobb a mostaninál','Better than yours')}</span>`:gain<-.5?`<span class="bs-v down">▼ ${HT('Gyengébb a mostaninál','Weaker than yours')}</span>`:`<span class="bs-v same">≈ ${HT('Nagyjából ugyanolyan','About the same')}</span>`;
-  $('#overlay-root').innerHTML=`<div class="overlay bs-ov" data-act="closemg"><div class="mg-card bag-pop bag-sheet" data-act="noop" role="dialog" aria-label="${esc(it.name)}">
-    <span class="bs-grip" aria-hidden="true"></span>
-    <div class="bs-top">${L.length>1?`<button class="bs-nav" data-act="bagnav" data-d="-1" aria-label="${HT('Előző','Previous')}" ${i<=0?'disabled':''}>‹</button><span class="bs-pos mono">${i+1} / ${L.length}</span><button class="bs-nav" data-act="bagnav" data-d="1" aria-label="${HT('Következő','Next')}" ${i>=L.length-1?'disabled':''}>›</button>`:'<span></span>'}<button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button></div>
-    <div class="bs-head">${itemTile(it)}<div class="bs-ht"><b class="item-name r${it.rar}">${esc(it.name)}</b><span class="bs-sub">${SLOT_NAME[it.slot]} · ${RAR_NAME[it.rar]} · ${HT(`${it.lvl}. szint`,`Level ${it.lvl}`)}</span>${verdict}</div></div>
-    <table class="bs-cmp"><thead><tr><th></th><th>${HT('Ez','This')}</th><th>${HT('Rajtad','Yours')}</th><th></th></tr></thead><tbody>${bagCmpRows(it,eq)}</tbody></table>
-    <div class="bs-eq">${eq?`${itemTile(eq)}<span>${HT('Most rajtad','Now wearing')}: <b class="r${eq.rar}">${esc(eq.name)}</b></span>`:`<span class="muted">${HT('Ez a hely most üres, bármi jobb a semminél.','This slot is empty, anything beats nothing.')}</span>`}</div>
-    <div class="bag-acts"><button class="btn primary" data-act="bsact" data-do="equip" data-id="${it.id}">${ic('equip')}${eq?HT('Felveszem (csere)','Equip (swap)'):HT('Felveszem','Equip')}</button>
-      <button class="btn" data-act="bsact" data-do="sell" data-id="${it.id}">${ic('coin','ic-gold')}${HT('Eladás','Sell')} · ${fmt(Math.round(it.price*.4))} Ft</button>
-      <button class="btn" data-act="bsact" data-do="disench" data-id="${it.id}">${matIc(it.rar,'sm')}${HT('Szétszedés','Scrap')}</button></div></div></div>`;
-  bagSwipe(); }
-// swipe down on the sheet to close it, left/right to step to the next item
-function bagSwipe(){ const sh=$('.bag-sheet'); if(!sh) return; let x0=0,y0=0,dy=0,dx=0,on=false;
-  sh.addEventListener('touchstart',e=>{ const t=e.touches[0]; x0=t.clientX; y0=t.clientY; dx=dy=0; on=sh.scrollTop<=0; },{passive:true});
-  sh.addEventListener('touchmove',e=>{ if(!on) return; const t=e.touches[0]; dx=t.clientX-x0; dy=t.clientY-y0; if(dy>0&&Math.abs(dy)>Math.abs(dx)){ sh.style.transform=`translateY(${dy}px)`; sh.style.transition='none'; } },{passive:true});
-  sh.addEventListener('touchend',()=>{ if(!on) return; sh.style.transition='transform .2s'; if(dy>90&&Math.abs(dy)>Math.abs(dx)){ sh.style.transform='translateY(100%)'; setTimeout(()=>{ $('#overlay-root').innerHTML=''; BAG.sel=null; render(); },180); return; }
-    sh.style.transform=''; if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5) bagStep(dx<0?1:-1); }); }
-function bagStep(d){ const L=bagList(), i=L.findIndex(x=>x.id===BAG.sel), n=L[i+d]; if(n){ openBagPop(n.id); sfx('tick'); } }
+function openBagPop(id){ const it=state.inv.find(x=>x.id===id); if(!it) return; const eq=state.equip[it.slot], better=itemScore(it)>itemScore(eq);
+  $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card bag-pop" data-act="noop" role="dialog" aria-label="${esc(it.name)}"><button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button>
+    <span class="label">${ic('bag')}Hátizsák</span>${tipHtml(it,'inv')}
+    ${better?`<p class="bag-verdict up">▲ Jobb, mint ami most rajtad van.</p>`:Math.abs(itemScore(it)-itemScore(eq))<.5?`<p class="bag-verdict down">≈ Nagyjából ugyanolyan, mint ami rajtad van.</p>`:`<p class="bag-verdict down">▼ Ez gyengébb, mint ami most rajtad van.</p>`}
+    <div class="bag-acts"><button class="btn primary" data-act="equip" data-id="${it.id}">${ic('equip')}${eq?'Felvesz (csere)':'Felvesz'}</button>
+      <button class="btn" data-act="sell" data-id="${it.id}">${ic('coin','ic-gold')}Eladás · ${Math.round(it.price*.4)} Ft</button>
+      <button class="btn" data-act="disench" data-id="${it.id}">${matIc(it.rar,'sm')}Szétszedés</button></div></div></div>`; }
 function vehicleCard(){
   const v=activeVeh(), r=state.vehicle;
   if(v) return `<button class="veh-card on" data-act="gogarage"><span class="itile t${v.red>=.4?3:v.red>=.2?2:1}">${svg(VEH_ART[v.id])}</span>
@@ -6527,12 +6486,6 @@ document.addEventListener('click',e=>{
     case 'bagsellx': BAG.conf=0; render(); return;
     case 'bagsellc': { if(!BAG.conf){ BAG.conf=1; render(); return; } const J=bagJunk(); BAG.conf=0; if(!J.length){ render(); return; } const sum=J.reduce((a,it)=>a+Math.round(it.price*.4),0), ids=new Set(J.map(x=>x.id));
       state.inv=state.inv.filter(x=>!ids.has(x.id)); state.gold+=sum; track('sell',J.length); save(); render(); sfx('coin'); toast(HT(`${J.length} közönséges tárgy eladva: +${fmt(sum)} Ft`,`${J.length} common items sold: +${fmt(sum)} Ft`)); return; }
-    case 'bagnav': bagStep(+el.dataset.d); return;
-    case 'bsact': { const i=state.inv.findIndex(x=>x.id===id); if(i<0) return; const it=state.inv[i], L=bagList(), li=L.findIndex(x=>x.id===id), nx=(L[li+1]||L[li-1]||{}).id, d=el.dataset.do;
-      if(d==='equip'){ const old=state.equip[it.slot]; state.equip[it.slot]=it; state.inv.splice(i,1); if(old) state.inv.push(old); nhMark('equip'); track('equip',1); save(); $('#overlay-root').innerHTML=''; BAG.sel=null; render(); sfx('equip'); toast(HT(`Felvetted: ${it.name}`,`Equipped: ${it.name}`)); return; }
-      if(d==='sell'){ state.gold+=Math.round(it.price*.4); state.inv.splice(i,1); track('sell',1); save(); render(); sfx('coin'); }
-      else if(d==='disench') disenchant(id);
-      if(nx&&state.inv.some(x=>x.id===nx)) openBagPop(nx); else { $('#overlay-root').innerHTML=''; BAG.sel=null; render(); } return; }
     case 'lootequip': { const i=state.inv.findIndex(x=>x.id===id); if(i<0) return; const it=state.inv[i], old=state.equip[it.slot]; state.equip[it.slot]=it; state.inv.splice(i,1); if(old) state.inv.push(old); nhMark('equip'); sfx('equip'); save(); const card=el.closest('.loot-card'); el.outerHTML=`<span class="lc-note lc-done">${ic('equip')}${HT('Felvetted!','Equipped!')}</span>`; if(card) card.scrollTop=0; render(); } return;
     case 'equip': { const i=state.inv.findIndex(x=>x.id===id); if(i<0) return; const it=state.inv[i], old=state.equip[it.slot]; state.equip[it.slot]=it; state.inv.splice(i,1); if(old) state.inv.push(old); nhMark('equip'); save(); render(); } break;
     case 'disench': disenchant(id); break;
