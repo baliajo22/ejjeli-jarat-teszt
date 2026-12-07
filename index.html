@@ -813,7 +813,7 @@ html.in-play .bf-card{display:none!important}
 .overlay.bf .bf-ground{position:absolute;left:4%;right:4%;top:58%;height:28px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.6),transparent 70%);z-index:-1;pointer-events:none}
 .overlay.bf .float{font-size:clamp(26px,3.6vw,44px);top:22%;-webkit-text-stroke:2px #1a0a04;paint-order:stroke fill}
 .overlay.bf .float.crit{font-size:clamp(34px,5vw,60px)}
-.bf-banner{position:absolute;left:50%;top:42%;z-index:30;opacity:0;pointer-events:none;white-space:nowrap;font:400 clamp(46px,9vw,110px)/1 var(--f-display);letter-spacing:.04em;color:#ffcf6b;-webkit-text-stroke:3px #2a0d00;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.4),0 0 40px #f2a33a88;transform:translate(-50%,-50%)}
+.bf-banner{position:absolute;left:50%;top:42%;z-index:30;opacity:0;pointer-events:none;white-space:nowrap;font:400 clamp(40px,8vw,104px)/1 var(--f-display);letter-spacing:.04em;color:#ffcf6b;-webkit-text-stroke:3px #2a0d00;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.4),0 0 40px #f2a33a88;transform:translate(-50%,-50%)}
 .bf-banner.end.win{color:#ffd85a}.bf-banner.end.lose{color:#ff6b5a;text-shadow:0 8px 0 rgba(0,0,0,.4),0 0 40px #ff3b2a88}
 .bf-flash{position:absolute;inset:0;z-index:25;opacity:0;pointer-events:none}
 .bf-logbtn{display:none}
@@ -5628,7 +5628,8 @@ async function stepBattle(){
 }
 
 /* ---- battle effects ---- */
-function bfBanner(text,cls){ const b=$('.bf-banner'); if(!b||RM) return; b.className='bf-banner '+(cls||''); b.textContent=text; b.getAnimations().forEach(a=>a.cancel());
+function bfPos(b){ const sh=b&&b.closest('.sheet'), pw=$('#fa .port'); if(!sh||!pw) return; const r=sh.getBoundingClientRect(), q=pw.getBoundingClientRect(); b.style.top=(q.top-r.top+q.height*.5)+'px'; }
+function bfBanner(text,cls){ const b=$('.bf-banner'); if(!b||RM) return; bfPos(b); b.className='bf-banner '+(cls||''); b.textContent=text; b.getAnimations().forEach(a=>a.cancel());
   b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(2.2) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)',offset:.22},{opacity:1,transform:'translate(-50%,-50%) scale(1.04) rotate(-6deg)',offset:.75},{opacity:0,transform:'translate(-50%,-50%) scale(.9) rotate(-6deg)'}],{duration:cls==='end'?1e9:900,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}); }
 function bfFlash(col){ const f=$('.bf-flash'); if(!f||RM) return; f.style.background=col||'#fff'; f.animate([{opacity:.3},{opacity:0}],{duration:220,fill:'forwards'}); }
 function floatText(pw,text,cls){
@@ -5805,7 +5806,7 @@ function endBattle(){
   loseEl.querySelector('.pw').insertAdjacentHTML('beforeend','<span class="ko-stamp">K.O.</span>');
   winEl.querySelector('.port').classList.add('win');
   sfx('ko'); setTimeout(()=>sfx(B.res.win?'win':'lose'),280); if(B.rewardsHtml.includes('Különleges zsákmány')) setTimeout(()=>sfx('special'),900);
-  { const b=$('.bf-banner'); if(b&&!RM){ b.className='bf-banner end '+(B.res.win?'win':'lose'); b.textContent=B.res.win?HT('GYŐZELEM!','VICTORY!'):HT('VERESÉG','DEFEAT'); b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(2.4) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}); if(B.res.win) bfFlash('#fff3c4'); } }
+  { const b=$('.bf-banner'); if(b&&!RM){ b.className='bf-banner end '+(B.res.win?'win':'lose'); bfPos(b); b.textContent=B.res.win?HT('GYŐZELEM!','VICTORY!'):HT('VERESÉG','DEFEAT'); b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(2.4) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}); if(B.res.win) bfFlash('#fff3c4'); } }
   $('#bend').innerHTML=`<div class="result ${B.res.win?'win':'lose'}">${B.res.win?'Győzelem!':'Vereség'}</div><div class="rewards">${B.rewardsHtml}</div><button class="btn primary" data-act="closebattle">Tovább</button>`;
   if(B.res.win) setTimeout(()=>coinBurst($('#bend .result')),120);
 }
