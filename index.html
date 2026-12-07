@@ -790,24 +790,6 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
-/* epic & special items: a light running around the frame, a breathing glow, sparkles; special gets gold, two lights and rising embers */
-@property --rang{syntax:'<angle>';inherits:false;initial-value:0deg}
-.itile.t3,.itile.t4{position:relative;isolation:isolate;animation:rGlow3 2.4s ease-in-out infinite}
-.itile.t4{overflow:hidden;animation-name:rGlow4}
-.itile.t3::before,.itile.t4::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;z-index:3;background:conic-gradient(from var(--rang),transparent 0 50%,var(--rc) 70%,#fff 82%,var(--rc) 92%,transparent 100%);filter:drop-shadow(0 0 3px var(--rc));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rSpin 3.2s linear infinite}
-.itile.t4::before{padding:3.5px;background:conic-gradient(from var(--rang),transparent 0 14%,#ffb454 28%,#fff 38%,#ffb454 48%,transparent 60% 64%,#ffb454 78%,#fff 88%,#ffb454 96%,transparent);animation-duration:2.2s}
-.itile.t3::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(1.6px 1.6px at 22% 24%,#fff,transparent),radial-gradient(1.3px 1.3px at 78% 30%,#f3dcff,transparent),radial-gradient(1.6px 1.6px at 70% 78%,#fff,transparent),radial-gradient(1.2px 1.2px at 28% 74%,#e6c4ff,transparent);animation:rTw 1.8s ease-in-out infinite alternate}
-.itile.t4::after{z-index:2;background:linear-gradient(115deg,transparent 35%,rgba(255,236,190,.5) 50%,transparent 65%) 0 0/250% 100% no-repeat,radial-gradient(1.6px 1.6px at 20% 0,#fff3c4,transparent) 0 0/100% 50%,radial-gradient(1.4px 1.4px at 62% 0,#ffd27a,transparent) 0 0/100% 40%,radial-gradient(1.8px 1.8px at 84% 0,#ffe7a8,transparent) 0 0/100% 60%!important;animation:rEmber 2.6s linear infinite!important}
-@keyframes rSpin{to{--rang:360deg}}
-@keyframes rGlow3{0%,100%{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--r-epic) 80%,transparent),inset 0 0 14px rgba(212,140,255,.35),0 0 8px 0 rgba(212,140,255,.55)}50%{box-shadow:inset 0 0 0 2px var(--r-epic),inset 0 0 22px rgba(212,140,255,.6),0 0 22px 3px rgba(212,140,255,.9)}}
-@keyframes rGlow4{0%,100%{box-shadow:inset 0 0 0 2px var(--r-special),inset 0 0 16px rgba(255,180,84,.4),0 0 12px 1px rgba(255,180,84,.65)}50%{box-shadow:inset 0 0 0 2px #ffe0a0,inset 0 0 26px rgba(255,200,110,.7),0 0 30px 6px rgba(255,170,60,.95)}}
-@keyframes rTw{0%{opacity:.1}100%{opacity:1}}
-@keyframes rEmber{0%{background-position:150% 0,0 110%,0 130%,0 120%}100%{background-position:-50% 0,0 -40%,0 -60%,0 -50%}}
-.item-name.r3,.item-name.r4,.lc-txt b.r3,.lc-txt b.r4{--nc:var(--r-epic);background:linear-gradient(100deg,var(--nc) 0 38%,#fff 46% 54%,var(--nc) 62% 100%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rName 2.6s linear infinite}
-.item-name.r4,.lc-txt b.r4{--nc:var(--r-special);text-shadow:0 0 10px rgba(255,180,84,.35)}
-.item-name.r3>*,.item-name.r4>*{-webkit-text-fill-color:initial}
-@keyframes rName{0%{background-position:120% 0}100%{background-position:-120% 0}}
-@media (prefers-reduced-motion:reduce){.itile.t3,.itile.t4,.itile.t3::before,.itile.t4::before,.itile.t3::after,.itile.t4::after,.item-name.r3,.item-name.r4,.lc-txt b.r3,.lc-txt b.r4{animation:none!important}}
 .mg-ic img.ic.pic.mg-pic{width:24px;height:24px;margin:0;transform:scale(1.2)}
 .loot-card{--rc:var(--r-common);position:relative;cursor:default!important;flex:1 0 100%;max-width:min(440px,100%);margin:6px auto 2px;padding:12px 14px;border-radius:16px;overflow:hidden;text-align:left;cursor:help;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--rc) 24%,transparent),transparent 62%),linear-gradient(180deg,#1c1929,#0d0b15);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 70%,transparent),0 0 26px -6px var(--rc),0 10px 30px rgba(0,0,0,.5);animation:lcIn .6s cubic-bezier(.2,1.4,.4,1) .45s both}
 .loot-card.lr1{--rc:var(--r-uncommon)}.loot-card.lr2{--rc:var(--r-rare)}.loot-card.lr3{--rc:var(--r-epic)}.loot-card.lr4{--rc:var(--r-special)}
