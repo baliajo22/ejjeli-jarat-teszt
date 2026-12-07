@@ -790,6 +790,7 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.chest-ic img.chest-pic{display:block;width:100%!important;height:100%!important;transform:scale(1.15)!important;margin:0}
 .dgrp{break-inside:avoid;display:flex;flex-direction:column;gap:14px;margin-bottom:14px}.dgrp>*{margin-bottom:0!important}
 .dawn-title.dusk{color:#ff9a5c;text-shadow:0 0 14px rgba(255,120,60,.5)}
 .ptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
@@ -4635,7 +4636,7 @@ function taskRow(t,i){ const pct=Math.round(t.p/t.n*100), r=i==='w'?null:taskRew
     <div class="task-bar"><i style="width:${pct}%"></i><span class="mono">${fmt(t.p)}/${fmt(t.n)}</span></div>
     <div class="row between"><span class="task-rw">${i==='w'?`${chestIc('sm')}<b>Heti láda</b> + ${fmt(Math.round((100+state.level*40)*goldMult()))} Ft`:`${ic('coin','ic-gold')}${fmt(r.gold)} Ft · ${ic('xp','ic-xp')}${fmt(r.xp)} XP`}</span>
     ${t.claimed?`<span class="note with-ic">${ic('equip')}Átvéve</span>`:`<button class="btn small ${t.done?'primary':''}" data-act="taskclaim" data-i="${i}" ${t.done?'':'disabled'}>${t.done?'Átveszem':'Folyamatban'}</button>`}</div></div>`; }
-const chestIc=(sz='')=>`<span class="chest-ic ${sz}">${svg(CHEST_ART(false))}</span>`;
+const chestIc=(sz='')=>`<span class="chest-ic ${sz}">${pic('chest','chest-pic')}</span>`;
 const CHEST_ART=open=>`<path d="M8 30h48v26H8z" fill="${BR}"/><path d="M8 30h48v6H8z" fill="#7a4a2a"/>${open?`<path d="M10 8l44 6-2 16H8z" fill="${BR}" transform="rotate(-18 10 30)"/>`:`<path d="M8 30c0-12 10-18 24-18s24 6 24 18z" fill="${BR}"/>`}<path d="M28 30h8v12h-8z" fill="${Y}"/><circle cx="32" cy="36" r="2" fill="${K}" stroke="none"/><path d="M8 44h48" stroke="${Y}" stroke-width="3"/><path d="M14 30v26M50 30v26" stroke="${Y}" stroke-width="3"/>`;
 function openTasks(){ tasksReset(); renderTasks(); }
 function renderTasks(){
