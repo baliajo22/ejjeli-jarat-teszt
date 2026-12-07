@@ -826,6 +826,11 @@ html.in-play .bf-card{display:none!important}
 .overlay.bf .hpin i{position:absolute!important;top:0;bottom:0;left:0;height:auto!important;margin:0!important;border-radius:0!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25)}
 .overlay.bf .fighter.right .hpin i{left:auto;right:0}
 .overlay.bf .hpin .lag{border-radius:0!important}
+.overlay.bf .fighter .hpin i{background:linear-gradient(180deg,#5fe07f 0%,#1f9a45 22%,#0d6a2a 58%,#063d17 100%)!important}
+.overlay.bf .fighter.right .hpin i{background:linear-gradient(180deg,#ff6a5a 0%,#d01f1f 22%,#8e0e12 58%,#4e0508 100%)!important}
+.overlay.bf .hpin i::after{content:'';position:absolute;left:0;right:0;top:6%;height:38%;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08));pointer-events:none}
+.overlay.bf .hpin i::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18) 45%,transparent 60%);background-size:250% 100%;animation:hpshine 3.2s linear infinite;pointer-events:none}
+@keyframes hpshine{from{background-position:150% 0}to{background-position:-100% 0}}
 .overlay.bf .vs b{width:clamp(76px,10vw,132px)!important;height:clamp(76px,10vw,132px)!important;background:url(ui/vs_badge.webp) center/contain no-repeat!important;font-size:0!important;color:transparent!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7));animation:bfvs2 1.8s ease-in-out infinite!important}
 @keyframes bfvs2{50%{transform:scale(1.07) rotate(-3deg);filter:drop-shadow(0 6px 22px rgba(242,163,58,.75))}}
 @media(max-width:600px){.overlay.bf .vs b{width:58px!important;height:58px!important}}
