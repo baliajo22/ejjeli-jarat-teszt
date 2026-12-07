@@ -790,6 +790,41 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.overlay.bf{align-items:center;padding:0}
+.overlay.bf .sheet{max-width:1040px;width:100%;height:min(100dvh,860px);max-height:100dvh;border-radius:0;border:0;padding:clamp(14px,2.5vw,26px);gap:10px;background:#0b0d18;overflow:hidden;position:relative}
+@media(min-width:821px){.overlay.bf .sheet{border-radius:22px;height:min(92dvh,820px);box-shadow:0 0 0 2px #cfe6ff55,0 30px 90px #000c}}
+.overlay.bf .b-bg{height:100%;-webkit-mask-image:none;mask-image:none;border-radius:inherit}
+.overlay.bf .b-bg::after{background:radial-gradient(ellipse at 50% 62%,rgba(12,13,23,.05) 0,rgba(12,13,23,.45) 60%),linear-gradient(180deg,rgba(12,13,23,.55) 0,rgba(12,13,23,.05) 28%,rgba(12,13,23,.25) 60%,rgba(8,9,16,.92) 100%)}
+.overlay.bf .versus{flex:1;min-height:0;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:clamp(6px,2vw,24px)}
+.overlay.bf .fighter{justify-content:flex-start;gap:6px}
+.overlay.bf .fighter b{order:0;font-size:clamp(15px,2vw,22px);letter-spacing:.03em}
+.overlay.bf .fighter .bar{order:1;height:clamp(12px,1.6vw,18px);border-radius:999px;position:relative;overflow:hidden;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.overlay.bf .fighter .bar i{position:relative;z-index:1;height:100%;border-radius:999px;transition:width .25s ease-out;background:linear-gradient(180deg,#7fe39a,#2fa858)}
+.overlay.bf .fighter.right .bar i{background:linear-gradient(180deg,#ff8a7a,#d0342a)!important}
+.overlay.bf .fighter .bar .lag{position:absolute;top:0;bottom:0;left:0;width:100%;background:#fff2c2;border-radius:999px;transition:width .4s ease-in .25s;text-decoration:none}
+.overlay.bf .fighter.right .bar .lag{left:auto;right:0}
+.overlay.bf .fighter .hpnum{order:2;font-size:clamp(12px,1.3vw,15px);color:#e8e2d4}
+.overlay.bf .fighter .pw{order:3;margin:auto 0 clamp(10px,3vh,40px);align-self:center;position:relative}
+.overlay.bf .fighter .port{width:clamp(130px,30vw,330px);height:clamp(130px,30vw,330px);border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.65)}
+.overlay.bf .fighter .port img,.overlay.bf .fighter .port svg{width:100%;height:100%}
+.overlay.bf .vs{align-self:center;padding:0;font-size:0}
+.overlay.bf .vs b{display:grid;place-items:center;width:clamp(48px,6vw,78px);height:clamp(48px,6vw,78px);border-radius:50%;font:400 clamp(22px,3vw,38px)/1 var(--f-display);color:#14141c;background:radial-gradient(circle at 35% 30%,#ffe7a8,#f2a33a 60%,#b86a14);box-shadow:0 0 0 3px #fff6,0 0 30px #f2a33aaa;animation:bfvs 1.6s ease-in-out infinite}
+@keyframes bfvs{50%{transform:scale(1.08);box-shadow:0 0 0 3px #fff8,0 0 46px #f2a33add}}
+.overlay.bf .bf-ground{position:absolute;left:4%;right:4%;bottom:clamp(2px,2vh,26px);height:28px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.6),transparent 70%);z-index:-1;pointer-events:none}
+.overlay.bf .float{font-size:clamp(26px,3.6vw,44px);top:22%;-webkit-text-stroke:2px #1a0a04;paint-order:stroke fill}
+.overlay.bf .float.crit{font-size:clamp(34px,5vw,60px)}
+.bf-banner{position:absolute;left:50%;top:42%;z-index:30;opacity:0;pointer-events:none;white-space:nowrap;font:400 clamp(46px,9vw,110px)/1 var(--f-display);letter-spacing:.04em;color:#ffcf6b;-webkit-text-stroke:3px #2a0d00;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.4),0 0 40px #f2a33a88;transform:translate(-50%,-50%)}
+.bf-banner.end.win{color:#ffd85a}.bf-banner.end.lose{color:#ff6b5a;text-shadow:0 8px 0 rgba(0,0,0,.4),0 0 40px #ff3b2a88}
+.bf-flash{position:absolute;inset:0;z-index:25;opacity:0;pointer-events:none}
+.bf-logbtn{display:none}
+.overlay.bf .bf-logbtn{display:inline-flex;align-self:center;align-items:center;gap:6px;background:rgba(8,9,16,.6);border:1px solid #cfe6ff44;color:#e8e2d4;border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;cursor:pointer;z-index:2}
+.overlay.bf .bf-logbtn .ic{width:14px;height:14px}.overlay.bf .bf-chev{transition:transform .2s}.overlay.bf .logopen .bf-chev{transform:rotate(180deg)}
+.overlay.bf .blog{height:68px;flex:none;font-size:13px;transition:height .25s;z-index:2}
+.overlay.bf .logopen .blog{height:min(240px,32dvh)}
+.overlay.bf #bend{flex:none;z-index:2}
+.overlay.bf #bend .result{display:none}
+.overlay.bf .ko-stamp{left:50%!important;right:auto!important;top:50%;font-size:clamp(26px,4vw,48px);border-width:5px}
+@media(max-width:600px){.overlay.bf .versus{grid-template-columns:1fr auto 1fr}.overlay.bf .vs b{width:42px;height:42px;font-size:20px}.overlay.bf .fighter .port{width:38vw;height:38vw}.overlay.bf .fighter .pw{margin-bottom:6vh}}
 .nh-card{position:relative;overflow:hidden;max-width:1100px;margin-left:auto;margin-right:auto;border-radius:18px;padding:16px 16px 12px;margin-bottom:14px;background:linear-gradient(140deg,#2a1640,#151a36 55%,#3a1a12);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #f2a33a,0 0 26px rgba(242,163,58,.45),0 0 60px rgba(157,139,255,.25);animation:nhPulse 2.6s ease-in-out infinite}
 @keyframes nhPulse{50%{box-shadow:0 0 0 2px #ffcb6b,0 0 38px rgba(242,163,58,.7),0 0 80px rgba(157,139,255,.4)}}
 .nh-glow{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,203,107,.18) 80%,transparent 90%);animation:nhSpin 6s linear infinite;pointer-events:none}
@@ -5563,12 +5598,13 @@ const lvTxt=f=>f&&f.level?` <span class="lv-p" title="${f.level}. szint">(${f.le
 function openBattle(a,b,res,rewardsHtml){
   if(state&&a&&a.name===state.name){ let c=0,dg=0,bl=0; for(const e of res.log){ if(e.side===0&&e.crit) c++; if(e.side===1&&e.dodge) dg++; if(e.side===1&&e.block) bl++; } track('crit',c); track('dodge',dg); track('block',bl); save(); }
   battle={a,b,res,i:0,rewardsHtml,timer:null}; const bgk=BATTLE_BG; BATTLE_BG=null;
-  $('#overlay-root').innerHTML=`<div class="overlay" role="dialog" aria-label="Harc"><div class="sheet wrap has-bg"><div class="b-bg" aria-hidden="true">${battleScene(bgk)}</div>
+  $('#overlay-root').innerHTML=`<div class="overlay bf" role="dialog" aria-label="Harc"><div class="sheet wrap has-bg"><div class="bf-flash" aria-hidden="true"></div><div class="bf-banner" aria-hidden="true"></div><div class="b-bg" aria-hidden="true">${battleScene(bgk)}</div>
     <div class="versus">
-      <div class="fighter" id="fa"><div class="pw">${portrait(a.art,frc(a))}${petIc(a)}</div><b>${esc(a.name)}${lvTxt(a)}</b><div class="bar hp"><i id="ha" style="width:100%"></i></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hna">${a.hp}/${a.hp}</span></span></div>
-      <span class="vs">VS</span>
-      <div class="fighter right" id="fb"><div class="pw">${portrait(b.art,frc(b))}${petIc(b)}</div><b>${esc(b.name)}${lvTxt(b)}</b><div class="bar hp" style="--ok:var(--bad)"><i id="hb" style="width:100%;background:var(--bad)"></i></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hnb">${b.hp}/${b.hp}</span></span></div>
+      <div class="fighter" id="fa"><div class="pw">${portrait(a.art,frc(a))}${petIc(a)}</div><b>${esc(a.name)}${lvTxt(a)}</b><div class="bar hp"><u class="lag" id="la"></u><i id="ha" style="width:100%"></i></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hna">${a.hp}/${a.hp}</span></span></div>
+      <span class="vs"><b>VS</b></span><div class="bf-ground" aria-hidden="true"></div>
+      <div class="fighter right" id="fb"><div class="pw">${portrait(b.art,frc(b))}${petIc(b)}</div><b>${esc(b.name)}${lvTxt(b)}</b><div class="bar hp" style="--ok:var(--bad)"><u class="lag" id="lb"></u><i id="hb" style="width:100%;background:var(--bad)"></i></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hnb">${b.hp}/${b.hp}</span></span></div>
     </div>
+    <button class="bf-logbtn" data-act="bflog" aria-expanded="false">${ic('mail')}${HT('Harcnapló','Fight log')} <span class="bf-chev">▾</span></button>
     <div class="blog" id="blog" aria-live="polite"></div>
     <div id="bend" class="stack"><button class="btn" data-act="skip">${ic('skip')}Átugrás</button></div>
   </div></div>`;
@@ -5588,6 +5624,9 @@ async function stepBattle(){
 }
 
 /* ---- battle effects ---- */
+function bfBanner(text,cls){ const b=$('.bf-banner'); if(!b||RM) return; b.className='bf-banner '+(cls||''); b.textContent=text; b.getAnimations().forEach(a=>a.cancel());
+  b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(2.2) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)',offset:.22},{opacity:1,transform:'translate(-50%,-50%) scale(1.04) rotate(-6deg)',offset:.75},{opacity:0,transform:'translate(-50%,-50%) scale(.9) rotate(-6deg)'}],{duration:cls==='end'?1e9:900,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}); }
+function bfFlash(col){ const f=$('.bf-flash'); if(!f||RM) return; f.style.background=col||'#fff'; f.animate([{opacity:.3},{opacity:0}],{duration:220,fill:'forwards'}); }
 function floatText(pw,text,cls){
   const s=document.createElement('span'); s.className='float '+cls; s.textContent=text; pw.appendChild(s);
   s.animate([{transform:'translate(-50%,6px) scale(.6)',opacity:0},{transform:'translate(-50%,-14px) scale(1.15)',opacity:1,offset:.25},{transform:'translate(-50%,-50px) scale(1)',opacity:0}],{duration:RM?700:1000,easing:'ease-out'}).onfinish=()=>s.remove();
@@ -5706,6 +5745,7 @@ async function playFx(e){
     if(!RM){
       dPort.animate([{transform:'none',filter:'none'},{transform:`translateX(${dir*8}px) rotate(${dir*5}deg)`,filter:'brightness(1.6) sepia(1) hue-rotate(-50deg) saturate(5)',offset:.2},{transform:`translateX(${-dir*5}px)`,offset:.5},{transform:'none',filter:'none'}],{duration:380});
       if(e.crit){ const fl=document.createElement('div'); fl.className='crit-flash'; dp.appendChild(fl); fl.animate([{opacity:.85},{opacity:0}],{duration:260,fill:'forwards'}).onfinish=()=>fl.remove(); }
+      if(e.crit){ bfBanner(HT('KRITIKUS!','CRITICAL!'),'crit'); bfFlash(e.side?'#ff5a4e':'#fff3c4'); }
       if(e.crit) $('.sheet').animate([{transform:'none'},{transform:'translate(5px,-3px)'},{transform:'translate(-5px,3px)'},{transform:'translate(3px,0)'},{transform:'none'}],{duration:300});
     }
   }
@@ -5746,7 +5786,7 @@ function coinBurst(anchor){
     c.animate([{transform:`translate(${cx}px,${cy}px) scale(.4)`,opacity:1},{transform:`translate(${cx+dx}px,${cy+dy}px) scale(1.1)`,opacity:1,offset:.55},{transform:`translate(${cx+dx*1.2}px,${cy+dy+60}px) scale(.8)`,opacity:0}],{duration:1000+Math.random()*400,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>c.remove();
   }
 }
-function setHp(hA,hB){ const B=battle; $('#ha').style.width=hA/B.a.hp*100+'%'; $('#hb').style.width=hB/B.b.hp*100+'%'; $('#hna').textContent=`${hA}/${B.a.hp}`; $('#hnb').textContent=`${hB}/${B.b.hp}`; }
+function setHp(hA,hB){ const B=battle; $('#ha').style.width=hA/B.a.hp*100+'%'; $('#hb').style.width=hB/B.b.hp*100+'%'; const la=$('#la'), lb=$('#lb'); if(la) la.style.width=hA/B.a.hp*100+'%'; if(lb) lb.style.width=hB/B.b.hp*100+'%'; $('#hna').textContent=`${hA}/${B.a.hp}`; $('#hnb').textContent=`${hB}/${B.b.hp}`; }
 function endBattle(){
   const B=battle; if(!B||B.ended) return; B.ended=true; clearTimeout(B.timer);
   const L=B.res.log[B.res.log.length-1]; if(L) setHp(L.hA,L.hB);
@@ -5761,6 +5801,7 @@ function endBattle(){
   loseEl.querySelector('.pw').insertAdjacentHTML('beforeend','<span class="ko-stamp">K.O.</span>');
   winEl.querySelector('.port').classList.add('win');
   sfx('ko'); setTimeout(()=>sfx(B.res.win?'win':'lose'),280); if(B.rewardsHtml.includes('Különleges zsákmány')) setTimeout(()=>sfx('special'),900);
+  { const b=$('.bf-banner'); if(b&&!RM){ b.className='bf-banner end '+(B.res.win?'win':'lose'); b.textContent=B.res.win?HT('GYŐZELEM!','VICTORY!'):HT('VERESÉG','DEFEAT'); b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(2.4) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}); if(B.res.win) bfFlash('#fff3c4'); } }
   $('#bend').innerHTML=`<div class="result ${B.res.win?'win':'lose'}">${B.res.win?'Győzelem!':'Vereség'}</div><div class="rewards">${B.rewardsHtml}</div><button class="btn primary" data-act="closebattle">Tovább</button>`;
   if(B.res.win) setTimeout(()=>coinBurst($('#bend .result')),120);
 }
@@ -6096,7 +6137,7 @@ function openGuildBattle(e,duels,won,rw,nA,nB,allA,allB,left){
     <div class="gw-names"><b>${esc(g.name)}</b><span class="note" id="gw-round">talpon maradt</span><b>${esc(e.name)}</b></div>
     <div class="versus">
       <div class="fighter" id="fa"><div class="pw"></div><b id="fna"></b><div class="bar hp"><i id="ha"></i></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hna"></span></span></div>
-      <span class="vs">VS</span>
+      <span class="vs"><b>VS</b></span><div class="bf-ground" aria-hidden="true"></div>
       <div class="fighter right" id="fb"><div class="pw"></div><b id="fnb"></b><div class="bar hp" style="--ok:var(--bad)"><i id="hb" style="background:var(--bad)"></i></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hnb"></span></span></div>
     </div>
     <div class="gw-queues"><div class="gw-queue" id="gw-ta"></div><div class="gw-queue right" id="gw-tb"></div></div>
@@ -6189,6 +6230,7 @@ document.addEventListener('click',e=>{
     case 'unfriend': removeFriend(id); renderMail(); return;
     case 'addfriend': { const x=INSPECT; if(x) addFriend(el.dataset.k,x.name,x.cls); if(INSPECT) renderInspect(); } return;
     case 'gsend': doGuildSend(); return;
+    case 'bflog': { const sh=el.closest('.sheet'); const on=!sh.classList.contains('logopen'); sh.classList.toggle('logopen',on); el.setAttribute('aria-expanded',on); const bl=$('#blog'); if(bl) bl.scrollTop=1e6; } return;
     case 'insinv': el.disabled=true; Promise.resolve(inviteReal(el.dataset.c)).then(()=>{ if(INSPECT&&$('.ins-card')) renderInspect(); }); return;
     case 'offkick': { if(!el.dataset.sure){ el.dataset.sure='1'; el.textContent=HT('Biztos?','Sure?'); setTimeout(()=>{ if(el.isConnected){ delete el.dataset.sure; el.textContent=HT('Kirúgás','Kick'); } },4000); return; } officerKick(el.dataset.c,el.dataset.n); } return;
     case 'reportp': { const c=el.dataset.c, mid=el.dataset.m||null; let body=''; if(mid&&typeof MB!=='undefined'){ const m=(MB.gc||[]).concat(MB.items||[]).find(x=>String(x.id)===String(mid)); if(m) body=m.body; }
