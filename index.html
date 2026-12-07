@@ -790,6 +790,13 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.ptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.ptile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1/1;max-height:110px;width:100%;border:0;border-radius:16px;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 50% 38%,rgba(242,163,58,.22),transparent 65%),var(--concrete);box-shadow:inset 0 0 0 2px rgba(242,163,58,.45),0 6px 14px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
+.ptile:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 2px #f2a33a,0 8px 18px rgba(0,0,0,.45)}
+.ptile img.pt-ic{width:56%!important;height:auto!important;aspect-ratio:1/1;transform:none!important;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.pt-n{font-size:13px;font-weight:700;color:#e8e2d4}
+.ptile .mg-dot{position:absolute;top:8px;right:8px}
 .veh-card.veh-cta{position:relative;overflow:hidden;border-style:solid!important;border-color:#f2a33a;background:linear-gradient(100deg,rgba(242,163,58,.22),rgba(242,163,58,.05) 55%,transparent),var(--concrete)!important;animation:vehPulse 2.2s ease-in-out infinite;grid-template-columns:64px 1fr auto}
 .veh-card.veh-cta::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,230,180,.22) 50%,transparent 65%);transform:translateX(-120%);animation:vehShine 3.6s ease-in-out infinite;pointer-events:none}
 .veh-card.veh-cta.expired{border-color:var(--bad);background:linear-gradient(100deg,rgba(236,101,82,.24),rgba(236,101,82,.05) 55%,transparent),var(--concrete)!important;animation-name:vehPulseR}
@@ -4569,6 +4576,11 @@ function achCheck(){ ACH_T=null; if(!state) return; try{ monCheck(); }catch(e){ 
 if(typeof window!=='undefined') setTimeout(()=>{ try{ if(state) achCheck(); }catch(e){} },2500);
 function achSoon(){ if(!ACH_T) ACH_T=setTimeout(achCheck,600); }
 function curTitle(st){ const T=(st&&st.titles)||[]; if(st&&st.titleSel==='__none') return undefined; return st&&st.titleSel&&T.includes(st.titleSel)?st.titleSel:T[T.length-1]; }
+// character screen: Achievements, Skill tree and Monster book as three big icon tiles side by side
+function progTiles(){ const n=achCount(state), sn=(state.skills||[]).filter(x=>x!=null).length, av=SKILL_LV.filter(l=>l<=state.level).length, op=skillOpen()>=0;
+  let ms=0, mt=0; try{ const E=monEntries(); mt=E.length; ms=E.filter(e=>e.v>0).length; }catch(e){}
+  const T=(act,icn,lab,cnt,dot)=>`<button class="ptile" data-act="${act}" aria-label="${lab}" title="${lab}">${pic(icn,'pt-ic')}<span class="pt-n mono">${cnt}</span>${dot?'<span class="mg-dot"></span>':''}</button>`;
+  return `<div class="ptiles">${T('ered','trophy',HT('Eredmények','Achievements'),`${n}/${ACH.length*5}`)}${T('openskills','xp',HT('Képességfa','Skill tree'),`${sn}/${av||0}`,op)}${T('eredmon','monbook',HT('Szörnykönyv','Monster book'),`${ms}/${mt}`)}</div>`; }
 function achCard(){ const n=achCount(state), pts=state.achPts||achPtsOf(state);
   return `<section class="card ach-mini row between"><div><span class="label">🏆 Eredmények</span><div class="ach-mini-n"><b class="mono">${n}</b>/${ACH.length*5} · <b class="ach-xp">+${fmtPct(achXpPct()+monXpPct())}% XP</b></div></div><button class="btn small primary" data-act="ered">Megnézem</button></section>`; }
 function renderEred(){ const st=state, pts=st.achPts||achPtsOf(st), n=achCount(st);
@@ -4903,7 +4915,7 @@ function renderKarakter(){
       <div class="v">${s[k]}${bonus?`<small>+${bonus}</small>`:''}</div>
       <button class="btn small ${c.main===k?'primary':''}" data-act="train" data-s="${k}" ${state.gold<cost?'disabled':''}>+1 · ${cost} Ft</button></div>`;
   }
-  html+=`</section>`; const colB=achCard()+html+skills;
+  html+=`</section>`; const colB=progTiles()+html;
   html=bagCard()+frames;
   html+=(typeof inviteCard==='function'?inviteCard():'');
   html+=`<section class="card row between"><div><div class="label">${ic('user')}Hőseid</div><div class="note">A mostani hősöd mentve marad, bármikor visszaléphetsz.</div></div><button class="btn small primary" data-act="switchchar">Karakterváltás</button></section>`;
@@ -6368,7 +6380,8 @@ document.addEventListener('click',e=>{
     case 'nhhide': if(state.nh){ state.nh.hide=1; save(); render(); } return;
     case 'nhshow': if(state.nh){ state.nh.hide=0; save(); render(); } return;
     case 'eredtab': EREDTAB=el.dataset.t==='mon'?'mon':'ach'; render(); return;
-    case 'ered': achCheck(); view='ered'; render(); window.scrollTo(0,0); break;
+    case 'eredmon': EREDTAB='mon'; achCheck(); view='ered'; render(); window.scrollTo(0,0); break;
+    case 'ered': if(el.classList.contains('ptile')) EREDTAB='ach'; achCheck(); view='ered'; render(); window.scrollTo(0,0); break;
     case 'titlesel': state.titleSel=el.dataset.t; save(); render(); toast(`Megjelenített cím: ${el.dataset.t}`); break;
     case 'inspect': hideTip(); openInspect(id); return;
     case 'bosshit': if(el.disabled) return; el.disabled=true; bossAttackFresh(el.dataset.pog); return;
