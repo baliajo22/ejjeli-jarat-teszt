@@ -790,6 +790,7 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.lucky-tag{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:1px 7px 1px 4px;border-radius:999px;background:rgba(95,196,139,.16);color:#7fe0a6;font-weight:700;font-size:11px;box-shadow:inset 0 0 0 1px rgba(95,196,139,.4)}.lucky-tag .ic{width:13px;height:13px}
 img.ic.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));transform:scale(1.15);color:transparent}
 .tab-mono{display:block;flex:none;width:24px;height:24px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;transition:transform .2s}
 .tab[aria-current] .tab-mono{transform:scale(1.1);filter:drop-shadow(0 0 4px currentColor)}
@@ -3081,7 +3082,7 @@ function statCost(n){return Math.round(4+n*1.6+n*n*.08)}
 const RAR_RM=[.8,1,1.15,1.25,1.4], RAR_SM=[.8,1,1.15,1.2,1.35], STAT_N=[1,1,1,2,2], STAT_NT=[1,1,2,2,3];
 const OLD_RM=[.8,1,1.15,1.4,1.7], OLD_N=[1,1,1,2,3];
 // loot leans toward what your class actually uses: its main stat and Stamina come up far more often
-const STAT_W_MAIN=5, STAT_W_CON=3, STAT_W_LCK=1.2, STAT_W_OFF=.5;
+const CON_W=3.8, STAT_W_MAIN=5, STAT_W_CON=CON_W, STAT_W_LCK=1.2, STAT_W_OFF=.5;
 function classPool(cls){
   const main=(CLASSES[cls]||{}).main, left=STATS.map(x=>x[0]), out=[];
   const w=k=>k===main?STAT_W_MAIN:k==='con'?STAT_W_CON:k==='lck'?STAT_W_LCK:main?STAT_W_OFF:1;
@@ -3276,7 +3277,10 @@ let SHOP_FX=false;
 // new stock: make sure every item is actually new, show it with a short shuffle animation
 function reshop(){ const old=new Set((state.shop||[]).map(x=>x.name)); let n=genShop(), tries=0; while(tries++<5&&n.filter(x=>old.has(x.name)).length>2) n=genShop();
   state.shop=n; save(); SHOP_FX=true; render(); SHOP_FX=false; const c=$('#shoplist'); if(c&&c.getBoundingClientRect().top<0) c.scrollIntoView({behavior:'smooth',block:'start'}); }
-function genShop(){ const l=state.level, others=SLOTS.map(s=>s[0]).filter(k=>k!=='fegyver').sort(()=>Math.random()-.5).slice(0,6); return [genItem(l,'fegyver',null,shopRar()),genItem(l,'fegyver',null,shopRar()),...others.map(k=>genItem(l,k,null,shopRar()))].map(shopPremium); }
+// now and then (not every restock, so scone-refreshing doesn't break the economy) one item is a "lucky find": one tier better and it always carries your main stat
+const SHOP_LUCKY=.3;
+function luckyItem(it){ const ms=(CLASSES[state.cls]||{}).main; if(it.rar<3){ const up=genItem(it.lvl,it.slot,null,it.rar+1); Object.assign(it,{rar:up.rar,name:up.name,bonus:up.bonus,armor:up.armor,min:up.min,max:up.max,price:up.price}); } if(ms&&!(ms in it.bonus)){ const ks=Object.keys(it.bonus).filter(k=>!(it.slot==='kabala'&&k==='lck')); if(ks.length){ it.bonus[ms]=it.bonus[ks[0]]; delete it.bonus[ks[0]]; } } it.lucky=1; return it; }
+function genShop(){ const l=state.level, others=SLOTS.map(s=>s[0]).filter(k=>k!=='fegyver').sort(()=>Math.random()-.5).slice(0,6); const arr=[genItem(l,'fegyver',null,shopRar()),genItem(l,'fegyver',null,shopRar()),...others.map(k=>genItem(l,k,null,shopRar()))]; if(Math.random()<SHOP_LUCKY){ const i=2+Math.floor(Math.random()*6); arr[i]=luckyItem(arr[i]); } return arr.map(shopPremium); }
 /* bolt: 28% közönséges, 30% jó, 25% ritka, 15% epikus, 2% különleges */
 function shopRar(){ const v=Math.random(); return v<.02?4:v<.17?3:v<.42?2:v<.72?1:0; }
 /* blue and purple stock sometimes asks for pogácsa too: the more pogácsa, the less forint. The item itself is the same */
@@ -4970,7 +4974,7 @@ function renderBolt(){
   let si=0;
   for(const it of state.shop){
     const better=itemScore(it)>itemScore(state.equip[it.slot]);
-    html+=`<div class="item ${SHOP_FX?'shop-new':''}" style="${SHOP_FX?`animation-delay:${si++*60}ms`:''}" data-tip="shop:${it.id}">${itemTile(it)}<div><div class="item-name r${it.rar}">${esc(it.name)} ${cmpMark(it)}</div><div class="item-type">${SLOT_NAME[it.slot]} · ${RAR_NAME[it.rar]}</div><div class="item-stats">${itemStats(it)}</div></div>
+    html+=`<div class="item ${SHOP_FX?'shop-new':''}" style="${SHOP_FX?`animation-delay:${si++*60}ms`:''}" data-tip="shop:${it.id}">${itemTile(it)}<div><div class="item-name r${it.rar}">${esc(it.name)} ${cmpMark(it)}</div><div class="item-type">${SLOT_NAME[it.slot]} · ${RAR_NAME[it.rar]}${it.lucky?` <span class="lucky-tag">${ic('lck')}${HT('Szerencsés lelet','Lucky find')}</span>`:''}</div><div class="item-stats">${itemStats(it)}</div></div>
       <button class="btn small ${better?'primary':''} ${it.pog?'buy-pog':''}" data-act="buy" data-id="${it.id}" ${state.gold<it.price||(state.pog||0)<(it.pog||0)||state.inv.length>=invMax()?'disabled':''}>${fmt(it.price)} Ft${it.pog?`<span class="pog-line">+ ${it.pog} ${pogIc()}</span>`:''}</button></div>`;
   }
   if(!state.shop.length) html+=`<p class="muted">Feri kifogyott. Kérj új kínálatot.</p>`;
