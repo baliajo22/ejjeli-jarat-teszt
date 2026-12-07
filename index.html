@@ -2979,11 +2979,13 @@ function floorPower(d,fl){
 // dungeons are a real step up from tavern quests: tougher foes, bigger pay
 // tuned for well-geared heroes from the second dungeon on: every floor a bit tougher than the last, the boss hits harder but has less health
 // the first dungeon stays the gentle intro
+// v5: gear got better (class-weighted stats, lucky finds), so from the level-70 dungeon on the foes are 10% stronger
+const DUNG_HARD70=1.1;
 const DUNG_HARD0=1.3, DUNG_HARD=1.5, DUNG_PAY=1.6, DUNG_RAMP=.03, DUNG_BOSS=1.2;
 let DUNG_BOSS_HP=.65;
 // high-level enemies outscale players faster, so later dungeons ease off a little to keep the same curve; dawn stays steeper
 function dungTune(d){ const l=d.unlock; return d.dawn?.93:(l<=15?1:Math.max(.9,1-(l-15)*.1/30)); }
-function dungeonFoe(d,fl){ const boss=fl===9, p=floorPower(d,fl), lvl=p.lvl, first=DUNGEONS.indexOf(d)===0, mult=p.mult*dungTune(d)*(first?DUNG_HARD0:DUNG_HARD*(boss?DUNG_BOSS:1+fl*DUNG_RAMP)); return {level:lvl, boss, hp:boss&&!first?DUNG_BOSS_HP:1, cls:Object.keys(CLASSES)[(fl+d.unlock)%Object.keys(CLASSES).length], mult, gold:Math.round((20+lvl*14)*(boss?3:1)*DUNG_PAY*goldMult()), xp:Math.round((40+lvl*22)*(boss?2:1)*DUNG_PAY*xpMult())}; }
+function dungeonFoe(d,fl){ const boss=fl===9, p=floorPower(d,fl), lvl=p.lvl, first=DUNGEONS.indexOf(d)===0, mult=p.mult*dungTune(d)*(first?DUNG_HARD0:DUNG_HARD*(boss?DUNG_BOSS:1+fl*DUNG_RAMP))*(d.unlock>=70?DUNG_HARD70:1); return {level:lvl, boss, hp:boss&&!first?DUNG_BOSS_HP:1, cls:Object.keys(CLASSES)[(fl+d.unlock)%Object.keys(CLASSES).length], mult, gold:Math.round((20+lvl*14)*(boss?3:1)*DUNG_PAY*goldMult()), xp:Math.round((40+lvl*22)*(boss?2:1)*DUNG_PAY*xpMult())}; }
 
 /* arena ladder */
 const LADDER_N=50;
