@@ -3080,6 +3080,14 @@ function statCost(n){return Math.round(4+n*1.6+n*n*.08)}
 // v3: epic and special items were far ahead of everything else (two oranges trivialised dungeons), so they were toned down
 const RAR_RM=[.8,1,1.15,1.25,1.4], RAR_SM=[.8,1,1.15,1.2,1.35], STAT_N=[1,1,1,2,2], STAT_NT=[1,1,2,2,3];
 const OLD_RM=[.8,1,1.15,1.4,1.7], OLD_N=[1,1,1,2,3];
+// loot leans toward what your class actually uses: its main stat and Stamina come up far more often
+const STAT_W_MAIN=5, STAT_W_CON=3, STAT_W_LCK=1.2, STAT_W_OFF=.5;
+function classPool(cls){
+  const main=(CLASSES[cls]||{}).main, left=STATS.map(x=>x[0]), out=[];
+  const w=k=>k===main?STAT_W_MAIN:k==='con'?STAT_W_CON:k==='lck'?STAT_W_LCK:main?STAT_W_OFF:1;
+  while(left.length){ let t=left.reduce((a,k)=>a+w(k),0)*Math.random(), i=0; for(;i<left.length-1;i++){ t-=w(left[i]); if(t<=0) break; } out.push(left.splice(i,1)[0]); }
+  return out;
+}
 function genItem(lvl, slot, cls, force){
   slot = slot || pick(SLOTS)[0];
   const roll=Math.random(); const r = force!=null ? force : roll<.04?3:roll<.18?2:roll<.48?1:0;
@@ -3091,7 +3099,7 @@ function genItem(lvl, slot, cls, force){
   if(slot==='fegyver'){ it.min=Math.round((lvl*1.6+2)*RM_); it.max=Math.round((lvl*2.4+4)*RM_)+rand(0,1); }
   else if(ARMOR_W[slot]){ it.armor=Math.round((lvl*ARMOR_W[slot]+2)*RM_)+rand(0,1); }
   const n = TRINKET.includes(slot) ? STAT_NT[r] : STAT_N[r];
-  const pool=STATS.map(x=>x[0]).sort(()=>Math.random()-.5);
+  const pool=classPool(cls||(state&&state.cls));
   if(slot==='kabala'){ pool.splice(pool.indexOf('lck'),1); pool.unshift('lck'); }
   for(let i=0;i<n;i++) it.bonus[pool[i]]=Math.round((1.6+lvl*.7)*SM_)+rand(0,1);
   it.price = Math.round((18+lvl*14)*[.6,1,1.5,2.3,3.1][r]);
