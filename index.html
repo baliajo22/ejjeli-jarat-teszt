@@ -791,6 +791,9 @@ body.modal-open{overflow:hidden}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
 img.ic.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));transform:scale(1.15);color:transparent}
+.tab-mono{display:block;flex:none;width:24px;height:24px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;transition:transform .2s}
+.tab[aria-current] .tab-mono{transform:scale(1.1);filter:drop-shadow(0 0 4px currentColor)}
+.tabs .in:has(.tab:nth-child(8)) .tab-mono{width:22px;height:22px}
 .tab img.tab-pic{width:26px;height:26px;transform:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));transition:transform .2s}
 .tab[aria-current] img.tab-pic{transform:scale(1.12)}
 .tabs .in:has(.tab:nth-child(8)) .tab img.tab-pic{width:24px;height:24px}
@@ -2678,7 +2681,7 @@ const I={
 };
 I.flag='<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'; I.ban='<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>';
 // festett ikonok (ic/*.webp); ha nincs kép, marad a vonalas SVG
-const PIC_MAP={trophy:'trophy',xp:'xp',coin:'coin',user:'user',clock:'clock',fame:'fame',fight:'fight',pin:'pin',coffee:'coffee',lock:'lock',shield:'armor',con:'con',mail:'mail',box:'box',sword:'sword',down:'down',refresh:'refresh',search:'search',bag:'bag',back:'back',equip:'equip',friend:'friend',flag:'flag',target:'target',wheel:'wheel',cart:'cart',chat:'chat',send:'send',skip:'skip',star:'star',str:'str',dex:'dex',int:'int',lck:'lck',ban:'ban',
+const PIC_MAP={players:'players',guilds:'guilds',descend:'descend',trophy:'trophy',xp:'xp',coin:'coin',user:'user',clock:'clock',fame:'fame',fight:'fight',pin:'pin',coffee:'coffee',lock:'lock',shield:'armor',con:'con',mail:'mail',box:'box',sword:'sword',down:'down',refresh:'refresh',search:'search',bag:'bag',back:'back',equip:'equip',friend:'friend',flag:'flag',target:'target',wheel:'wheel',cart:'cart',chat:'chat',send:'send',skip:'skip',star:'star',str:'str',dex:'dex',int:'int',lck:'lck',ban:'ban',
   hp:'hp',dmg:'dmg',crit:'crit',pog:'pog',gift:'gift',moon:'moon',sparkle:'sparkle',key:'key',moneybag:'moneybag',monbook:'monbook',news:'news',letter:'letter',idea:'idea',bug:'bug',pencil:'pencil',crown:'crown',bell:'bell',frame:'frame',xtree:'xtree',snow:'snow',hole:'hole',paw:'paw',house:'house',fire:'fire',grocery:'grocery',garage:'garage',workshop:'workshop',espresso:'espresso',chest:'chest',jackpot:'jackpot',ok:'ok',close:'close',block:'block',hero:'hero',pub:'pub',shop:'shop',rank:'rank',arena:'arena',dungeon:'dungeon',guild:'guild'};
 function picName(n,c){ if(n==='con'&&/ic-hp/.test(c)) return 'hp'; if(n==='sword'&&/ic-crit/.test(c)) return 'dmg'; if(n==='target'&&/ic-crit/.test(c)) return 'crit'; if(n==='target'&&/ic-armor/.test(c)) return 'dex'; return PIC_MAP[n]; }
 const pic=(n,c='')=>`<img class="ic pic ${c}" src="ic/${n}.webp" alt="" aria-hidden="true" draggable="false" decoding="async">`;
@@ -2696,7 +2699,8 @@ TAB_ICON0.terkep='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 TAB_ICON0.rang='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 13v4M8 21h8M10 17h4v4h-4z"/></svg>';
 TAB_ICON0.ceh='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
 TAB_ICON0.kazamata='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V11a8 8 0 0116 0v10M2 21h20M9 21v-6a3 3 0 016 0v6"/></svg>';
-const TAB_ICON=Object.assign({},TAB_ICON0,{karakter:pic('hero','tab-pic'),kocsma:pic('pub','tab-pic'),bolt:pic('shop','tab-pic'),rang:pic('rank','tab-pic'),arena:pic('arena','tab-pic'),kazamata:pic('dungeon','tab-pic'),ceh:pic('guild','tab-pic'),lakas:pic('house','tab-pic')});
+const mono=n=>`<i class="tab-mono" aria-hidden="true" style="-webkit-mask-image:url(ic/m_${n}.webp);mask-image:url(ic/m_${n}.webp)"></i>`;
+const TAB_ICON=Object.assign({},TAB_ICON0,{karakter:mono('hero'),kocsma:mono('pub'),bolt:mono('shop'),rang:mono('rank'),arena:mono('arena'),kazamata:mono('dungeon'),ceh:mono('guild'),lakas:mono('house')});
 Object.assign(I,{
   snd:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/>',
   mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/>',
@@ -4102,7 +4106,7 @@ function renderDeep(){
     ${nextT?`<div class="note" style="text-align:center;margin-top:6px">${ic('trophy')}${nextT[0]}. emeletnél: „${nextT[1]}” cím</div>`:''}</section>`;
   html+=`</div><div class="deep-col"><section class="card dung deep ${x.boss?'deep-boss':''}"><div class="dung-next deep-big">${portrait(ENEMY_ART[x.art],'deep-port')}<div><div class="label">${f}. emelet${x.boss?' · főgonosz':''}</div><div class="item-name">${esc(x.name)}</div>
     <div class="item-stats"><span>${x.level}. szint · ${CLASSES[x.cls].name}</span></div></div></div><div class="q-rewards"><span class="rw rw-gold">${ic('coin')}<b>+${fmt(x.gold)}</b> Ft</span><span class="rw rw-xp">${ic('xp')}<b>+${fmt(x.xp)}</b> XP</span>${x.boss?`<span class="rw rw-spec">${ic('box')}<b>Különleges</b> tárgy</span><span class="rw rw-pog">${pogIc()}<b>+1</b></span>`:`<span class="rw rw-item">${ic('box')}<b>${Math.round(FLOOR_DROP*100)}%</b> tárgy</span>`}</div>
-    ${state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`<button class="btn dung-btn pog-btn" data-act="deepgo" data-pog="1" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Lemerülök most · 1 pogácsa</button>`:`<button class="btn primary dung-btn" data-act="deepgo">${ic('down')}Lemerülök</button>`}</section>`;
+    ${state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`<button class="btn dung-btn pog-btn" data-act="deepgo" data-pog="1" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Lemerülök most · 1 pogácsa</button>`:`<button class="btn primary dung-btn" data-act="deepgo">${ic('descend')}Lemerülök</button>`}</section>`;
   html+=deepBoardHtml();
   return html; }
 function doDeep(pay){
@@ -5266,7 +5270,7 @@ function rangRefresh(){ const l=$('#rlist'); if(l) l.innerHTML=rangList(); const
 function renderRang(){
   if(typeof syncLadder==='function') syncLadder();
   const P=realPlayers(), myP=P.findIndex(p=>p.me), G=rankGuilds(), myG=G.findIndex(g=>g.mine), gt=RANG.tab==='ceh';
-  const seg=`<div class="seg" role="tablist">${[['jatekos','Játékosok','user'],['ceh','Céhek','fame'],['ered','Eredmények','trophy']].map(([k,l,i])=>`<button role="tab" data-act="rangtab" data-t="${k}" aria-selected="${RANG.tab===k}">${ic(i)}${l}</button>`).join('')}</div>`;
+  const seg=`<div class="seg" role="tablist">${[['jatekos','Játékosok','players'],['ceh','Céhek','guilds'],['ered','Eredmények','trophy']].map(([k,l,i])=>`<button role="tab" data-act="rangtab" data-t="${k}" aria-selected="${RANG.tab===k}">${ic(i)}${l}</button>`).join('')}</div>`;
   const me=gt?(myG>=0?`<div class="rang-me"><span class="label">${ic('fame')}A céhetek helye</span><b class="mono">#${myG+1}</b><small>/ ${G.length}</small></div>`:`<div class="rang-me"><span class="label">${ic('fame')}A céhetek helye</span><span class="note">${state.memberOf?'A céhed még nem került fel a listára.':'Még nem vagy céhben.'}</span></div>`)
     :(myP>=0?`<div class="rang-me"><span class="label">${ic('trophy')}A helyezésed</span><b class="mono">#${P[myP].rank||myP+1}</b><small>/ ${(typeof ONLINE!=='undefined'&&ONLINE.total)||P.length}</small></div>`:'');
   return `<section class="scene"><span class="label">${ic('trophy')}Népliget · eredményjelző tábla</span><h2>A város legjobbjai</h2><p>${gt?'A játékosok céhei, becsület szerint. Koppints egy céhre, és megnézheted a tagjait.':RANG.tab==='ered'?'A legtöbb eredményponttal rendelkező hősök. Pontot az Eredmények fokozataiért kapsz (Karakter fül).':REAL_NOTE}</p></section>
@@ -5554,7 +5558,7 @@ function dungCard(d,left){
     const f=dungeonFoe(d,fl);
     html+=`<div class="dung-next dn-big">${portrait(ENEMY_ART[d.art[fl]],d.dawn?'dawn':'')}<div><div class="label">${fl+1}. emelet${fl===9?' · főgonosz':''}</div><div class="item-name">${esc(d.floors[fl])}</div>
       <div class="item-stats"><span>${f.level}. szint · ${CLASSES[f.cls].name}</span></div></div></div><div class="q-rewards"><span class="rw rw-gold">${ic('coin')}<b>+${fmt(f.gold)}</b> Ft</span><span class="rw rw-xp">${ic('xp')}<b>+${fmt(f.xp)}</b> XP</span>${f.boss?`<span class="rw rw-spec">${ic('box')}<b>Különleges</b> tárgy</span><span class="rw rw-pog">${pogIc()}<b>+${POG_BOSS}</b></span>`:`<span class="rw rw-item">${ic('box')}<b>${Math.round(FLOOR_DROP*100)}%</b> tárgy</span><span class="rw rw-spec"><b>${Math.round(SPECIAL_CHANCE*100)}%</b> különleges</span><span class="rw rw-pog">${pogIc()}<b>${Math.round(POG_RATE.floor*100)}%</b></span>`}</div>
-      ${state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`<button class="btn dung-btn pog-btn" data-act="dungeon" data-pog="1" data-id="${d.id}" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Lemerülök most · 1 pogácsa</button>`:`<button class="btn primary dung-btn" data-act="dungeon" data-id="${d.id}">${ic('down')}Lemerülök</button>`}`;
+      ${state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`<button class="btn dung-btn pog-btn" data-act="dungeon" data-pog="1" data-id="${d.id}" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Lemerülök most · 1 pogácsa</button>`:`<button class="btn primary dung-btn" data-act="dungeon" data-id="${d.id}">${ic('descend')}Lemerülök</button>`}`;
   }
   return html+`</section>`;
 }
