@@ -790,6 +790,29 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.loot-card{--rc:var(--r-common);position:relative;cursor:default!important;flex:1 0 100%;max-width:min(440px,100%);margin:6px auto 2px;padding:12px 14px;border-radius:16px;overflow:hidden;text-align:left;cursor:help;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--rc) 24%,transparent),transparent 62%),linear-gradient(180deg,#1c1929,#0d0b15);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 70%,transparent),0 0 26px -6px var(--rc),0 10px 30px rgba(0,0,0,.5);animation:lcIn .6s cubic-bezier(.2,1.4,.4,1) .45s both}
+.loot-card.lr1{--rc:var(--r-uncommon)}.loot-card.lr2{--rc:var(--r-rare)}.loot-card.lr3{--rc:var(--r-epic)}.loot-card.lr4{--rc:var(--r-special)}
+.lc-rays{position:absolute;left:50%;top:45%;width:560px;height:560px;margin:-280px 0 0 -280px;background:repeating-conic-gradient(color-mix(in srgb,var(--rc) 40%,transparent) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 70%);mask:radial-gradient(closest-side,#000 15%,transparent 70%);opacity:0;animation:lcRays 14s linear infinite;pointer-events:none}
+.loot-card.lr2 .lc-rays{opacity:.3}.loot-card.lr3 .lc-rays{opacity:.5}.loot-card.lr4 .lc-rays{opacity:.75}
+.lc-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.26) 50%,transparent 65%);transform:translateX(-130%);animation:lcShine 1.2s ease-out 1s both;pointer-events:none}
+.loot-card.lr3::after,.loot-card.lr4::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(2px 2px at 12% 28%,#fff,transparent),radial-gradient(2px 2px at 86% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 72% 78%,#fff,transparent),radial-gradient(1.5px 1.5px at 28% 84%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 12%,#fff,transparent);animation:lcTw 1.4s ease-in-out infinite alternate}
+.lc-rib{position:relative;display:block;text-align:center;font-weight:900;font-style:italic;font-size:12px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:var(--rc);margin-bottom:9px;text-shadow:0 0 12px var(--rc)}
+.lc-body{position:relative;display:flex;gap:12px;align-items:center}
+.loot-card .itile{width:60px;height:60px;flex:none;box-shadow:0 0 20px -3px var(--rc);animation:lcPop .55s cubic-bezier(.2,1.6,.4,1) .7s both}
+.lc-txt{min-width:0}.lc-txt b{display:block;font-size:15px;line-height:1.2}
+.lc-type{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.lc-stats{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:5px;font-size:13px}
+.lc-note{position:relative;display:flex;justify-content:center;align-items:center;gap:5px;margin-top:9px;font-size:12px;color:var(--muted)}
+.lc-done{color:#7fe0a6;font-weight:700}
+.overlay.bf #bend .loot-card .lc-eq,.loot-card .lc-eq{position:relative;display:flex;margin:10px auto 0;min-width:0;width:auto;padding-inline:16px}
+.overlay.bf:has(.loot-card) .blog{height:0;padding-block:0;border-width:0;overflow:hidden}
+.overlay.bf:has(.loot-card) .logopen .blog{height:min(240px,32dvh);padding-block:revert;border-width:revert;overflow:auto}
+@keyframes lcIn{0%{opacity:0;transform:translateY(18px) scale(.85)}100%{opacity:1;transform:none}}
+@keyframes lcRays{to{transform:rotate(360deg)}}
+@keyframes lcShine{to{transform:translateX(130%)}}
+@keyframes lcPop{0%{opacity:0;transform:scale(.3) rotate(-14deg)}100%{opacity:1;transform:none}}
+@keyframes lcTw{from{opacity:.15}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.loot-card,.lc-rays,.lc-shine,.loot-card .itile,.loot-card::after{animation:none!important}.lc-shine{display:none}}
 .lucky-tag{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:1px 7px 1px 4px;border-radius:999px;background:rgba(95,196,139,.16);color:#7fe0a6;font-weight:700;font-size:11px;box-shadow:inset 0 0 0 1px rgba(95,196,139,.4)}.lucky-tag .ic{width:13px;height:13px}
 img.ic.pic{object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));transform:scale(1.15);color:transparent}
 .tab-mono{display:block;flex:none;width:24px;height:24px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;transition:transform .2s}
@@ -3106,6 +3129,11 @@ function genItem(lvl, slot, cls, force){
   it.price = Math.round((18+lvl*14)*[.6,1,1.5,2.3,3.1][r]);
   return it;
 }
+/* a dropped item gets its own little reveal card in the battle result: rarity glow, light rays, shine, and a one-tap equip if it's better */
+function lootCard(it,ok){ LOOT[it.id]=it; const better=ok&&itemScore(it)>itemScore(state.equip[it.slot]);
+  const rib=it.rar===4?HT('Különleges zsákmány!','Special loot!'):it.rar===3?HT('Epikus zsákmány!','Epic loot!'):it.rar===2?HT('Ritka zsákmány!','Rare loot!'):HT('Zsákmány','Loot');
+  const foot=!ok?`<span class="lc-note">${HT('Tele a hátizsák, eladtam','Backpack full, sold it')} · +${fmt(Math.round(it.price*.4))} Ft</span>`:better?`<button class="btn small primary lc-eq" data-act="lootequip" data-id="${it.id}">${ic('equip')}${HT('Jobb a mostaninál! Felveszem','Better than yours! Equip')}</button>`:`<span class="lc-note">${HT('A hátizsákba került','Added to your backpack')}</span>`;
+  return `<div class="loot-card lr${it.rar}"><i class="lc-rays"></i><i class="lc-shine"></i><span class="lc-rib">${rib}</span><div class="lc-body" data-tip="loot:${it.id}">${itemTile(it)}<div class="lc-txt"><b class="r${it.rar}">${esc(it.name)}</b><span class="lc-type">${SLOT_NAME[it.slot]} · ${RAR_NAME[it.rar]}</span><div class="lc-stats item-stats">${itemStats(it)}</div></div></div>${foot}</div>`; }
 function itemStats(it){
   const p=[];
   if(it.slot==='fegyver') p.push(`<span class="with-ic">${ic('sword','ic-crit')}${it.min}–${it.max}</span>`);
@@ -4130,7 +4158,7 @@ function doDeep(pay){
   if(res.win){
     D.f=f+1; D.best=Math.max(D.best||0,f); const g=Math.round(x.gold*(typeof petGold==='function'?petGold():1)), xp=Math.round(x.xp*(typeof petXp==='function'?petXp():1)); state.gold+=g; track('dungeon',1,'deep');
     rw=`<span class="chip">${ic('coin','ic-gold')}+${fmt(g)} Ft</span><span class="chip">${ic('xp','ic-xp')}+${fmt(xp)} XP</span>`;
-    if(x.boss||Math.random()<FLOOR_DROP){ const sp=x.boss, it=genItem(x.level,null,null,sp?SPECIAL_RAR:undefined), ok=addItem(it); if(sp) rw+=`<span class="chip r4" style="font-weight:700">${ic('xp')}Különleges zsákmány!</span>`; rw+=`<span class="chip loot" data-tip="loot:${(LOOT[it.id]=it).id}" style="padding:3px 10px 3px 3px">${itemTile(it).replace('class="itile','style="width:30px;height:30px;border-radius:999px" class="itile')}<span class="r${it.rar}">${esc(it.name)}</span>${ok?'':' (eladva, tele a hátizsák)'}</span>`; }
+    if(x.boss||Math.random()<FLOOR_DROP){ const sp=x.boss, it=genItem(x.level,null,null,sp?SPECIAL_RAR:undefined), ok=addItem(it); rw+=lootCard(it,ok); }
     if(x.boss){ state.pog=(state.pog||0)+1; rw+=pogChip(1); }
     const t=DEEP_TITLES.find(t=>t[0]===f); if(t){ state.titles=Array.from(new Set([...(state.titles||[]),t[1]])); rw+=`<span class="chip r4" style="font-weight:700">${ic('trophy')}Új cím: ${t[1]}</span>`; }
     rw+=`<span class="chip">${ic('down')}Nyitva: ${f+1}. emelet</span>`;
@@ -5875,7 +5903,7 @@ function endBattle(){
   loseEl.querySelector('.port').classList.add('ko');
   loseEl.querySelector('.pw').insertAdjacentHTML('beforeend','<span class="ko-stamp">K.O.</span>');
   winEl.querySelector('.port').classList.add('win');
-  sfx('ko'); setTimeout(()=>sfx(B.res.win?'win':'lose'),280); if(B.rewardsHtml.includes('Különleges zsákmány')) setTimeout(()=>sfx('special'),900);
+  sfx('ko'); setTimeout(()=>sfx(B.res.win?'win':'lose'),280); { const m=B.rewardsHtml.match(/loot-card lr(\d)/); if(m&&+m[1]>=2){ setTimeout(()=>sfx('special'),750); if(+m[1]>=3) setTimeout(()=>bfFlash(+m[1]===4?'#ffd38a':'#e7b8ff'),650); } else if(m) setTimeout(()=>sfx('equip'),750); }
   { const b=$('.bf-banner'); if(b&&!RM){ b.className='bf-banner end '+(B.res.win?'win':'lose'); bfPos(b); b.textContent=B.res.win?HT('GYŐZELEM!','VICTORY!'):HT('VERESÉG','DEFEAT'); b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(2.4) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}); if(B.res.win) bfFlash('#fff3c4'); } }
   $('#bend').innerHTML=`<div class="result ${B.res.win?'win':'lose'}">${B.res.win?'Győzelem!':'Vereség'}</div><div class="rewards">${B.rewardsHtml}</div><button class="btn primary" data-act="closebattle">Tovább</button>`;
   if(B.res.win) setTimeout(()=>coinBurst($('#bend .result')),120);
@@ -5905,7 +5933,7 @@ function doFight(){
     if(state.guild&&state.guild.members.length){ const d=state.guild.members.length*3; state.guild.treasury+=d; rw+=`<span class="chip">${ic('user')}+${d} Ft a céhkasszába</span>`; }
     if(Math.random()<POG_RATE.quest[q.diff||0]*evPog()*petPog()){ state.pog++; rw+=pogChip(1); }
     if(state.firstQuestDay!==todayKey()){ state.firstQuestDay=todayKey(); state.pog++; rw+=`<span class="chip pog-chip">${pogIc()}+1 · napi első küldetés</span>`; }
-    if(q.drop){ const it=genItem(state.level,null,null,questRarity(q.diff)); const ok=addItem(it); rw+=`<span class="chip loot" data-tip="loot:${(LOOT[it.id]=it).id}" style="padding:3px 10px 3px 3px">${itemTile(it).replace('class="itile','style="width:30px;height:30px;border-radius:999px" class="itile')}<span class="r${it.rar}">${esc(it.name)}</span>${ok?'':' (eladva, tele a hátizsák)'}</span>`; }
+    if(q.drop){ const it=genItem(state.level,null,null,questRarity(q.diff)); const ok=addItem(it); rw+=lootCard(it,ok); }
     gainXp(qx);
   } else { const x=Math.round(q.xp*.15); gainXp(x); rw+=`<span class="chip">${ic('xp','ic-xp')}+${x} XP</span><span class="note">Edzz vagy szerezz jobb felszerelést, aztán próbáld újra.</span>`; }
   state.active=null; state.quests=genQuests(); save();
@@ -5953,7 +5981,7 @@ function doDungeon(id,pay){
     if(d.id==='h_hajnal'&&fl===9){ state.titles=Array.from(new Set([...(state.titles||[]),'A Hajnal Hőse'])); }
     const pg=f.boss?POG_BOSS:(Math.random()<POG_RATE.floor*evPog()*petPog()?1:0); state.pog+=pg;
     rw=`<span class="chip">${ic('coin','ic-gold')}+${f.gold} Ft</span><span class="chip">${ic('xp','ic-xp')}+${f.xp} XP</span>`;
-    if(f.boss||Math.random()<FLOOR_DROP){ const sp=f.boss||Math.random()<SPECIAL_CHANCE, it=genItem(Math.max(state.level,f.level),null,null,sp?SPECIAL_RAR:undefined), ok=addItem(it); if(sp) rw+=`<span class="chip r4" style="font-weight:700">${ic('xp')}Különleges zsákmány!</span>`; rw+=`<span class="chip loot" data-tip="loot:${(LOOT[it.id]=it).id}" style="padding:3px 10px 3px 3px">${itemTile(it).replace('class="itile','style="width:30px;height:30px;border-radius:999px" class="itile')}<span class="r${it.rar}">${esc(it.name)}</span>${ok?'':' (eladva, tele a hátizsák)'}</span>`; }
+    if(f.boss||Math.random()<FLOOR_DROP){ const sp=f.boss||Math.random()<SPECIAL_CHANCE, it=genItem(Math.max(state.level,f.level),null,null,sp?SPECIAL_RAR:undefined), ok=addItem(it); rw+=lootCard(it,ok); }
     if(pg) rw+=pogChip(pg);
     rw+=`<span class="chip">${ic('down')}${fl+1>=10?'Kazamata teljesítve!':`Nyitva: ${fl+2}. emelet`}</span>`;
     gainXp(f.xp);
@@ -6427,6 +6455,7 @@ document.addEventListener('click',e=>{
     case 'train': { const k=el.dataset.s, c=statCost(state.bought[k]); if(state.gold<c) return; state.gold-=c; state.stats[k]++; state.bought[k]++; nhMark('train'); save(); render(); } break;
     case 'bagsel': hideTip(); openBagPop(id); return;
     case 'bagf': BAG.f=el.dataset.t; render(); return;
+    case 'lootequip': { const i=state.inv.findIndex(x=>x.id===id); if(i<0) return; const it=state.inv[i], old=state.equip[it.slot]; state.equip[it.slot]=it; state.inv.splice(i,1); if(old) state.inv.push(old); nhMark('equip'); sfx('equip'); save(); const card=el.closest('.loot-card'); el.outerHTML=`<span class="lc-note lc-done">${ic('equip')}${HT('Felvetted!','Equipped!')}</span>`; if(card) card.scrollTop=0; render(); } return;
     case 'equip': { const i=state.inv.findIndex(x=>x.id===id); if(i<0) return; const it=state.inv[i], old=state.equip[it.slot]; state.equip[it.slot]=it; state.inv.splice(i,1); if(old) state.inv.push(old); nhMark('equip'); save(); render(); } break;
     case 'disench': disenchant(id); break;
     case 'cslot': CRAFT.slot=el.dataset.k; CRAFT.made=null; { const y=window.scrollY; render(); window.scrollTo(0,y); } return;
