@@ -4168,11 +4168,12 @@ const DEEP_BOSS=['A Mélység Kapusa','A Fenék Királya','Az Örök Sötétség
 const BOSS_FILES=['opera','ejfel','hid','gellert','sirkert','muzeum','bunker','kapu'];
 QUESTS.forEach(q=>{ if(!q[4]) return; const d=DUNGEONS.find(x=>x.id===q[4]), i=d?d.floors.indexOf(q[3]):-1; if(i>=0&&i<9) ENEMY_ART[q[3]]=`<image href="boss/${d.id}_${i}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`; });
 // new dungeons whose painted portraits have arrived (boss/<id>_0..9.webp)
-const ART_READY=['h_kave'];
-DUNGEONS.forEach(d=>{ if(ART_READY.includes(d.id)) delete d.tmpArt; });
-DUNGEONS.forEach(d=>{ if(d.tmpArt) return; const h=d.id.startsWith('h_')||ART_READY.includes(d.id); d.art=d.art.map((x,i)=>h||i<9?`img_${d.id}_${i}`:x); d.art.forEach(k=>k.startsWith('img_')&&(ENEMY_ART[k]=`<image href="boss/${k.slice(4)}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`)); });   // hajnali kazamaták: saját festett képek
+const ART_READY=['h_kave','h_parlament','h_villamos'], BOSS_READY=['h_kave'];   // floors 0–8 / boss (9) painted
+const imgArt=k=>`<image href="boss/${k.slice(4)}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`;
+DUNGEONS.forEach(d=>{ if(!d.tmpArt||!ART_READY.includes(d.id)) return; d.art=d.art.map((x,i)=>i<9||BOSS_READY.includes(d.id)?`img_${d.id}_${i}`:x); d.art.forEach(k=>k.startsWith('img_'+d.id+'_')&&(ENEMY_ART[k]=imgArt(k))); });
+DUNGEONS.forEach(d=>{ if(d.tmpArt) return; const h=d.id.startsWith('h_'); d.art=d.art.map((x,i)=>h||i<9?`img_${d.id}_${i}`:x); d.art.forEach(k=>k.startsWith('img_')&&(ENEMY_ART[k]=`<image href="boss/${k.slice(4)}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`)); });   // hajnali kazamaták: saját festett képek
 BOSS_FILES.forEach(k=>ENEMY_ART['boss_'+k]=`<image href="boss/${k}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`);
-DUNGEONS.forEach(d=>{ if(d.tmpArt||(ART_READY.includes(d.id)&&!ENEMY_ART['boss_'+d.id])) ENEMY_ART['boss_'+d.id]=ENEMY_ART[d.art[9]]; });
+DUNGEONS.forEach(d=>{ if(d.tmpArt) ENEMY_ART['boss_'+d.id]=ENEMY_ART[d.art[9]]; });
 DEEP_B.forEach((_,i)=>ENEMY_ART['deep_'+i]=`<image href="mely/d${i}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`);
 DEEP_BOSS.forEach((_,i)=>ENEMY_ART['deepb_'+i]=`<image href="mely/b${i}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`);
 const DEEP_TITLES=[[25,'Mélységjáró'],[50,'A Sötét Bányász'],[100,'A Mélység Ura'],[200,'Akinek nincs feneke']];
