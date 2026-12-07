@@ -2948,10 +2948,10 @@ function renderMemberGuild(){
   if(guildTab==='harc') return html+gwStatusCards()+(gwPendingAtk()||gwPendingDef().length?'':`<section class="card row between"><span class="label">${ic('fight')}Céhharc</span><span class="note">${esc(leader.name)} üzen hadat</span></section>`)+`
     <p class="note">A hadüzenetet a vezető küldi. Utána 12 órátok van jelentkezni, és csak az harcol, aki jelentkezett, a jelenlegi felszerelésével. Ha minket támadnak meg, itt tudsz jelentkezni a védekezésre.</p>
     <section class="card"><div class="row between" style="margin-bottom:8px"><span class="label">${ic('trophy')}Céhek ranglétrája</span><span class="note">${L.length} céh a városban</span></div><div class="ladder">${myI>=0?guildLadderRows(myI,L,g):'<p class="muted">A vezető még nem töltötte be a ranglétrát.</p>'}</div></section>`;
-  const row=(n,cls,l,role,me,cid)=>`<div class="opp ${cid?'pl-row':''}"${pIns(cid)}>${portrait(artOf(cls,cid&&sexLook(realData(cid)||{}),n),frc(cid))}<div><div class="item-name">${esc(n)} <span class="role-tag ${gRoleCls(role)}">${role}</span>${me?' <em class="me-tag">te</em>':''}</div><div class="item-stats"><span>${l}. szint · ${CLASSES[cls]?CLASSES[cls].name:''}</span></div></div></div>`;
+  const row=(n,cls,l,role,me,cid)=>`<div class="opp ${cid?'pl-row':''}"${pIns(cid)}>${portrait(artOf(cls,cid&&sexLook(realData(cid)||{}),n),frc(cid))}<div><div class="item-name">${esc(n)} <span class="role-tag ${gRoleCls(role)}">${role}</span>${me?' <em class="me-tag">te</em>':''}</div><div class="item-stats"><span>${l}. szint · ${CLASSES[cls]?CLASSES[cls].name:''}</span></div></div>${off&&cid&&!me&&role==='Játékos'?`<button class="btn small danger-btn" data-act="offkick" data-c="${esc(cid)}" data-n="${esc(n)}">Kirúgás</button>`:''}</div>`;
   html+=gwStatusCards(true);
   return html+`<section class="card"><div class="row between" style="margin-bottom:4px"><span class="label">${ic('user')}Tagok</span><span class="note mono">${g.members.length+1} fő</span></div>${byLvl([[leader.level,row(leader.name,leader.cls,leader.level,'Vezető',false,state.memberOf.leaderCid)],...g.members.map(m=>{ if(m.real&&m.cid===state.cid) return [state.level,row(state.name,state.cls,state.level,gRole(g,state.cid),true,state.cid)]; const l=m.real?memberLevel(m):guildBotLvl(leader); return [l,row(m.name,m.cls,l,m.real?gRole(g,m.cid):'Tag',false,m.real?m.cid:null)]; })])}</section>
-   ${off?realInviteCard(g.members.length+1>=guildCap())+'<p class="note">Tisztként hadat üzenhetsz, fejleszthetsz a kasszából és új tagokat hívhatsz meg.</p>':''}
+   ${off?realInviteCard(g.members.length+1>=guildCap())+'<p class="note">Tisztként hadat üzenhetsz, fejleszthetsz a kasszából, új tagokat hívhatsz meg, és kirúghatod a sima tagokat (tiszteket csak a vezető).</p>':''}
    <section class="card row between"><span class="note">Ha kilépsz, alapíthatsz saját céhet, vagy más meghívását is elfogadhatod.</span><button class="btn small" data-act="gleave">Kilépés</button></section>`;
 }
 function guildLevel(){ return 1+Object.values(state.guild.upg).reduce((a,b)=>a+b,0); }
@@ -6182,6 +6182,7 @@ document.addEventListener('click',e=>{
     case 'unfriend': removeFriend(id); renderMail(); return;
     case 'addfriend': { const x=INSPECT; if(x) addFriend(el.dataset.k,x.name,x.cls); if(INSPECT) renderInspect(); } return;
     case 'gsend': doGuildSend(); return;
+    case 'offkick': { if(!el.dataset.sure){ el.dataset.sure='1'; el.textContent=HT('Biztos?','Sure?'); setTimeout(()=>{ if(el.isConnected){ delete el.dataset.sure; el.textContent=HT('Kirúgás','Kick'); } },4000); return; } officerKick(el.dataset.c,el.dataset.n); } return;
     case 'reportp': { const c=el.dataset.c, mid=el.dataset.m||null; let body=''; if(mid&&typeof MB!=='undefined'){ const m=(MB.gc||[]).concat(MB.items||[]).find(x=>String(x.id)===String(mid)); if(m) body=m.body; }
       if(!mid&&MAIL&&MAIL.tab==='thread'&&typeof threadWith==='function'){ const T=threadWith(MAIL.key).filter(m=>m.fromKey!=='c-'+state.cid); if(T.length) body=T[T.length-1].body; }
       INSPECT=null; openReport(c,el.dataset.n,mid,body); } return;
@@ -6569,6 +6570,14 @@ async function donateToGuild(a,cur='ft'){ const mo=state.memberOf, L=(ONLINE.all
     if(cur==='pog') state.pog-=a; else { state.gold-=a; track('donate',a); }   // a napi „Fizess be a céhbe” feladat a tagoknál is számoljon
     if(data&&data.length) GDON.rows=(GDON.rows||[]).concat(data); else GI.myDon.push({leader_char:mo.leaderCid,from_char:state.cid,amount:a,currency:cur,local:true}); GDON.at=now(); save(); render(); sfx('coins'); toast(cur==='pog'?`+${a} pogácsa a céh kasszájába. Köszi!`:`+${fmt(a)} Ft a céh kasszájába. Köszi!`);
   } finally{ GI.donBusy=false; } }
+async function officerKick(cid,name){ const mg=memberGuild(); if(!mg||!isOfficer()||!cid) return; const lc=state.memberOf.leaderCid;
+  if(gOfficers(mg.g).includes(cid)) return toast(HT('Tisztet csak a vezető rúghat ki.','Only the leader can kick an officer.'));
+  const {data,error}=await SB.from('guild_invites').delete().eq('from_char',lc).eq('to_char',cid).select('id');
+  if(error){ console.warn(error); return toast(/tiszt/i.test(error.message||'')?HT('Tisztet csak a vezető rúghat ki.','Only the leader can kick an officer.'):HT('Nem sikerült, próbáld újra.','Something went wrong, try again.')); }
+  if(!data||!data.length) return toast(HT('Nem sikerült: ehhez frissíteni kell az adatbázist (guild_roles.sql).','Failed: the database needs an update (guild_roles.sql).'));
+  mg.g.members=mg.g.members.filter(m=>m.cid!==cid); ONLINE.playersAt=0; render();
+  sendMsg('p-'+lc,`${state.name} (tiszt) kirúgta a céhből: ${name}.`);
+  toast(HT(`${name} kirúgva a céhből.`,`${name} was kicked from the guild.`)); }
 function onKickReal(m){ SB.from('guild_invites').delete().eq('from_char',state.cid).eq('to_char',m.cid).then(()=>{}); }
 async function userOf(cid){ const p=(ONLINE.all||[]).find(x=>x.id===cid); if(p&&p.user_id) return p.user_id; const r=await SB.from('characters').select('id,user_id').eq('id',cid).maybeSingle(); return r.data?r.data.user_id:null; }
 function grErr(error){ console.warn(error); toast(/relation|does not exist|schema cache|guild_requests|guild_transfers|ej_is_officer/i.test(error.message||'')?'Ehhez frissíteni kell az adatbázist (céhrangok).':srvMsg(error,'Nem sikerült, próbáld újra.')); }
