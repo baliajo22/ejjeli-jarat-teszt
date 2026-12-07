@@ -3132,7 +3132,7 @@ function statCost(n){return Math.round(4+n*1.6+n*n*.08)}
 const RAR_RM=[.8,1,1.15,1.25,1.4], RAR_SM=[.8,1,1.15,1.2,1.35], STAT_N=[1,1,1,2,2], STAT_NT=[1,1,2,2,3];
 const OLD_RM=[.8,1,1.15,1.4,1.7], OLD_N=[1,1,1,2,3];
 // loot leans toward what your class actually uses: its main stat and Stamina come up far more often
-const CON_W=3.8, STAT_W_MAIN=5, STAT_W_CON=CON_W, STAT_W_LCK=1.2, STAT_W_OFF=.5;
+const CON_W=2.8, STAT_W_MAIN=2, STAT_W_CON=CON_W, STAT_W_LCK=1.2, STAT_W_OFF=.8;   // main or Stamina on ~65% of items, Stamina ~40%
 function classPool(cls){
   const main=(CLASSES[cls]||{}).main, left=STATS.map(x=>x[0]), out=[];
   const w=k=>k===main?STAT_W_MAIN:k==='con'?STAT_W_CON:k==='lck'?STAT_W_LCK:main?STAT_W_OFF:1;
