@@ -790,6 +790,7 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.doll.drop-ok{box-shadow:inset 0 0 0 3px rgba(88,227,140,.55)}.doll.drop-hover{box-shadow:inset 0 0 0 3px #58e38c,0 0 24px rgba(88,227,140,.45)}
 .emb-props{display:flex;flex-direction:column;gap:8px}.emb-prop{display:flex;align-items:center;gap:10px}
 .mrow.m-won{box-shadow:inset 4px 0 0 #3fbf6a;background:linear-gradient(90deg,rgba(63,191,106,.14),transparent 55%),var(--panel,rgba(255,255,255,.04))}
 .mrow.m-lost{box-shadow:inset 4px 0 0 #e0554a;background:linear-gradient(90deg,rgba(224,85,74,.14),transparent 55%),var(--panel,rgba(255,255,255,.04))}
@@ -5026,7 +5027,7 @@ function renderKarakter(){
   const dslot=k=>{ const it=state.equip[k]; return `<div class="dslot" data-drop="slot:${k}" ${it?`data-tip="eq:${k}" data-drag="eq:${k}"`:''}>${it?itemTile(it):emptyTile(k)}<span class="dslot-l">${SLOT_NAME[k]}</span></div>`; };
   const w=state.equip.fegyver;
   let html=`<section class="card stack">
-    <div class="doll">${dollFrame('me')}<div class="doll-bg" aria-hidden="true">${roomScene()}</div>
+    <div class="doll" data-drop="hero">${dollFrame('me')}<div class="doll-bg" aria-hidden="true">${roomScene()}</div>
       <div class="doll-col">${DOLL_LEFT.map(dslot).join('')}<button class="look-edit" data-act="lookopen" title="Kinézet: nem, skin, cím" aria-label="Kinézet szerkesztése"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a1"/><stop offset="1" stop-color="#e2a42d"/></linearGradient></defs><path d="M4 20l1.2-4.6L15.6 5a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z" fill="url(#lkg)" stroke="#5a3a08" stroke-width="1.1" stroke-linejoin="round"/><path d="M14.2 6.4l3.4 3.4" stroke="#5a3a08" stroke-width="1.1"/><path d="M4 20l1.2-4.6 3.4 3.4z" fill="#2a1a05"/></svg></button></div>
       <div class="doll-center">
         ${livePortrait()}
@@ -6278,7 +6279,7 @@ function doXmas(id,pay){ if(state.active) return toast('Úton vagy egy küldeté
 let drag=null, suppressClick=false;
 function dragItem(src){ const [t,id]=src.split(':'); return t==='eq'?state.equip[id]:state.inv.find(x=>x.id===id); }
 document.addEventListener('pointerdown',e=>{
-  if(e.button>0) return; const h=e.target.closest('[data-drag]'); if(!h||e.target.closest('button')) return;
+  if(e.button>0) return; const h=e.target.closest('[data-drag]'), b=e.target.closest('button'); if(!h||(b&&!(b===h&&e.pointerType==='mouse'))) return;   // bag items are buttons: with a mouse they can be dragged too
   if(e.pointerType==='mouse') e.preventDefault();
   drag={src:h.dataset.drag,x:e.clientX,y:e.clientY,started:false};
 });
@@ -6289,7 +6290,7 @@ document.addEventListener('pointermove',e=>{
     const it=dragItem(drag.src); if(!it){ drag=null; return; }
     drag.started=true; drag.item=it; hideTip(); document.body.classList.add('dragging');
     drag.ghost=document.createElement('div'); drag.ghost.className='drag-ghost'; drag.ghost.innerHTML=itemTile(it); document.body.appendChild(drag.ghost);
-    document.querySelectorAll('[data-drop]').forEach(t=>{ const v=t.dataset.drop; if((v==='bag'&&drag.src.startsWith('eq'))||(v==='slot:'+it.slot&&drag.src.startsWith('inv'))) t.classList.add('drop-ok'); });
+    document.querySelectorAll('[data-drop]').forEach(t=>{ const v=t.dataset.drop; if((v==='bag'&&drag.src.startsWith('eq'))||((v==='slot:'+it.slot||v==='hero')&&drag.src.startsWith('inv'))) t.classList.add('drop-ok'); });
   }
   drag.ghost.style.transform=`translate(${e.clientX-28}px,${e.clientY-28}px) rotate(-6deg)`;
   document.querySelectorAll('.drop-hover').forEach(t=>t.classList.remove('drop-hover'));
@@ -6302,8 +6303,10 @@ function endDrag(e,cancel){
   d.ghost.remove(); document.body.classList.remove('dragging');
   document.querySelectorAll('.drop-ok,.drop-hover').forEach(t=>t.classList.remove('drop-ok','drop-hover'));
   if(cancel) return;
-  const tg=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]'); if(!tg) return;
-  const v=tg.dataset.drop, [t,id]=d.src.split(':');
+  const el0=document.elementFromPoint(e.clientX,e.clientY); let tg=el0?.closest('[data-drop]'); if(!tg) return;
+  const [t,id]=d.src.split(':');
+  if(t==='inv'&&el0.closest('[data-drop="hero"]')) tg=el0.closest('[data-drop="hero"]');   // anywhere on the hero equips it into its own slot
+  const v=tg.dataset.drop==='hero'?'slot:'+d.item.slot:tg.dataset.drop;
   if(t==='eq'&&v==='bag'){
     if(state.inv.length>=invMax()){ toast('Tele a hátizsák. Adj el valamit előbb.'); return; }
     state.inv.push(state.equip[id]); state.equip[id]=null; save(); render(); sfx('cloth'); toast(`${d.item.name} a hátizsákban.`);
