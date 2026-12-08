@@ -790,6 +790,17 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.ins-pt{margin-bottom:0}
+.ptile.on{box-shadow:inset 0 0 0 2px #f2a33a,0 0 16px rgba(242,163,58,.35)}
+.ins-info{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.ins-info-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
+.ins-grid,.ins-l,.ins-r{display:flex;flex-direction:column;gap:12px}
+@media (min-width:980px){
+  .overlay .ins-card.ins-wide{width:min(1060px,96vw)}
+  .ins-wide .ins-grid{display:grid;grid-template-columns:min(440px,44%) minmax(0,1fr);gap:20px;align-items:start}
+  .ins-wide .ins-l .doll{max-width:100%}
+  .ins-wide .ins-stats{grid-template-columns:1fr}
+}
 /* toasts never block a button: clicks pass through, and over a battle/popup they sit at the top */
 .toast{pointer-events:none}
 body:has(#overlay-root .overlay) .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));z-index:9999;animation:none}
@@ -5210,7 +5221,7 @@ function openInspect(key){ if(key&&state&&key.slice(2)===state.cid) key='me'; co
   if(st){ const G=st.guild||(st.memberOf&&(realData(st.memberOf.leaderCid)||{}).guild)||null; const lc=st.guild?(st.cid||(key==='me'?state.cid:key.slice(2))):st.memberOf&&st.memberOf.leaderCid; if(G) x.gInfo={name:G.name,emblem:G.emblem,desc:G.desc,lead:!!st.guild,lc}; else if(st.memberOf) x.gInfo={name:st.memberOf.name,emblem:st.memberOf.emblem,lc}; }
   if(key==='me') x.founder=!!state.founder; else if(st&&st.founder) x.founder=true;
   else if(key.startsWith('p-')&&typeof ONLINE!=='undefined'){ const p=(ONLINE.all||ONLINE.players||[]).find(q=>q.id===key.slice(2)); if(p&&p.data&&p.data.founder) x.founder=true; }
-  INSPECT=x; INSPECT.key=key; renderInspect(); }
+  x.st=st; INSPECT=x; INSPECT.key=key; INSPECT.tab=null; renderInspect(); }
 function renderInspect(){
   const x=INSPECT; if(!x){ return; }
   const f=x.fighter, me=playerFighter(), c=CLASSES[x.cls];
@@ -5218,8 +5229,10 @@ function renderInspect(){
   const slot=k=>{ const it=x.equip[k]; return `<div class="dslot" ${it?`data-tip="ins:${k}"`:''}>${it?itemTile(it):emptyTile(k)}<span class="dslot-l">${SLOT_NAME[k]}</span></div>`; };
   const w=x.equip.fegyver;
   const verdict=x.me?'':(()=>{ const r=(me.hp*fAvg(me))/(f.hp*fAvg(f)); return r>1.35?['Könnyű ellenfél','up']:r>1.05?['Neked áll a zászló','up']:r>.8?['Kiegyenlített','eq']:r>.55?['Erősebb nálad','down']:['Sokkal erősebb nálad','down']; })();
-  $('#overlay-root').innerHTML=`<div class="overlay" data-act="closeinsp"><div class="ins-card" role="dialog" aria-label="${esc(x.name)}" data-act="noop">
+  const T=insTiles(x);
+  $('#overlay-root').innerHTML=`<div class="overlay" data-act="closeinsp"><div class="ins-card ins-wide" role="dialog" aria-label="${esc(x.name)}" data-act="noop">
     <button class="ins-x" data-act="closeinsp" aria-label="Bezárás">×</button>
+    <div class="ins-grid"><div class="ins-l">
     <div class="doll">${dollFrame(x)}<div class="doll-bg" aria-hidden="true">${roomScene()}</div>
       <div class="doll-col">${DOLL_LEFT.map(slot).join('')}</div>
       <div class="doll-center"><div class="doll-pw">${portrait(artOf(x.cls,sexLook(x),x.name),'doll-port')}${petKeyOf(x)?`<div class="pet-sit">${petArt(petKeyOf(x))}</div>`:''}</div>
@@ -5234,15 +5247,26 @@ function renderInspect(){
       <div>${ic('sword','ic-crit')}<b>${fDmg(f)}</b><span>Sebzés</span>${x.me?'':`<small class="${fAvg(f)>fAvg(me)*1.03?'down':fAvg(f)<fAvg(me)*.97?'up':'eq'}">te: ${fDmg(me)}</small>`}</div>
       <div>${ic('shield','ic-armor')}<b>${Math.round(armorRed(f)*100)}%</b><span>Páncél</span>${cmp(armorRed(f),armorRed(me),v=>Math.round(v*100)+'%')}</div>
       <div>${ic('target','ic-crit')}<b>${Math.round(critChance(f)*100)}%</b><span>Krit</span>${cmp(critChance(f),critChance(me),v=>Math.round(v*100)+'%')}</div>
-    </div>
+    </div></div><div class="ins-r">${T}
     <div class="ins-stats">${STATS.map(([k,n])=>`<div class="${c.main===k?'main':''}">${ic(k,'ic-'+k)}<span>${n}</span><b>${f.stats[k]}</b>${x.me?'':`<small class="muted">te: ${me.stats[k]}</small>`}</div>`).join('')}</div>
-    ${x.skills?`<div class="ins-skills"><div class="label">${ic('xp')}Képességek · ${x.skills.length}</div>${x.skills.length?`<div class="ins-sk">${x.skills.map(k=>`<span class="ins-skc"><b>${esc(k.n)}</b><small>${fxList(k.fx)}</small></span>`).join('')}</div>`:'<p class="note" style="margin:4px 0 0">Még nem választott képességet.</p>'}</div>`:''}
+
     ${x.gInfo?`<div class="ins-guild" role="button" tabindex="0" data-act="viewguild" data-id="${x.gInfo.lc||''}"><div class="port g-mini">${svg(emblemSvg(embOk(x.gInfo.emblem)?x.gInfo.emblem:Object.keys(EMBLEMS)[0]))}</div><div><div class="label">${x.gInfo.lead?'Céhvezető':'Céhtag'}</div><b>${esc(x.gInfo.name)}</b>${x.gInfo.desc?`<p class="note">${esc(x.gInfo.desc)}</p>`:''}</div><span class="ins-go">›</span></div>`:''}
     ${verdict?`<div class="ins-verdict ${verdict[1]}">${ic('fight')}${verdict[0]}</div>`:''}
     ${!x.me&&!x.npc&&/^[cp]-/.test(x.key||'')?`<div class="row" style="justify-content:center;gap:8px">${isFriend(x.key.slice(2))?`<span class="note with-ic">${ic('friend')}Barátod</span>`:`<button class="btn small" data-act="addfriend" data-k="${x.key}">${ic('friend')}Barátnak jelölöm</button>`}<button class="btn small" data-act="mailthread" data-k="${x.key}" data-n="${esc(x.name)}">${ic('mail')}Üzenet</button></div>${x.key.startsWith('p-')?`${insInvite(x.key.slice(2))}<div class="row" style="justify-content:center;gap:8px;margin-top:6px">${modBtns(x.key.slice(2),x.name)}</div>`:''}`:''}
     <div class="row" style="justify-content:center;gap:8px">${x.duel||x.pduel?(()=>{ const left=state.arenaReadyAt>now(), act=x.pduel?'pduel':'duel', id=x.pduel||x.duel; return left?`<button class="btn pog-btn" data-act="${act}" data-pog="1" data-id="${id}" ${(state.pog||0)<1?'disabled':''}>${pogIc()}1 · Kihív most</button>`:`<button class="btn primary" data-act="${act}" data-id="${id}">${ic('fight')}Kihív</button>`; })():''}<button class="btn" data-act="closeinsp">Bezár</button></div>
-  </div></div>`;
+  </div></div></div></div>`;
 }
+// inspect: achievements / skill tree / monster book as three tiles; tapping one shows where that player stands
+function monOf(st){ const S=(st&&st.mon&&st.mon.seen)||{}; let n=0,p=0; for(const [k,t] of Object.entries(S)){ if(!t) continue; n++; p+=k.startsWith('k:')?MON_K_XP:MON_XP[Math.min(5,t)-1]||0; } let tot=0; try{ tot=monEntries().length; }catch(e){} return {n,tot,p:Math.round(p*10)/10}; }
+function insTiles(x){ const st=x.st; if(!st) return x.skills?insSkills(x):'';
+  const ac=achCount(st), sk=(x.skills||[]).length, av=SKILL_LV.filter(l=>l<=x.level).length, M=monOf(st);
+  const T=(k,icn,lab,cnt)=>`<button class="ptile ${x.tab===k?'on':''}" data-act="instab" data-t="${k}" aria-pressed="${x.tab===k}" title="${lab}">${pic(icn,'pt-ic')}<span class="pt-n mono">${cnt}</span></button>`;
+  let info='';
+  if(x.tab==='ach') info=`<div class="ins-info"><span class="label">${ic('trophy')}${HT('Eredmények','Achievements')}</span><div class="ins-info-row"><span><b>${ac}</b> / ${ACH.length*5} ${HT('fokozat','tiers')}</span><span><b>${fmt(achPtsOf(st))}</b> ${HT('eredménypont','points')}</span><span class="ach-xpchip chip">${ic('xp','ic-xp')}+${fmtPct(achXpPct(st))}% XP</span></div></div>`;
+  if(x.tab==='sk') info=insSkills(x);
+  if(x.tab==='mon') info=`<div class="ins-info"><span class="label">${ic('monbook')}${HT('Szörnykönyv','Monster book')}</span><div class="ins-info-row"><span><b>${M.n}</b> / ${M.tot} ${HT('felfedezve','discovered')}</span><span class="ach-xpchip chip">${ic('xp','ic-xp')}+${fmtPct(M.p)}% XP</span></div></div>`;
+  return `<div class="ptiles ins-pt">${T('ach','trophy',HT('Eredmények','Achievements'),`${ac}/${ACH.length*5}`)}${T('sk','xp',HT('Képességfa','Skill tree'),`${sk}/${av}`)}${T('mon','monbook',HT('Szörnykönyv','Monster book'),`${M.n}/${M.tot}`)}</div>${info}`; }
+function insSkills(x){ return `<div class="ins-skills"><div class="label">${ic('xp')}${HT('Képességek','Skills')} · ${(x.skills||[]).length}</div>${(x.skills||[]).length?`<div class="ins-sk">${x.skills.map(k=>`<span class="ins-skc"><b>${esc(k.n)}</b><small>${fxList(k.fx)}</small></span>`).join('')}</div>`:`<p class="note" style="margin:4px 0 0">${HT('Még nem választott képességet.','No skills chosen yet.')}</p>`}</div>`; }
 function insTipHtml(it){
   const mine=state.equip[it.slot];
   return `<div class="tip-cols"><div class="tip-card"><div class="tip-tag">Nála</div>${tipHead(it)}<div class="tip-list">${tipStats(it)}</div></div>
@@ -6505,6 +6529,7 @@ document.addEventListener('click',e=>{
     case 'nhclaim': nhClaim(el.dataset.k); return;
     case 'nhhide': if(state.nh){ state.nh.hide=1; save(); render(); } return;
     case 'nhshow': if(state.nh){ state.nh.hide=0; save(); render(); } return;
+    case 'instab': if(INSPECT){ const t=el.dataset.t; INSPECT.tab=INSPECT.tab===t?null:t; const sc=$('.ins-card')?.scrollTop||0; renderInspect(); const c=$('.ins-card'); if(c) c.scrollTop=sc; } return;
     case 'mondung': openMonDung(id,0); return;
     case 'monbig': openMonBig(el.dataset.k); return;
     case 'montog': { const g=el.dataset.g; MON_OPEN.has(g)?MON_OPEN.delete(g):MON_OPEN.add(g); monOpenSave(); render(); return; }
