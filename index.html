@@ -790,6 +790,9 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+/* toasts never block a button: clicks pass through, and over a battle/popup they sit at the top */
+.toast{pointer-events:none}
+body:has(#overlay-root .overlay) .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));z-index:9999;animation:none}
 .emb-prev{display:flex;align-items:center;gap:12px}
 .emb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
 .emb-o{aspect-ratio:1;padding:3px;border-radius:10px;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center}
