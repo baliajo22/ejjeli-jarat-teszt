@@ -790,6 +790,7 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.emb-props{display:flex;flex-direction:column;gap:8px}.emb-prop{display:flex;align-items:center;gap:10px}
 .mrow.m-won{box-shadow:inset 4px 0 0 #3fbf6a;background:linear-gradient(90deg,rgba(63,191,106,.14),transparent 55%),var(--panel,rgba(255,255,255,.04))}
 .mrow.m-lost{box-shadow:inset 4px 0 0 #e0554a;background:linear-gradient(90deg,rgba(224,85,74,.14),transparent 55%),var(--panel,rgba(255,255,255,.04))}
 .m-replay{display:inline-flex;margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(242,163,58,.18);color:#ffcb6b;font-weight:700;font-size:12px;white-space:nowrap}
@@ -3203,7 +3204,7 @@ function renderMemberGuild(){
   if(!mg){ const L=realData(mo.leaderCid); if(L&&!L.guild){ state.memberOf=null; save(); setTimeout(()=>toast(`${mo.name} feloszlott, már nem vagy a tagja.`),0); return invitesCard()+renderGuildCreate(); } }
   if(!mg) return `<section class="card stack"><span class="label">${ic('clock')}Csatlakozás folyamatban</span><p class="muted" style="margin:0">Elfogadtad a(z) <b>${esc(mo.name)}</b> meghívását. Amint ${esc(mo.leader||'a vezető')} legközelebb belép, felvesz a tagok közé.</p><button class="btn small" data-act="gleave">Mégsem lépek be</button></section>${chatBox()}`;
   const {g,leader}=mg, L=leader.guildLadder||[], myI=L.findIndex(e=>e.me), rank=myI+1;
-  let html=gHead(g,{member:true,rank,ladLen:L.length,treasury:g.treasury+pendingDonations()})+gTabs();
+  let html=gHead(g,{member:true,rank,ladLen:L.length,treasury:g.treasury+pendingDonations(),edit:isOfficer()})+(isOfficer()?embCard(g,true):'')+gTabs();
   const off=isOfficer();
   if(guildTab==='fejlesztes') return html+renderGuildUpg(g,true,off);
   if(guildTab==='chat') return html+chatBox();
@@ -4853,7 +4854,7 @@ NEWS.unshift({id:'2026-12-08-nagy',d:HT('december 8.','8 December'),items:[
     ['🎒',HT('81 új tárgy, jobb zsákmány','81 new items, better loot'),HT('132-féle tárgy festett képpel. A zsákmányon gyakrabban jön a kasztodnak hasznos stat és a Kitartás, a boltban pedig néha Szerencsés lelet vár. A hátizsák rendezhető, a közönséges tárgyak egy gombbal eladhatók.','132 kinds of items with painted art. Loot rolls your class’s stats and Stamina more often, and the shop sometimes has a Lucky find. The backpack can be sorted, and commons sold with one button.')],
     ['📖',HT('Szörnykönyv kazamatánként','Monster book by dungeon'),HT('Minden kazamata szörnyei nagy képekben, lapozva. A bónusz akkor jár, ha az egész kazamatát végigverted. A kategóriák lenyithatók, minden lény nagyban is megnézhető.','Every dungeon’s monsters in big pictures you can page through. The bonus comes when you clear the whole dungeon. Sections fold open, and any creature opens big.')],
     ['🏆',HT('Eredmények és 40 új küldetés','Achievements and 40 new jobs'),HT('A Karakter fülön az Eredmények: minden fokozat tartósan növeli az összes XP-t, a gyémánt és legendás szint címet is ad. A korábbi teljesítményed is beszámít. Ica pedig 40 új küldetéssel vár.','Achievements on the Character tab: every tier permanently boosts all XP you earn, diamond and legendary tiers also give a title. What you did before counts too. And Ica has 40 new jobs for you.')],
-    ['🛡️',HT('Festett céhcímerek','Painted guild crests'),HT('12 szín, 16 jel, 6 keret: több mint ezerféle címer. A vezető a Címer gombbal bármikor átalakíthatja 2 pogácsáért a céhkasszából, az első váltás ingyenes. A tisztek fejlesztései azonnal érvényesek.','12 colours, 16 symbols, 6 frames: over a thousand crests. The leader can restyle it any time with the Crest button for 2 scones from the guild treasury, the first change is free. Officers’ upgrades now apply instantly.')],
+    ['🛡️',HT('Festett céhcímerek','Painted guild crests'),HT('12 szín, 16 jel és 6 keret közül választhatsz. A vezető a Címer gombbal bármikor átalakíthatja 2 pogácsáért a céhkasszából, az első váltás ingyenes. A tisztek fejlesztései azonnal érvényesek.','Pick from 12 colours, 16 symbols and 6 frames. The leader can restyle it any time with the Crest button for 2 scones from the guild treasury, the first change is free. Officers’ upgrades now apply instantly.')],
     ['📬',HT('Visszanézhető arénaharcok','Arena replays'),HT('A postában zöld sáv jelzi, ha visszaverted a támadást, piros, ha legyőztek, és a harcot vissza is nézheted.','In the mail a green bar shows a defence you won, red one you lost, and you can watch the fight again.')],
     ['🎨',HT('Új kinézet mindenhol','A fresh look everywhere'),HT('Festett ikonok, új menü, fagyos szerencsekerék, a karakterlapon nagy Eredmények / Képességfa / Szörnykönyv csempék, és gépen a többi játékos is úgy néz ki, mint a saját karakterlapod.','Painted icons, a new menu, a frosty wheel of fortune, big Achievements / Skill tree / Monster book tiles on the character sheet, and on desktop other players look just like your own sheet.')],
     ['⏱️',HT('Egyensúly','Balance'),HT('Az 50. szint fölött a küldetések lassabbak (a 70. szintre legfeljebb 20 perc), de a jutalom és a kávé is arányosan nő.','Above level 50 jobs take longer (up to 20 minutes by level 70), but pay and coffee grow with them.')]]});
@@ -5665,9 +5666,11 @@ function renderCeh(){
 }
 // guild look: the leader can restyle the crest once every 2 days for 5 scones from the guild treasury (first pick after founding is free)
 let EMBD=null;
-function embCard(g){ const cur=embParse(g.emblem); if(!EMBD||EMBD.g!==g.name) EMBD={g:g.name,...cur,open:false};
+function embCard(g,off){ const cur=embParse(g.emblem); if(!EMBD||EMBD.g!==g.name) EMBD={g:g.name,...cur,open:false};
   const left=(g.embAt||0)+EMB_CD-now(), free=!g.embAt, changed=embStr(EMBD)!==embStr(cur), pog=g.pog||0;
-  if(!EMBD.open) return '';
+  const props=off?[]:(g.embProps||[]);
+  const propHtml=props.length?`<section class="card emb-props"><span class="label">${ic('pencil')}${HT('Címerjavaslatok a tisztektől','Crest ideas from officers')}</span>${props.map((p,i)=>`<div class="emb-prop"><div class="g-emb sm">${svg(emblemSvg(p.e))}</div><div style="flex:1;min-width:0"><b>${esc(p.name||'Tiszt')}</b><p class="note" style="margin:2px 0 0">${(()=>{ const P=embParse(p.e); return `${EMB_SYM_N[P.s]} · ${EMB_COL[P.c][0]} · ${EMB_FR[P.f]}`; })()}</p></div><button class="btn small primary" data-act="embacc" data-i="${i}" ${free||pog>=EMB_POG?'':'disabled'}>${free?HT('Elfogadom','Accept'):`${HT('Elfogadom','Accept')} · ${EMB_POG} ${pogIc()}`}</button><button class="btn small" data-act="embrej" data-i="${i}" aria-label="${HT('Elutasítom','Decline')}">×</button></div>`).join('')}</section>`:'';
+  if(!EMBD.open) return propHtml;
   const opt=(k,v,inner,lab,on)=>`<button class="emb-o ${on?'on':''}" data-act="embset" data-k="${k}" data-v="${v}" aria-pressed="${on}" title="${lab}">${inner}</button>`;
   const prev=o=>svg(emblemSvg(embStr({...EMBD,...o})));
   return `<section class="card emb-card stack"><div class="row between"><span class="label">${ic('pencil')}${HT('Céh arculata','Guild look')}</span><button class="btn small" data-act="embclose">${HT('Mégse','Cancel')}</button></div>
@@ -5675,8 +5678,13 @@ function embCard(g){ const cur=embParse(g.emblem); if(!EMBD||EMBD.g!==g.name) EM
     <div class="field"><span class="label">${HT('Jel','Symbol')}</span><div class="emb-grid">${EMB_SYM.map(x=>opt('s',x,prev({s:x}),EMB_SYM_N[x],x===EMBD.s)).join('')}</div></div>
     <div class="field"><span class="label">${HT('Szín','Colour')}</span><div class="emb-grid col">${EMB_COL.map((x,i)=>opt('c',i,`<img src="emb/sh_${i}.webp" alt="">`,x[0],i===EMBD.c)).join('')}</div></div>
     <div class="field"><span class="label">${HT('Keret','Frame')}</span><div class="emb-grid">${EMB_FR.map((x,i)=>opt('f',i,prev({f:i}),x,i===EMBD.f)).join('')}</div></div>
-    <button class="btn primary" data-act="embsave" ${changed&&(free||(left<=0&&pog>=EMB_POG))?'':'disabled'}>${free?HT('Mentés (ingyenes)','Save (free)'):`${HT('Mentés','Save')} · ${EMB_POG} ${pogIc()} ${HT('a kasszából','from treasury')}`}</button>
-    ${!free&&left>0?`<p class="note">${HT(`Legközelebb: ${fmtDur(Math.ceil(left/1000))} múlva.`,`Next: in ${fmtDur(Math.ceil(left/1000))}.`)}</p>`:!free&&pog<EMB_POG?`<p class="note">${HT(`A kasszában ${pog} pogácsa van, ${EMB_POG} kell.`,`The treasury has ${pog} scones, ${EMB_POG} needed.`)}</p>`:''}</section>`; }
+    ${off?`<button class="btn primary" data-act="embprop" ${changed?'':'disabled'}>${ic('send')}${HT('Javaslat küldése a vezetőnek','Send idea to the leader')}</button><p class="note">${HT('A vezető elfogadhatja, ha tetszik neki. A váltás ára (2 pogácsa a kasszából) csak elfogadáskor vonódik le.','The leader can accept it if they like it. The cost (2 scones from the treasury) is only paid on acceptance.')}</p>`:`<button class="btn primary" data-act="embsave" ${changed&&(free||(left<=0&&pog>=EMB_POG))?'':'disabled'}>${free?HT('Mentés (ingyenes)','Save (free)'):`${HT('Mentés','Save')} · ${EMB_POG} ${pogIc()} ${HT('a kasszából','from treasury')}`}</button>`}
+    ${off?'':!free&&left>0?`<p class="note">${HT(`Legközelebb: ${fmtDur(Math.ceil(left/1000))} múlva.`,`Next: in ${fmtDur(Math.ceil(left/1000))}.`)}</p>`:!free&&pog<EMB_POG?`<p class="note">${HT(`A kasszában ${pog} pogácsa van, ${EMB_POG} kell.`,`The treasury has ${pog} scones, ${EMB_POG} needed.`)}</p>`:''}</section>`; }
+async function embPropose(){ const mg=memberGuild(); if(!mg||!isOfficer()||!EMBD||embPropose.busy) return; embPropose.busy=true;
+  try{ const lu=await userOf(state.memberOf.leaderCid); if(!lu){ toast('A vezető most nem érhető el.'); return; }
+    const {error}=await SB.from('guild_requests').insert({leader_char:state.memberOf.leaderCid,leader_user:lu,from_char:state.cid,from_name:state.name,kind:'emb',arg:embStr(EMBD)});
+    if(error) return grErr(error); EMBD=null; render(); sfx('equip'); toast(HT('Elküldted a javaslatot. A vezető a céh fejlécében látja, és elfogadhatja.','Idea sent. The leader sees it on the guild page and can accept it.')); }
+  finally{ embPropose.busy=false; } }
 function renderGuildCreate(){
   const can=state.gold>=GUILD_COST;
   return `<section class="card stack"><span class="label">${ic('fame')}Céh alapítása</span>
@@ -6629,6 +6637,10 @@ document.addEventListener('click',e=>{
     case 'embopen': if(EMBD) EMBD.open=true; render(); setTimeout(()=>{ const c=$('.emb-card'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); },60); return;
     case 'embclose': EMBD=null; render(); return;
     case 'embset': if(EMBD){ EMBD[el.dataset.k]=el.dataset.k==='s'?el.dataset.v:+el.dataset.v; render(); } return;
+    case 'embprop': embPropose(); return;
+    case 'embacc': case 'embrej': { const g=state.guild; if(!g||!g.embProps) return; const p=g.embProps[+el.dataset.i]; if(!p) return;
+      if(a==='embacc'){ const free=!g.embAt; if(!free&&(g.pog||0)<EMB_POG) return; if(!free) g.pog-=EMB_POG; g.embAt=now(); g.emblem=p.e; sfx('equip'); toast(HT(`Elfogadtad ${p.name} javaslatát. Ez lett az új címer!`,`You accepted ${p.name}'s idea. It's the new crest!`)); }
+      g.embProps.splice(+el.dataset.i,1); EMBD=null; save(); render(); return; }
     case 'embsave': { const g=state.guild; if(!g||!EMBD) return; const free=!g.embAt; if(!free&&((g.embAt||0)+EMB_CD>now()||(g.pog||0)<EMB_POG)) return;
       if(!free) g.pog-=EMB_POG; g.embAt=now(); g.emblem=embStr(EMBD); EMBD=null; save(); render(); sfx('equip'); toast(HT('Az új címer kész! Minden tag és a ranglista is ezt látja.','New crest saved! Members and the rankings see it now.')); return; }
     case 'pickemb': { pickedEmblem=el.dataset.e; const v=$('#gname')?.value||''; render(); if($('#gname')) $('#gname').value=v; } break;
@@ -7079,6 +7091,7 @@ async function loadInvites(force){
     const g=state.guild;
     if(g){ const rq=await SB.from('guild_requests').select('*').eq('leader_user',ONLINE.user.id);
       if(!rq.error) for(const r of (rq.data||[]).filter(r=>r.leader_char===state.cid)){ const del=await SB.from('guild_requests').delete().eq('id',r.id); if(del.error) continue;
+        if(r.kind==='emb'&&gOfficers(g).includes(r.from_char)&&String(r.arg||'').includes(':')){ g.embProps=(g.embProps||[]).filter(x=>x.from!==r.from_char).concat([{from:r.from_char,name:r.from_name,e:r.arg,at:now()}]).slice(-5); changed=true; toast(HT(`${r.from_name} (tiszt) új címert javasolt. Nézd meg a céh oldalán!`,`${r.from_name} (officer) suggested a new crest. Check the guild page!`)); }
         if(r.kind==='upg'&&gOfficers(g).includes(r.from_char)){ const u=GUILD_UPG.find(x=>x.id===r.arg), l=g.upg[r.arg]||0, c=upgCost(l), pg=upgPog(l);
           if(u&&g.treasury>=c&&(g.pog||0)>=pg){ g.treasury-=c; g.pog=(g.pog||0)-pg; g.upg[r.arg]=l+1; changed=true; toast(`${r.from_name} (tiszt) fejlesztette: ${u.name}, ${l+1}. szint.`); }
           else if(u) toast(`${r.from_name} fejlesztést kért (${u.name}), de nem volt rá elég a kasszában.`); } } }
