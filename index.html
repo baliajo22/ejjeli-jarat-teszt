@@ -790,6 +790,9 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.mrow.m-won{box-shadow:inset 4px 0 0 #3fbf6a;background:linear-gradient(90deg,rgba(63,191,106,.14),transparent 55%),var(--panel,rgba(255,255,255,.04))}
+.mrow.m-lost{box-shadow:inset 4px 0 0 #e0554a;background:linear-gradient(90deg,rgba(224,85,74,.14),transparent 55%),var(--panel,rgba(255,255,255,.04))}
+.m-replay{display:inline-flex;margin-top:5px;padding:1px 8px;border-radius:999px;background:rgba(242,163,58,.18);color:#ffcb6b;font-weight:700;font-size:12px;white-space:nowrap}
 .ins-pt{margin-bottom:0}
 .ptile.on{box-shadow:inset 0 0 0 2px #f2a33a,0 0 16px rgba(242,163,58,.35)}
 .ins-info{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
@@ -5428,8 +5431,8 @@ function renderMail(){
     const M=mailItems(), seen=MAIL.seenBefore||0;
     body=tabs+(M.length?M.slice(0,40).map(m=>{
       const icon=m.k==='arena'||(m.k==='friend'&&/céhharc/.test(m.body||''))?ic('fight'):m.k==='friend'?ic('friend'):m.k==='invite'?ic('user'):ic('mail');
-      const click=m.k==='dm'?`data-act="mailthread" data-k="${m.fromKey}" data-n="${esc(m.from)}"`:m.k==='invite'?`data-act="mailgo" data-v="ceh"`:m.k==='arena'?`data-act="mailgo" data-v="arena"`:'';
-      return `<div class="mrow ${m.k} ${m.won===false?'lost':''}" ${click} role="${click?'button':'listitem'}" tabindex="0"><span class="mrow-ic">${icon}</span><div><div class="mrow-h"><b ${m.fromKey&&m.k!=='arena'?`class="pl-name"${pIns(m.fromCid||m.fromKey.slice(2))}`:''}>${esc(m.from||'')}</b><span class="note">${tAgo(m.at)}</span></div><div class="mrow-b">${esc(m.k==='dm'?cleanMsg(m.body):m.body)}</div></div></div>`; }).join('')
+      const click=m.k==='dm'?`data-act="mailthread" data-k="${m.fromKey}" data-n="${esc(m.from)}"`:m.k==='invite'?`data-act="mailgo" data-v="ceh"`:m.k==='arena'?(m.rp?`data-act="replay" data-id="${m.rp}"`:`data-act="mailgo" data-v="arena"`):'';
+      return `<div class="mrow ${m.k} ${m.k==='arena'?(m.won?'m-won':'m-lost'):''} ${m.won===false?'lost':''}" ${click} role="${click?'button':'listitem'}" tabindex="0"><span class="mrow-ic">${icon}</span><div style="flex:1;min-width:0"><div class="mrow-h"><b ${m.fromKey&&m.k!=='arena'?`class="pl-name"${pIns(m.fromCid||m.fromKey.slice(2))}`:''}>${esc(m.from||'')}</b><span class="note">${tAgo(m.at)}</span></div><div class="mrow-b">${esc(m.k==='dm'?cleanMsg(m.body):m.body)}</div>${m.rp?`<span class="m-replay">▶ ${HT('Visszanézem','Watch replay')}</span>`:''}</div></div>`; }).join('')
       :`<p class="muted">Üres a postaládád.</p>`);
   }
   $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card mail-card" data-act="noop" role="dialog" aria-label="Postaláda"><button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button>
@@ -5916,7 +5919,7 @@ function stateSig(){ if(!state) return ''; return [state.gold,state.pog,state.en
 /* ================= battle ================= */
 const lvTxt=f=>f&&f.level?` <span class="lv-p" title="${f.level}. szint">(${f.level})</span>`:'';
 function openBattle(a,b,res,rewardsHtml){
-  if(state&&a&&a.name===state.name){ let c=0,dg=0,bl=0; for(const e of res.log){ if(e.side===0&&e.crit) c++; if(e.side===1&&e.dodge) dg++; if(e.side===1&&e.block) bl++; } track('crit',c); track('dodge',dg); track('block',bl); save(); }
+  if(state&&a&&a.name===state.name&&!res.replay){ let c=0,dg=0,bl=0; for(const e of res.log){ if(e.side===0&&e.crit) c++; if(e.side===1&&e.dodge) dg++; if(e.side===1&&e.block) bl++; } track('crit',c); track('dodge',dg); track('block',bl); save(); }
   battle={a,b,res,i:0,rewardsHtml,timer:null}; const bgk=BATTLE_BG; BATTLE_BG=null;
   $('#overlay-root').innerHTML=`<div class="overlay bf" role="dialog" aria-label="Harc"><div class="sheet wrap has-bg"><div class="bf-flash" aria-hidden="true"></div><div class="bf-banner" aria-hidden="true"></div><div class="b-bg" aria-hidden="true">${battleScene(bgk)}</div>
     <div class="versus">
@@ -6531,6 +6534,7 @@ document.addEventListener('click',e=>{
     case 'nhhide': if(state.nh){ state.nh.hide=1; save(); render(); } return;
     case 'nhshow': if(state.nh){ state.nh.hide=0; save(); render(); } return;
     case 'instab': if(INSPECT){ const t=el.dataset.t; INSPECT.tab=INSPECT.tab===t?null:t; const sc=$('.ins-card')?.scrollTop||0; renderInspect(); const c=$('.ins-card'); if(c) c.scrollTop=sc; } return;
+    case 'replay': playReplay(el.dataset.id); return;
     case 'mondung': openMonDung(id,0); return;
     case 'monbig': openMonBig(el.dataset.k); return;
     case 'montog': { const g=el.dataset.g; MON_OPEN.has(g)?MON_OPEN.delete(g):MON_OPEN.add(g); monOpenSave(); render(); return; }
@@ -6845,7 +6849,8 @@ async function loadPlayers(){
 async function loadOnlineLogs(announce){
   if(!SB||!ONLINE.user||!state) return;
   const {data,error}=await SB.from('arena_log').select('*').eq('defender_id',state.cid).order('created_at',{ascending:false}).limit(10); if(error) return;
-  ONLINE.logs=data.map(l=>({at:Date.parse(l.created_at), by:l.attacker_name, won:!l.attacker_won, online:true}));
+  ONLINE.logs=data.map(l=>({at:Date.parse(l.created_at), by:l.attacker_name, won:!l.attacker_won, online:true, aid:l.attacker_id}));
+  loadReplays();
   const fresh=ONLINE.logs.filter(l=>l.at>(state.seenOnline||0));
   if(fresh.length&&announce){ state.seenOnline=now(); save(); toast(`${fresh.length} játékos támadott meg az arénában, amíg távol voltál.`); }
   if(view==='arena'&&!battle) render();
@@ -6875,7 +6880,7 @@ async function doOnlineDuel(id,pay){
     rw=`<span class="chip">${ic('coin','ic-gold')}+${g} Ft</span><span class="chip">${ic('xp','ic-xp')}+${x} XP</span><span class="chip">${ic('fame','ic-fame')}+10 hírnév</span>`; }
   else { state.fame=Math.max(0,state.fame-5); state.losses++; rw=`<span class="chip">${ic('fame','ic-fame')}−5 hírnév</span>`; }
   const delta=+R.delta||0; rw+=`<span class="chip rank-chip ${delta>=0?'up':'down'}">${ic('trophy')}${delta>=0?'+':''}${delta} rangpont</span>`;
-  state.arenaReadyAt=now()+ARENA_CD; save(); ONLINE.playersAt=0; openBattle(me,o,res,rw); }
+  state.arenaReadyAt=now()+ARENA_CD; save(); ONLINE.playersAt=0; openBattle(me,o,res,rw); saveReplay(id,me,o,res); }
 async function doOnlineDuelLocal(id,pay){
   INSPECT=null; const p=ONLINE.players.find(x=>x.id===id); if(!p) return;
   if(state.arenaReadyAt>now()&&!(pay&&spendPog(1))) return;
@@ -6888,7 +6893,7 @@ async function doOnlineDuelLocal(id,pay){
   try{ const {data:delta,error}=await SB.rpc('arena_result',{attacker:state.cid,defender:id,won:res.win}); if(error) throw error;
     rw+=`<span class="chip rank-chip ${delta>=0?'up':'down'}">${ic('trophy')}${delta>=0?'+':''}${delta} rangpont</span>`; }
   catch(e){ rw+=`<span class="note">A rangpontot most nem sikerült elmenteni.</span>`; }
-  ONLINE.playersAt=0; openBattle(me,o,res,rw);
+  ONLINE.playersAt=0; openBattle(me,o,res,rw); saveReplay(id,me,o,res);
 }
 /* ---------- guilds with real players: invites live in the guild_invites table ---------- */
 const GI={sent:[],got:[],at:0,busy:false,sig:'',myDon:[]};
@@ -7125,6 +7130,16 @@ async function recordBossHit(dealt){ const wk=weekKey(); state.bossDmg=state.bos
 const MB={items:[],sent:[],at:0,busy:false,gc:[],gcAt:0,gcCh:null,gcSig:'',seenIds:null};
 function msgErr(error){ console.warn(error); if(/blocked|letilt/i.test(error.message||'')){ toast(HT('Ez a játékos nem fogad tőled üzenetet.','This player is not accepting messages from you.')); MB.errShown=now(); return; } toast(/relation|does not exist|schema cache|messages/i.test(error.message||'')?'Az üzenetekhez frissíteni kell az adatbázist (messages tábla).':/row-level|policy|permission/i.test(error.message||'')?'Nem sikerült elküldeni: lépj ki és be újra, hogy a hősöd mentése frissüljön.':'Nem sikerült elküldeni: '+(error.message||'hálózati hiba')+'.'); MB.errShown=now(); }
 const mapMsg=r=>({fromUser:r.from_user,id:r.id,at:Date.parse(r.created_at),kind:r.kind,k:r.kind,fromCid:r.from_char,fromKey:(r.from_user===ONLINE.user.id?'c-':'p-')+r.from_char,from:r.from_name,fromCls:r.from_cls,toCid:r.to_char,toKey:'p-'+r.to_char,to:r.to_name,body:r.body});
+/* arena replays: the attacker's game stores the fight, the defender can watch it from the inbox */
+const RP={list:[],at:0};
+const rpF=f=>({name:f.name,cls:f.cls,level:f.level,hp:f.hp,maxHp:f.maxHp||f.hp,sex:f.sex||sexLook(f)||'m',frame:f.frame||''});
+async function saveReplay(def,a,b,res){ try{ if(!SB||!ONLINE.user||!res||!res.log) return; const log=res.log.slice(0,320);
+  await SB.from('arena_replay').insert({attacker_id:state.cid,defender_id:def,data:{a:rpF(a),b:rpF(b),log,win:!!res.win}}); }catch(e){} }
+async function loadReplays(){ try{ if(!SB||!state) return; const {data,error}=await SB.from('arena_replay').select('id,attacker_id,created_at,data').eq('defender_id',state.cid).order('created_at',{ascending:false}).limit(12); if(error) return;
+  RP.list=(data||[]).map(r=>({id:r.id,aid:r.attacker_id,at:Date.parse(r.created_at),d:r.data})); RP.at=now(); if($('.mail-card')&&MAIL.tab==='posta') openMail(); }catch(e){} }
+function replayFor(l){ if(!l||!l.aid) return null; let best=null; for(const r of RP.list){ if(r.aid!==l.aid) continue; const dt=Math.abs(r.at-l.at); if(dt<180000&&(!best||dt<best.dt)) best={r,dt}; } return best&&best.r; }
+function playReplay(id){ const r=RP.list.find(x=>String(x.id)===String(id)); if(!r) return; const d=r.d, mk=f=>({...f,art:artOf(f.cls,f.sex,f.name)});
+  openBattle(mk(d.a),mk(d.b),{log:d.log,win:d.win,replay:true},`<span class="note">${HT('Visszajátszás','Replay')} · ${tAgo(r.at)}</span>`); }
 function mbSync(){ if(state&&MB.cid!==state.cid){ const first=MB.cid===undefined; MB.cid=state.cid; MB.items=[]; MB.sent=[]; MB.at=0; MB.seenIds=null; if(!first){ ONLINE.logs=[]; setTimeout(()=>loadOnlineLogs(false),0); } } }   // hősváltáskor ne maradjon bent a másik hős postája
 function updateMailBadge(){ const b=$('.mail-btn'); if(b) b.outerHTML=mailBtn(); }
 async function loadBlocks(){ if(loadBlocks.u===ONLINE.user.id) return; loadBlocks.u=ONLINE.user.id;
@@ -7140,7 +7155,7 @@ async function loadMail(){ if(!SB||!ONLINE.user||!state||MB.busy) return; mbSync
   finally{ MB.busy=false; } }
 function mailItems(){ mbSync(); if(!MB.at||now()-MB.at>30000) setTimeout(loadMail,0);
   const out=MB.items.map(m=>({...m}));
-  (state.arenaLog||[]).concat(ONLINE.logs||[]).forEach(l=>out.push({id:'a'+l.at,at:l.at,k:'arena',from:l.by,body:l.won?'megtámadott az arénában, de visszavertél.':'legyőzött az arénában.',won:l.won}));
+  (state.arenaLog||[]).concat(ONLINE.logs||[]).forEach(l=>{ const rp=replayFor(l); out.push({id:'a'+l.at,at:l.at,k:'arena',from:l.by,body:l.won?'megtámadott az arénában, de visszavertél.':'legyőzött az arénában.',won:l.won,rp:rp&&rp.id}); });
   (GI.got||[]).filter(r=>r.to_char===state.cid&&r.status==='pending').forEach(r=>out.push({id:'g'+r.id,at:Date.parse(r.created_at),k:'invite',from:r.leader_name||'Valaki',body:`meghívott a(z) ${r.guild_name} céhbe. A Céh oldalon válaszolhatsz.`}));
   return out.sort((a,b)=>b.at-a.at); }
 function threadWith(key){ const cid=key.replace(/^[cp]-/,''); return [...MB.items.filter(m=>m.kind==='dm'&&m.fromCid===cid),...MB.sent.filter(m=>m.toCid===cid)].sort((a,b)=>a.at-b.at); }
