@@ -790,6 +790,27 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.mon.mon-dung{cursor:pointer;font:inherit;color:inherit}
+.mon.mon-dung:hover{border-color:rgba(242,163,58,.6)}
+.mdg-bar{width:100%;max-width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.mdg-bar i{display:block;height:100%;background:linear-gradient(90deg,#f2a33a,#ffcb6b)}
+.mdv-card{gap:12px}
+.mdv-stage{display:flex;align-items:center;justify-content:center;gap:8px}
+.mdv-port{position:relative;width:min(300px,64vw);aspect-ratio:1;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.1)}
+.mdv-port.boss{box-shadow:0 0 0 3px #f2a33a,0 0 26px rgba(242,163,58,.5),0 12px 30px rgba(0,0,0,.6)}
+.mdv-port .port{width:100%!important;height:100%!important;border-radius:0}
+.mdv-port .port svg{width:100%;height:100%}
+.mdv-port.unk svg{filter:brightness(0) drop-shadow(0 0 2px rgba(170,180,255,.85))}
+.mdv-port.unk.unk-sc svg{filter:grayscale(1) brightness(.2) blur(5px)}
+.mdv-q{position:absolute;inset:0;display:grid;place-items:center;font:400 90px/1 Bangers,Impact,sans-serif;color:rgba(255,255,255,.35)}
+.mdv-nav{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:26px;line-height:1}
+.mdv-nav:disabled{opacity:.25}
+.mdv-info{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.mdv-fl{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ffcb6b}
+.mdv-n{font:400 26px/1.1 Bangers,Impact,sans-serif;letter-spacing:.5px}
+.mdv-dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.mdv-dots button{width:12px;height:12px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.15)}
+.mdv-dots button.won{background:#7be38f}.mdv-dots button.bs{border-radius:3px;transform:rotate(45deg)}
+.mdv-dots button.on{box-shadow:0 0 0 2px #fff}
 .chest-ic img.chest-pic{display:block;width:100%!important;height:100%!important;transform:scale(1.15)!important;margin:0}
 .dgrp{break-inside:avoid;display:flex;flex-direction:column;gap:14px;margin-bottom:14px}.dgrp>*{margin-bottom:0!important}
 .dawn-title.dusk{color:#ff9a5c;text-shadow:0 0 14px rgba(255,120,60,.5)}
@@ -3015,12 +3036,12 @@ function floorPower(d,fl){
 // tuned for well-geared heroes from the second dungeon on: every floor a bit tougher than the last, the boss hits harder but has less health
 // the first dungeon stays the gentle intro
 // v5: gear got better (class-weighted stats, lucky finds), so from the level-70 dungeon on the foes are 10% stronger
-const DUNG_HARD70=1.1;
+const DUNG_HARD70=1.1, DUNG_HARD200=1.2;   // from level 200 another +20% on top
 const DUNG_HARD0=1.3, DUNG_HARD=1.5, DUNG_PAY=1.6, DUNG_RAMP=.03, DUNG_BOSS=1.2;
 let DUNG_BOSS_HP=.65;
 // high-level enemies outscale players faster, so later dungeons ease off a little to keep the same curve; dawn stays steeper
 function dungTune(d){ const l=d.unlock; return d.dawn||d.dusk?.93:(l<=15?1:Math.max(.9,1-(l-15)*.1/30)); }
-function dungeonFoe(d,fl){ const boss=fl===9, p=floorPower(d,fl), lvl=p.lvl, first=DUNGEONS.indexOf(d)===0, mult=p.mult*dungTune(d)*(first?DUNG_HARD0:DUNG_HARD*(boss?DUNG_BOSS:1+fl*DUNG_RAMP))*(d.unlock>=70?DUNG_HARD70:1); return {level:lvl, boss, hp:boss&&!first?DUNG_BOSS_HP:1, cls:Object.keys(CLASSES)[(fl+d.unlock)%Object.keys(CLASSES).length], mult, gold:Math.round((20+lvl*14)*(boss?3:1)*DUNG_PAY*goldMult()), xp:Math.round((40+lvl*22)*(boss?2:1)*DUNG_PAY*xpMult())}; }
+function dungeonFoe(d,fl){ const boss=fl===9, p=floorPower(d,fl), lvl=p.lvl, first=DUNGEONS.indexOf(d)===0, mult=p.mult*dungTune(d)*(first?DUNG_HARD0:DUNG_HARD*(boss?DUNG_BOSS:1+fl*DUNG_RAMP))*(d.unlock>=200?DUNG_HARD70*DUNG_HARD200:d.unlock>=70?DUNG_HARD70:1); return {level:lvl, boss, hp:boss&&!first?DUNG_BOSS_HP:1, cls:Object.keys(CLASSES)[(fl+d.unlock)%Object.keys(CLASSES).length], mult, gold:Math.round((20+lvl*14)*(boss?3:1)*DUNG_PAY*goldMult()), xp:Math.round((40+lvl*22)*(boss?2:1)*DUNG_PAY*xpMult())}; }
 
 /* arena ladder */
 const LADDER_N=50;
@@ -4557,7 +4578,7 @@ function achReward(i){ const L=state.level; return {gold:Math.round((150+L*15)*[
 /* ===== Szörnykönyv ===== */
 const MON_T={q:[10,50,200,750,2000],d:[1,3,8,15,25],b:[1,2,3,4,5],k:[1]};
 const MON_XP=[0.1,0.2,0.3,0.4,0.5], MON_K_XP=0.1;
-const MON_G=[['q','Utcai szörnyek','A küldetések ellenfelei. Minden megnyert küldetés számít.'],['d','A Mélység lényei','A Mélység emeletein élő szörnyek.'],['b','A Mélység főgonoszai','Minden 10. emelet őrzője.'],['k','Kazamata-főgonoszok','Minden kazamata utolsó emelete. Csak egyszer győzhetők le.']];
+const MON_G=[['q','Utcai szörnyek','A küldetések ellenfelei. Minden megnyert küldetés számít.'],['d','A Mélység lényei','A Mélység emeletein élő szörnyek.'],['b','A Mélység főgonoszai','Minden 10. emelet őrzője.'],['k','Kazamaták','Minden kazamata szörnyei emeletenként. Koppints egy kazamatára, és lapozd végig a lényeit. A bónusz akkor jár, ha az egész kazamatát végigverted, a főgonosszal együtt.']];
 function monSt(){ if(!state) return {q:{}}; if(!state.mon){ const L=state.life||{}; state.mon={q:{},q0:Math.max(L.quest_win||0,(petStat&&petStat().q)||0,Math.round((L.quest||0)*.9)),seen:null}; } return state.mon; }
 let MON_DC={best:-1};
 function monDeep(){ const b=(state&&state.deep&&state.deep.best)||0; if(MON_DC.best===b) return MON_DC;
@@ -4569,7 +4590,7 @@ function monEntries(){ if(!state) return []; const S=monSt(), base0=Math.floor((
   monQList().forEach(n=>{ const nq=QUESTS.find(q=>q[3]===n); out.push({g:'q',k:'q:'+n,n,art:n,v:(S.q[n]||0)+(nq&&nq[4]?0:base0)}); });
   DEEP_B.forEach((n,i)=>out.push({g:'d',k:'d'+i,n:n[0].toUpperCase()+n.slice(1),art:'deep_'+i,v:D.m[i]}));
   DEEP_BOSS.forEach((n,i)=>out.push({g:'b',k:'b'+i,n,art:'deepb_'+i,v:D.bs[i]}));
-  DUNGEONS.forEach(d=>out.push({g:'k',k:'k:'+d.id,n:d.floors[9],art:d.art[9],v:((state.dungeons||{})[d.id]||0)>=10?1:0,sub:d.name}));
+  DUNGEONS.forEach(d=>{ const cl=Math.min(10,(state.dungeons||{})[d.id]||0); out.push({g:'k',k:'k:'+d.id,n:d.floors[9],art:d.art[9],v:cl>=10?1:0,sub:d.name,d:d.id,cl}); });
   return out; }
 function monTier(e){ const T=MON_T[e.g]; let t=0; while(t<T.length&&e.v>=T[t]) t++; return t; }
 function monXpOf(e,t){ return e.g==='k'?MON_K_XP:MON_XP[t-1]; }
@@ -4618,11 +4639,26 @@ function renderMon(){ const E=monEntries(); let html='';
   for(const [g,title,desc] of MON_G){ const L=E.filter(e=>e.g===g), T=MON_T[g], seen=L.filter(e=>e.v>0).length, xp=L.reduce((p,e)=>{ const t=monTier(e); return p+(t?monXpOf(e,t):0); },0);
     html+=`<section class="card mon-sec"><div class="row between" style="gap:8px;flex-wrap:wrap"><div><span class="label">📖 ${title}</span><p class="note" style="margin:2px 0 0">${desc}</p></div><div class="row" style="gap:6px"><span class="chip">${seen}/${L.length} felfedezve</span><span class="chip ach-xpchip">${ic('xp','ic-xp')}+${fmtPct(Math.round(xp*10)/10)}% XP</span></div></div><div class="mon-grid">`;
     for(const e of L){ const t=monTier(e), unk=e.v<=0, nx=T[t];
+      if(g==='k'){ const d=DUNGEONS.find(x=>x.id===e.d), any=e.cl>0, pa=e.v?e.art:any?d.art[e.cl-1]:e.art;
+        html+=`<button class="mon mon-dung ${e.v?'t5':any?'':'unk'} ${!any&&String(ENEMY_ART[pa]||'').startsWith('<image')?'unk-sc':''}" data-act="mondung" data-id="${e.d}">${portrait(ENEMY_ART[pa],'mon-port')}<b class="mon-n">${esc(d.name)}</b><span class="note mon-sub">${HT(`${d.unlock}. szint`,`Level ${d.unlock}`)}</span><span class="mdg-bar"><i style="width:${e.cl*10}%"></i></span><span class="note"><b class="mono">${e.cl}</b>/10 ${HT('legyőzve','defeated')}</span><span class="note">${e.v?`<b style="color:#7be38f">${HT('Végigverve ✓','Cleared ✓')}</b> · +${fmtPct(MON_K_XP)}% XP`:HT(`Végigverve: +${fmtPct(MON_K_XP)}% XP`,`Clear it: +${fmtPct(MON_K_XP)}% XP`)}</span></button>`; continue; }
       html+=`<div class="mon ${unk?'unk':''} ${unk&&String(ENEMY_ART[e.art]||'').startsWith('<image')?'unk-sc':''} ${t?'t'+t:''}">${portrait(ENEMY_ART[e.art],'mon-port')}<b class="mon-n">${unk?'???':esc(e.n)}</b>${e.sub?`<span class="note mon-sub">${esc(e.sub)}</span>`:''}
         ${g==='k'?`<span class="note">${unk?'Még nem győzted le':`<b style="color:#7be38f">Legyőzve ✓</b> · +${fmtPct(MON_K_XP)}% XP`}</span>`:`<div class="ach-pips mon-pips">${ACH_TIERS.map(([nm,c],i)=>`<i title="${nm}: ${fmt(T[i])}" class="${i<t?'on':''}" style="--c:${c}"></i>`).join('')}</div>
         <span class="note"><b class="mono">${fmt(e.v)}</b>${t<5?` / ${fmt(nx)}`:''} legyőzés</span><span class="note">${t?`<b style="color:${ACH_TIERS[t-1][1]}">${ACH_TIERS[t-1][0]}</b> · +${fmtPct(MON_XP[t-1])}% XP`:`Bronz: +${fmtPct(MON_XP[0])}% XP`}</span>`}</div>`; }
     html+=`</div></section>`; }
   return html; }
+// monster book: page through one dungeon's creatures, big portraits; unbeaten ones stay dark silhouettes
+let MDV={id:null,i:0};
+function openMonDung(id,i){ const d=DUNGEONS.find(x=>x.id===id); if(!d) return; const cl=Math.min(10,(state.dungeons||{})[d.id]||0); i=Math.max(0,Math.min(9,i)); MDV={id,i};
+  const won=i<cl, boss=i===9, a=ENEMY_ART[d.art[i]]||'';
+  $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card mdv-card" data-act="noop" role="dialog" aria-label="${esc(d.name)}"><button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button>
+    <span class="label">${ic('monbook')}${esc(d.name)} · ${HT(`${d.unlock}. szint`,`Level ${d.unlock}`)}</span>
+    <div class="mdv-stage"><button class="mdv-nav" data-act="mdvnav" data-d="-1" ${i<=0?'disabled':''} aria-label="${HT('Előző','Previous')}">‹</button>
+      <div class="mdv-port ${won?'':'unk'} ${!won&&a.startsWith('<image')?'unk-sc':''} ${boss?'boss':''}">${portrait(a,'mdv-pt')}${won?'':'<span class="mdv-q">?</span>'}</div>
+      <button class="mdv-nav" data-act="mdvnav" data-d="1" ${i>=9?'disabled':''} aria-label="${HT('Következő','Next')}">›</button></div>
+    <div class="mdv-info"><span class="mdv-fl">${boss?HT('Főgonosz','Boss'):HT(`${i+1}. emelet`,`Floor ${i+1}`)}</span><b class="mdv-n">${won?esc(d.floors[i]):'???'}</b><span class="note">${won?HT('Legyőzve ✓','Defeated ✓'):HT('Még nem győzted le','Not defeated yet')}</span></div>
+    <div class="mdv-dots">${d.floors.map((_,k)=>`<button class="${k===i?'on':''} ${k<cl?'won':''} ${k===9?'bs':''}" data-act="mdvgo" data-i="${k}" aria-label="${k+1}"></button>`).join('')}</div>
+    <p class="note" style="text-align:center;margin:0">${cl>=10?HT(`Végigverve, a bónusz jár: +${fmtPct(MON_K_XP)}% XP`,`Cleared, bonus earned: +${fmtPct(MON_K_XP)}% XP`):HT(`${cl}/10 legyőzve. A +${fmtPct(MON_K_XP)}% XP bónusz akkor jár, ha a főgonoszt is legyőzöd.`,`${cl}/10 defeated. The +${fmtPct(MON_K_XP)}% XP bonus comes when the boss falls too.`)}</p></div></div>`;
+  const st=$('.mdv-stage'); if(st){ let x0=0; st.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true}); st.addEventListener('touchend',e=>{ const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50) openMonDung(MDV.id,MDV.i+(dx<0?1:-1)); },{passive:true}); } }
 function track(ev,n=1,arg){
   if(!state||!n) return; if(ev==='quest'||ev==='arena_win') nhMark(ev,n); { const L=state.life||(state.life={days:1}), k=ev==='dungeon'&&arg==='deep'?'deepwin':ev; L[k]=(L[k]||0)+(+n||0); achSoon(); } tasksReset();
   const hit=t=>{ if(t.done||t.ev!==ev||(t.arg&&t.arg!==arg)) return; t.p=Math.min(t.n,t.p+n); if(t.p>=t.n){ t.done=true; setTimeout(()=>toast(`Feladat teljesítve: ${t.txt}! Vedd át a jutalmat a Kocsmában.`),900); if(t!==state.weekly.task) track('daily',1); } };
@@ -6395,6 +6431,9 @@ document.addEventListener('click',e=>{
     case 'nhclaim': nhClaim(el.dataset.k); return;
     case 'nhhide': if(state.nh){ state.nh.hide=1; save(); render(); } return;
     case 'nhshow': if(state.nh){ state.nh.hide=0; save(); render(); } return;
+    case 'mondung': openMonDung(id,0); return;
+    case 'mdvnav': openMonDung(MDV.id,MDV.i+(+el.dataset.d)); sfx('tick'); return;
+    case 'mdvgo': openMonDung(MDV.id,+el.dataset.i); return;
     case 'eredtab': EREDTAB=el.dataset.t==='mon'?'mon':'ach'; render(); return;
     case 'eredmon': EREDTAB='mon'; achCheck(); view='ered'; render(); window.scrollTo(0,0); break;
     case 'ered': if(el.classList.contains('ptile')) EREDTAB='ach'; achCheck(); view='ered'; render(); window.scrollTo(0,0); break;
