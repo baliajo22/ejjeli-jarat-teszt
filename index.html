@@ -790,6 +790,11 @@ body.modal-open{overflow:hidden}
 .bf-card h3{margin:0 0 4px;font-size:18px}.bf-card h3 s{color:var(--muted);font-weight:500;font-size:15px}.bf-card h3 b{color:#ffc56a}
 .bf-card p{margin:0;font-size:13px;color:var(--muted)}.bf-row{gap:10px;align-items:center}.bf-btn{flex:0 0 auto;width:auto}
 html.in-play .bf-card{display:none!important}
+.mon-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.mon-chev{font-size:18px;color:#ffcb6b;transition:transform .2s;margin-left:4px}
+.mon-sec.open .mon-chev{transform:rotate(180deg)}
+.mon.mon-click{cursor:pointer;font:inherit;color:inherit}
+.mon.mon-click:hover{border-color:rgba(242,163,58,.6)}
 .mon.mon-dung{cursor:pointer;font:inherit;color:inherit}
 .mon.mon-dung:hover{border-color:rgba(242,163,58,.6)}
 .mdg-bar{width:100%;max-width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.mdg-bar i{display:block;height:100%;background:linear-gradient(90deg,#f2a33a,#ffcb6b)}
@@ -4637,16 +4642,28 @@ function renderEred(){ const st=state, pts=st.achPts||achPtsOf(st), n=achCount(s
   return html+`</div>`; }
 function renderMon(){ const E=monEntries(); let html='';
   for(const [g,title,desc] of MON_G){ const L=E.filter(e=>e.g===g), T=MON_T[g], seen=L.filter(e=>e.v>0).length, xp=L.reduce((p,e)=>{ const t=monTier(e); return p+(t?monXpOf(e,t):0); },0);
-    html+=`<section class="card mon-sec"><div class="row between" style="gap:8px;flex-wrap:wrap"><div><span class="label">📖 ${title}</span><p class="note" style="margin:2px 0 0">${desc}</p></div><div class="row" style="gap:6px"><span class="chip">${seen}/${L.length} felfedezve</span><span class="chip ach-xpchip">${ic('xp','ic-xp')}+${fmtPct(Math.round(xp*10)/10)}% XP</span></div></div><div class="mon-grid">`;
+    const op=MON_OPEN.has(g);
+    html+=`<section class="card mon-sec ${op?'open':''}"><button class="mon-head" data-act="montog" data-g="${g}" aria-expanded="${op}"><div style="text-align:left"><span class="label">📖 ${title}</span><p class="note" style="margin:2px 0 0">${desc}</p></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="chip">${seen}/${L.length} felfedezve</span><span class="chip ach-xpchip">${ic('xp','ic-xp')}+${fmtPct(Math.round(xp*10)/10)}% XP</span><span class="mon-chev" aria-hidden="true">▾</span></div></button>${op?'':'</section>'}`; if(!op) continue;
+    html+=`<div class="mon-grid">`;
     for(const e of L){ const t=monTier(e), unk=e.v<=0, nx=T[t];
       if(g==='k'){ const d=DUNGEONS.find(x=>x.id===e.d), any=e.cl>0, pa=e.v?e.art:any?d.art[e.cl-1]:e.art;
         html+=`<button class="mon mon-dung ${e.v?'t5':any?'':'unk'} ${!any&&String(ENEMY_ART[pa]||'').startsWith('<image')?'unk-sc':''}" data-act="mondung" data-id="${e.d}">${portrait(ENEMY_ART[pa],'mon-port')}<b class="mon-n">${esc(d.name)}</b><span class="note mon-sub">${HT(`${d.unlock}. szint`,`Level ${d.unlock}`)}</span><span class="mdg-bar"><i style="width:${e.cl*10}%"></i></span><span class="note"><b class="mono">${e.cl}</b>/10 ${HT('legyőzve','defeated')}</span><span class="note">${e.v?`<b style="color:#7be38f">${HT('Végigverve ✓','Cleared ✓')}</b> · +${fmtPct(MON_K_XP)}% XP`:HT(`Végigverve: +${fmtPct(MON_K_XP)}% XP`,`Clear it: +${fmtPct(MON_K_XP)}% XP`)}</span></button>`; continue; }
-      html+=`<div class="mon ${unk?'unk':''} ${unk&&String(ENEMY_ART[e.art]||'').startsWith('<image')?'unk-sc':''} ${t?'t'+t:''}">${portrait(ENEMY_ART[e.art],'mon-port')}<b class="mon-n">${unk?'???':esc(e.n)}</b>${e.sub?`<span class="note mon-sub">${esc(e.sub)}</span>`:''}
+      html+=`<button data-act="monbig" data-k="${esc(e.k)}" class="mon mon-click ${unk?'unk':''} ${unk&&String(ENEMY_ART[e.art]||'').startsWith('<image')?'unk-sc':''} ${t?'t'+t:''}">${portrait(ENEMY_ART[e.art],'mon-port')}<b class="mon-n">${unk?'???':esc(e.n)}</b>${e.sub?`<span class="note mon-sub">${esc(e.sub)}</span>`:''}
         ${g==='k'?`<span class="note">${unk?'Még nem győzted le':`<b style="color:#7be38f">Legyőzve ✓</b> · +${fmtPct(MON_K_XP)}% XP`}</span>`:`<div class="ach-pips mon-pips">${ACH_TIERS.map(([nm,c],i)=>`<i title="${nm}: ${fmt(T[i])}" class="${i<t?'on':''}" style="--c:${c}"></i>`).join('')}</div>
-        <span class="note"><b class="mono">${fmt(e.v)}</b>${t<5?` / ${fmt(nx)}`:''} legyőzés</span><span class="note">${t?`<b style="color:${ACH_TIERS[t-1][1]}">${ACH_TIERS[t-1][0]}</b> · +${fmtPct(MON_XP[t-1])}% XP`:`Bronz: +${fmtPct(MON_XP[0])}% XP`}</span>`}</div>`; }
+        <span class="note"><b class="mono">${fmt(e.v)}</b>${t<5?` / ${fmt(nx)}`:''} legyőzés</span><span class="note">${t?`<b style="color:${ACH_TIERS[t-1][1]}">${ACH_TIERS[t-1][0]}</b> · +${fmtPct(MON_XP[t-1])}% XP`:`Bronz: +${fmtPct(MON_XP[0])}% XP`}</span>`}</button>`; }
     html+=`</div></section>`; }
   return html; }
 // monster book: page through one dungeon's creatures, big portraits; unbeaten ones stay dark silhouettes
+// sections fold open/closed (remembered); a single creature opens big, like the dungeon viewer but without paging
+const MON_OPEN=new Set((()=>{ try{ return JSON.parse(localStorage.getItem('ej-monopen')||'[]'); }catch(e){ return []; } })());
+function monOpenSave(){ try{ localStorage.setItem('ej-monopen',JSON.stringify([...MON_OPEN])); }catch(e){} }
+function openMonBig(k){ const e=monEntries().find(x=>x.k===k); if(!e) return; const t=monTier(e), T=MON_T[e.g], unk=e.v<=0, a=ENEMY_ART[e.art]||'', G=MON_G.find(x=>x[0]===e.g);
+  $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card mdv-card" data-act="noop" role="dialog"><button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button>
+    <span class="label">${ic('monbook')}${G?G[1]:''}</span>
+    <div class="mdv-stage"><div class="mdv-port ${unk?'unk':''} ${unk&&a.startsWith('<image')?'unk-sc':''} ${e.g==='b'?'boss':''}">${portrait(a,'mdv-pt')}${unk?'<span class="mdv-q">?</span>':''}</div></div>
+    <div class="mdv-info"><b class="mdv-n">${unk?'???':esc(e.n)}</b><span class="note"><b class="mono">${fmt(e.v)}</b>${t<5?` / ${fmt(T[t])}`:''} ${HT('legyőzés','defeats')}</span>
+      <div class="ach-pips mon-pips" style="max-width:200px;margin:4px auto">${ACH_TIERS.map(([nm,c],i)=>`<i title="${nm}: ${fmt(T[i])}" class="${i<t?'on':''}" style="--c:${c}"></i>`).join('')}</div>
+      <span class="note">${t?`<b style="color:${ACH_TIERS[t-1][1]}">${ACH_TIERS[t-1][0]}</b> · +${fmtPct(MON_XP[t-1])}% XP`:`${HT('Bronz','Bronze')}: +${fmtPct(MON_XP[0])}% XP`}${t<5?` · ${HT('következő','next')}: ${ACH_TIERS[t][0]} (${fmt(T[t])})`:''}</span></div></div></div>`; }
 let MDV={id:null,i:0};
 function openMonDung(id,i){ const d=DUNGEONS.find(x=>x.id===id); if(!d) return; const cl=Math.min(10,(state.dungeons||{})[d.id]||0); i=Math.max(0,Math.min(9,i)); MDV={id,i};
   const won=i<cl, boss=i===9, a=ENEMY_ART[d.art[i]]||'';
@@ -6432,6 +6449,8 @@ document.addEventListener('click',e=>{
     case 'nhhide': if(state.nh){ state.nh.hide=1; save(); render(); } return;
     case 'nhshow': if(state.nh){ state.nh.hide=0; save(); render(); } return;
     case 'mondung': openMonDung(id,0); return;
+    case 'monbig': openMonBig(el.dataset.k); return;
+    case 'montog': { const g=el.dataset.g; MON_OPEN.has(g)?MON_OPEN.delete(g):MON_OPEN.add(g); monOpenSave(); render(); return; }
     case 'mdvnav': openMonDung(MDV.id,MDV.i+(+el.dataset.d)); sfx('tick'); return;
     case 'mdvgo': openMonDung(MDV.id,+el.dataset.i); return;
     case 'eredtab': EREDTAB=el.dataset.t==='mon'?'mon':'ach'; render(); return;
