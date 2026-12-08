@@ -2401,7 +2401,7 @@ const EMB_SYM_N={hold:'Hold',villam:'Villám',kulcs:'Kulcs',macska:'Macska',koro
 const EMB_FR=['Vasperem','Ezüst perem','Arany perem','Tüskés','Babérkoszorú','Szárnyak'];
 // painted layers in emb/: sh_<colour>, sy_<symbol>, fr_<frame>; hole = the frame's empty inside (px), fitted onto the shield
 const EMB_FRM=[{"w": 239, "h": 300, "hole": [18.2, 20.7, 220.6, 281.0]}, {"w": 240, "h": 300, "hole": [20.5, 23.5, 218.7, 277.4]}, {"w": 233, "h": 300, "hole": [19.5, 28.7, 214.0, 260.9]}, {"w": 236, "h": 300, "hole": [40.0, 34.1, 196.9, 259.2]}, {"w": 291, "h": 300, "hole": [41.3, 18.9, 248.1, 260.4]}, {"w": 270, "h": 300, "hole": [56.2, 32.7, 215.5, 262.8]}];
-const EMB_CD=2*864e5, EMB_POG=5;
+const EMB_CD=0, EMB_POG=2;
 function embParse(e){ e=String(e||'hold'); if(e.includes(':')){ const [a,b,c]=e.split(':'); return {s:EMB_SYM.includes(a)?a:'hold',c:Math.max(0,Math.min(EMB_COL.length-1,+b||0)),f:Math.max(0,Math.min(EMB_FR.length-1,+c||0))}; }
   return {s:EMB_SYM.includes(e)?e:'hold',c:Math.max(0,EMB_COL.findIndex(x=>x[1]===(EMBLEMS[e]||NV))),f:0}; }
 const embStr=o=>`${o.s}:${o.c}:${o.f}`;
@@ -5631,7 +5631,7 @@ function embCard(g){ const cur=embParse(g.emblem); if(!EMBD||EMBD.g!==g.name) EM
     <div class="field"><span class="label">${HT('Szín','Colour')}</span><div class="emb-grid col">${EMB_COL.map((x,i)=>opt('c',i,`<img src="emb/sh_${i}.webp" alt="">`,x[0],i===EMBD.c)).join('')}</div></div>
     <div class="field"><span class="label">${HT('Keret','Frame')}</span><div class="emb-grid">${EMB_FR.map((x,i)=>opt('f',i,prev({f:i}),x,i===EMBD.f)).join('')}</div></div>
     <button class="btn primary" data-act="embsave" ${changed&&(free||(left<=0&&pog>=EMB_POG))?'':'disabled'}>${free?HT('Mentés (ingyenes)','Save (free)'):`${HT('Mentés','Save')} · ${EMB_POG} ${pogIc()} ${HT('a kasszából','from treasury')}`}</button>
-    ${!free&&left>0?`<p class="note">${HT(`Kétnaponta egyszer lehet váltani. Legközelebb: ${fmtDur(Math.ceil(left/1000))} múlva.`,`You can change once every 2 days. Next: in ${fmtDur(Math.ceil(left/1000))}.`)}</p>`:!free&&pog<EMB_POG?`<p class="note">${HT(`A kasszában ${pog} pogácsa van, ${EMB_POG} kell.`,`The treasury has ${pog} scones, ${EMB_POG} needed.`)}</p>`:''}</section>`; }
+    ${!free&&left>0?`<p class="note">${HT(`Legközelebb: ${fmtDur(Math.ceil(left/1000))} múlva.`,`Next: in ${fmtDur(Math.ceil(left/1000))}.`)}</p>`:!free&&pog<EMB_POG?`<p class="note">${HT(`A kasszában ${pog} pogácsa van, ${EMB_POG} kell.`,`The treasury has ${pog} scones, ${EMB_POG} needed.`)}</p>`:''}</section>`; }
 function renderGuildCreate(){
   const can=state.gold>=GUILD_COST;
   return `<section class="card stack"><span class="label">${ic('fame')}Céh alapítása</span>
