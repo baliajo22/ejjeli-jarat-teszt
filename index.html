@@ -795,7 +795,7 @@ html.in-play .bf-card{display:none!important}
 .emb-o{aspect-ratio:1;padding:3px;border-radius:10px;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center}
 .emb-o svg{width:100%;height:100%}
 .emb-o.on{border-color:#f2a33a;box-shadow:0 0 0 2px rgba(242,163,58,.35)}
-.emb-grid.col .emb-o{padding:6px}.emb-grid.col i{display:block;width:100%;height:100%;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.emb-grid.col .emb-o{padding:4px}.emb-grid.col img{width:100%;height:100%;object-fit:contain}.emb-grid.col i{display:block;width:100%;height:100%;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 .mon-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .mon-chev{font-size:18px;color:#ffcb6b;transition:transform .2s;margin-left:4px}
 .mon-sec.open .mon-chev{transform:rotate(180deg)}
@@ -2396,14 +2396,19 @@ const EMBLEMS={hold:NV,villam:RD,kulcs:TL,macska:PU,korona:BU,csillag:GD};
 const EMB_COL=[['Éjkék',NV],['Vörös',RD],['Türkiz',TL],['Lila',PU],['Kék',BU],['Zöld',GD],['Narancs','#d9772e'],['Rózsa','#c9497e'],['Fekete','#1b1a22'],['Bordó','#6e1f2b'],['Arany','#b8892a'],['Ezüst','#7d8594']];
 const EMB_SYM=['hold','villam','kulcs','macska','korona','csillag','sor','kocka','sziv','kard','lang','koponya','szem','pogi','madar','hid'];
 const EMB_SYM_N={hold:'Hold',villam:'Villám',kulcs:'Kulcs',macska:'Macska',korona:'Korona',csillag:'Csillag',sor:'Söröskorsó',kocka:'Dobókocka',sziv:'Szív',kard:'Kardok',lang:'Láng',koponya:'Koponya',szem:'Szem',pogi:'Pogácsa',madar:'Holló',hid:'Lánchíd'};
-const EMB_FR=['Sima','Ezüst perem','Arany perem','Tüskés','Babérkoszorú','Szárnyak'];
+const EMB_FR=['Vasperem','Ezüst perem','Arany perem','Tüskés','Babérkoszorú','Szárnyak'];
+// painted layers in emb/: sh_<colour>, sy_<symbol>, fr_<frame>; hole = the frame's empty inside (px), fitted onto the shield
+const EMB_FRM=[{"w": 225, "h": 300, "hole": [21.2, 21.2, 204.3, 279.2]}, {"w": 225, "h": 300, "hole": [25.7, 21.9, 199.7, 272.1]}, {"w": 208, "h": 300, "hole": [27.0, 50.2, 180.9, 257.3]}, {"w": 200, "h": 300, "hole": [37.4, 55.2, 163.3, 259.1]}, {"w": 268, "h": 300, "hole": [50.1, 30.8, 202.3, 260.6]}, {"w": 245, "h": 300, "hole": [56.6, 37.6, 188.0, 254.1]}];
 const EMB_CD=2*864e5, EMB_POG=5;
 function embParse(e){ e=String(e||'hold'); if(e.includes(':')){ const [a,b,c]=e.split(':'); return {s:EMB_SYM.includes(a)?a:'hold',c:Math.max(0,Math.min(EMB_COL.length-1,+b||0)),f:Math.max(0,Math.min(EMB_FR.length-1,+c||0))}; }
   return {s:EMB_SYM.includes(e)?e:'hold',c:Math.max(0,EMB_COL.findIndex(x=>x[1]===(EMBLEMS[e]||NV))),f:0}; }
 const embStr=o=>`${o.s}:${o.c}:${o.f}`;
 const embOk=e=>!!e&&(EMBLEMS[e]||String(e).includes(':'));
 function emblemSvg(e){
-  const P=embParse(e); e=P.s; const bg=EMB_COL[P.c][1], fr=P.f, sym={
+  const P=embParse(e);
+  { const X=13,Y=6,W=38,H=50, F=EMB_FRM[P.f], hw=F.hole[2]-F.hole[0], hh=F.hole[3]-F.hole[1], sx=(W-3)/hw, sy=(H-3)/hh;
+    return `<image href="emb/sh_${P.c}.webp" x="${X}" y="${Y}" width="${W}" height="${H}" preserveAspectRatio="none"/><image href="emb/sy_${P.s}.webp" x="18" y="14" width="28" height="28"/><image href="emb/fr_${P.f}.webp" x="${(X+1.5-F.hole[0]*sx).toFixed(2)}" y="${(Y+1.5-F.hole[1]*sy).toFixed(2)}" width="${(F.w*sx).toFixed(2)}" height="${(F.h*sy).toFixed(2)}" preserveAspectRatio="none"/>`; }
+  e=P.s; const bg=EMB_COL[P.c][1], fr=P.f, sym={
     hold:`<path d="M28 18a14 14 0 1 0 15 20 10.5 10.5 0 1 1-15-20z" fill="${Y}"/>`,
     villam:`<path d="M36 12L22 34h9l-3 17 14-22h-9z" fill="${Y}"/>`,
     kulcs:`<g transform="translate(23 23) rotate(40)"><circle r="7" fill="${Y}"/><circle r="2.5" fill="${bg}" stroke="none"/><path d="M6 -3h22v6H6zM20 3v6h4V3M13 3v5h4V3" fill="${Y}"/></g>`,
@@ -5621,7 +5626,7 @@ function embCard(g){ const cur=embParse(g.emblem); if(!EMBD||EMBD.g!==g.name) EM
   return `<section class="card emb-card stack"><div class="row between"><span class="label">${ic('pencil')}${HT('Céh arculata','Guild look')}</span><button class="btn small" data-act="embclose">${HT('Mégse','Cancel')}</button></div>
     <div class="emb-prev"><div class="g-emb">${svg(emblemSvg(embStr(EMBD)))}</div><div><b>${esc(g.name)}</b><p class="note" style="margin:2px 0 0">${EMB_SYM_N[EMBD.s]} · ${EMB_COL[EMBD.c][0]} · ${EMB_FR[EMBD.f]}</p></div></div>
     <div class="field"><span class="label">${HT('Jel','Symbol')}</span><div class="emb-grid">${EMB_SYM.map(x=>opt('s',x,prev({s:x}),EMB_SYM_N[x],x===EMBD.s)).join('')}</div></div>
-    <div class="field"><span class="label">${HT('Szín','Colour')}</span><div class="emb-grid col">${EMB_COL.map((x,i)=>opt('c',i,`<i style="background:${x[1]}"></i>`,x[0],i===EMBD.c)).join('')}</div></div>
+    <div class="field"><span class="label">${HT('Szín','Colour')}</span><div class="emb-grid col">${EMB_COL.map((x,i)=>opt('c',i,`<img src="emb/sh_${i}.webp" alt="">`,x[0],i===EMBD.c)).join('')}</div></div>
     <div class="field"><span class="label">${HT('Keret','Frame')}</span><div class="emb-grid">${EMB_FR.map((x,i)=>opt('f',i,prev({f:i}),x,i===EMBD.f)).join('')}</div></div>
     <button class="btn primary" data-act="embsave" ${changed&&(free||(left<=0&&pog>=EMB_POG))?'':'disabled'}>${free?HT('Mentés (ingyenes)','Save (free)'):`${HT('Mentés','Save')} · ${EMB_POG} ${pogIc()} ${HT('a kasszából','from treasury')}`}</button>
     ${!free&&left>0?`<p class="note">${HT(`Kétnaponta egyszer lehet váltani. Legközelebb: ${fmtDur(Math.ceil(left/1000))} múlva.`,`You can change once every 2 days. Next: in ${fmtDur(Math.ceil(left/1000))}.`)}</p>`:!free&&pog<EMB_POG?`<p class="note">${HT(`A kasszában ${pog} pogácsa van, ${EMB_POG} kell.`,`The treasury has ${pog} scones, ${EMB_POG} needed.`)}</p>`:''}</section>`; }
