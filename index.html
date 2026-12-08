@@ -4675,7 +4675,7 @@ function achSoon(){ if(!ACH_T) ACH_T=setTimeout(achCheck,600); }
 function curTitle(st){ const T=(st&&st.titles)||[]; if(st&&st.titleSel==='__none') return undefined; return st&&st.titleSel&&T.includes(st.titleSel)?st.titleSel:T[T.length-1]; }
 // character screen: Achievements, Skill tree and Monster book as three big icon tiles side by side
 function progTiles(){ const n=achCount(state), sn=(state.skills||[]).filter(x=>x!=null).length, av=SKILL_LV.filter(l=>l<=state.level).length, op=skillOpen()>=0;
-  let ms=0, mt=0; try{ const E=monEntries(); mt=E.length; ms=E.filter(e=>e.v>0).length; }catch(e){}
+  let ms=0, mt=0; try{ const C=monCount(state); mt=C.t; ms=C.n; }catch(e){}
   const T=(act,icn,lab,cnt,dot)=>`<button class="ptile" data-act="${act}" aria-label="${lab}" title="${lab}">${pic(icn,'pt-ic')}<span class="pt-n mono">${cnt}</span>${dot?'<span class="mg-dot"></span>':''}</button>`;
   return `<div class="ptiles">${T('ered','trophy',HT('Eredmények','Achievements'),`${n}/${ACH.length*5}`)}${T('openskills','xp',HT('Képességfa','Skill tree'),`${sn}/${av||0}`,op)}${T('eredmon','monbook',HT('Szörnykönyv','Monster book'),`${ms}/${mt}`)}</div>`; }
 function achCard(){ const n=achCount(state), pts=state.achPts||achPtsOf(state);
@@ -4698,9 +4698,9 @@ function renderEred(){ const st=state, pts=st.achPts||achPtsOf(st), n=achCount(s
       </section>`; }
   return html+`</div>`; }
 function renderMon(){ const E=monEntries(); let html='';
-  for(const [g,title,desc] of MON_G){ const L=E.filter(e=>e.g===g), T=MON_T[g], seen=L.filter(e=>e.v>0).length, xp=L.reduce((p,e)=>{ const t=monTier(e); return p+(t?monXpOf(e,t):0); },0);
+  for(const [g,title,desc] of MON_G){ const L=E.filter(e=>e.g===g), T=MON_T[g], seen=g==='k'?L.reduce((a,e)=>a+(e.cl||0),0):L.filter(e=>e.v>0).length, xp=L.reduce((p,e)=>{ const t=monTier(e); return p+(t?monXpOf(e,t):0); },0);
     const op=MON_OPEN.has(g);
-    html+=`<section class="card mon-sec ${op?'open':''}"><button class="mon-head" data-act="montog" data-g="${g}" aria-expanded="${op}"><div style="text-align:left"><span class="label">📖 ${title}</span><p class="note" style="margin:2px 0 0">${desc}</p></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="chip">${seen}/${L.length} felfedezve</span><span class="chip ach-xpchip">${ic('xp','ic-xp')}+${fmtPct(Math.round(xp*10)/10)}% XP</span><span class="mon-chev" aria-hidden="true">▾</span></div></button>${op?'':'</section>'}`; if(!op) continue;
+    html+=`<section class="card mon-sec ${op?'open':''}"><button class="mon-head" data-act="montog" data-g="${g}" aria-expanded="${op}"><div style="text-align:left"><span class="label">📖 ${title}</span><p class="note" style="margin:2px 0 0">${desc}</p></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="chip">${seen}/${g==='k'?L.length*10:L.length} felfedezve</span><span class="chip ach-xpchip">${ic('xp','ic-xp')}+${fmtPct(Math.round(xp*10)/10)}% XP</span><span class="mon-chev" aria-hidden="true">▾</span></div></button>${op?'':'</section>'}`; if(!op) continue;
     html+=`<div class="mon-grid">`;
     for(const e of L){ const t=monTier(e), unk=e.v<=0, nx=T[t];
       if(g==='k'){ const d=DUNGEONS.find(x=>x.id===e.d), any=e.cl>0, pa=e.v?e.art:any?d.art[e.cl-1]:e.art;
@@ -5271,7 +5271,11 @@ function renderInspect(){
   </div></div></div></div>`;
 }
 // inspect: achievements / skill tree / monster book as three tiles; tapping one shows where that player stands
-function monOf(st){ const S=(st&&st.mon&&st.mon.seen)||{}; let n=0,p=0; for(const [k,t] of Object.entries(S)){ if(!t) continue; n++; p+=k.startsWith('k:')?MON_K_XP:MON_XP[Math.min(5,t)-1]||0; } let tot=0; try{ tot=monEntries().length; }catch(e){} return {n,tot,p:Math.round(p*10)/10}; }
+// discovered creatures: street/abyss entries one by one, every dungeon counts all 10 of its creatures (floors beaten)
+function monCount(st){ let n=0,t=0; try{ for(const e of monEntries()){ if(e.g==='k') continue; t++; if(st===state&&e.v>0) n++; } }catch(e){}
+  if(st!==state){ const S=(st&&st.mon&&st.mon.seen)||{}; n=Object.entries(S).filter(([k,v])=>v&&!k.startsWith('k:')).length; }
+  for(const d of DUNGEONS){ t+=10; n+=Math.min(10,(st&&st.dungeons||{})[d.id]||0); } return {n,t}; }
+function monOf(st){ const S=(st&&st.mon&&st.mon.seen)||{}; let n=0,p=0; for(const [k,t] of Object.entries(S)){ if(!t) continue; n++; p+=k.startsWith('k:')?MON_K_XP:MON_XP[Math.min(5,t)-1]||0; } const C=monCount(st); return {n:C.n,tot:C.t,p:Math.round(p*10)/10}; }
 function insTiles(x){ const st=x.st; if(!st) return x.skills?insSkills(x):'';
   const ac=achCount(st), sk=(x.skills||[]).length, av=SKILL_LV.filter(l=>l<=x.level).length, M=monOf(st);
   const T=(k,icn,lab,cnt)=>`<button class="ptile ${x.tab===k?'on':''}" data-act="instab" data-t="${k}" aria-pressed="${x.tab===k}" title="${lab}">${pic(icn,'pt-ic')}<span class="pt-n mono">${cnt}</span></button>`;
