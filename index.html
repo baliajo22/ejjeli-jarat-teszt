@@ -3625,7 +3625,9 @@ const ROSTER_KEY='ejjeli-jarat-roster', CHAR_PREFIX='ejjeli-jarat-char-', MAX_CH
 function readRoster(){ try{ const r=JSON.parse(localStorage.getItem(ROSTER_KEY)||'null'); if(r&&Array.isArray(r.ids)) return r; }catch(e){} return {current:null,ids:[]}; }
 function writeRoster(r){ try{ localStorage.setItem(ROSTER_KEY,JSON.stringify(r)); }catch(e){} }
 function readChar(id){ try{ const s=localStorage.getItem(CHAR_PREFIX+id); return s?JSON.parse(s):null; }catch(e){ return null; } }
-function save(){
+// remember that this hero plays from the Google Play app (for the admin tester list); refreshed at most hourly
+function twaMark(){ try{ if(!IS_TWA||!state) return; const t=now(); if(!state.twaFirst) state.twaFirst=t; if(!state.twaLast||t-state.twaLast>36e5) state.twaLast=t; }catch(e){} }
+function save(){ twaMark();
   if(!state) return;
   if(ONLINE.guest&&!ONLINE.user) state.guest=1; else if(state.guest&&ONLINE.user&&!ONLINE.guest) delete state.guest;
   if(state._g==null) state._g=state.gold; if(state.gold>state._g) track('gold',state.gold-state._g); state._g=state.gold;
