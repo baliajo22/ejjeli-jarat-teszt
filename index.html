@@ -1748,6 +1748,21 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
   .tabs .tab{padding:10px 4px}
 }
 @media (min-width:1200px){ main.wrap{column-count:3} }
+.foe-big{display:none}
+@media (min-width:1100px){
+  .foe-mob,.lad-mob{display:none!important}
+  main.wrap>.foe-big{display:block;column-span:all;-webkit-column-span:all;margin:4px 0 16px}
+  .foe-bar{margin:0 4px 10px}.foe-bar a{color:var(--sodium);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+  .foe-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+  .foe-c{display:flex;flex-direction:column;gap:12px;background:var(--concrete);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .foe-head{display:flex;gap:14px;align-items:center;cursor:pointer}
+  .foe-head .port{width:110px;height:110px;flex:none}
+  .foe-id{min-width:0;display:flex;flex-direction:column;gap:3px}.foe-id .rank-tag{align-self:flex-start}
+  .foe-nm{font:400 26px/1.05 Bangers,Impact,sans-serif;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .foe-pts{font-weight:700;font-size:14px}
+  .foe-c .derived{grid-template-columns:repeat(2,1fr)}
+  .foe-act{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:auto}.foe-act .btn{justify-content:center}
+}
 html.safari main.wrap{position:relative}html.safari main.wrap.sabs{column-count:auto!important;display:block!important}
 @media (min-width:1100px){ main.wrap:has(>:only-child){column-count:1;max-width:620px;margin-inline:auto} }
 @media (min-width:1100px){ #rlist{max-height:calc(100vh - 300px);overflow-y:auto;overscroll-behavior:contain} }
@@ -4332,11 +4347,11 @@ const IS_SAFARI=(()=>{ try{ const u=navigator.userAgent; return /safari/i.test(u
 if(IS_SAFARI) document.documentElement.classList.add('safari');
 function safGrid(){ if(!IS_SAFARI) return; const m=document.querySelector('main.wrap'); if(!m) return;
   // a Safari a hasábokat jól méri, csak nem rajzolja ki: lemérjük, hová kerül minden kártya, és pontosan oda tesszük őket
-  m.classList.remove('sabs'); m.style.height=''; for(const c of m.querySelectorAll('[data-sabs]')){ c.style.position=c.style.left=c.style.top=c.style.width=c.style.margin=''; delete c.dataset.sabs; }
+  m.classList.remove('sabs'); m.style.height=m.style.minHeight=''; for(const c of m.querySelectorAll('[data-sabs]')){ c.style.position=c.style.left=c.style.top=c.style.width=c.style.margin=''; delete c.dataset.sabs; }
   if(safGrid.mo) safGrid.mo.disconnect(); if(safGrid.ro) safGrid.ro.disconnect();
   const n=parseInt(getComputedStyle(m).columnCount)||1; if(n<2) return;
-  const kids=[], flat=el=>{ for(const c of el.children){ if(getComputedStyle(c).display==='contents') flat(c); else kids.push(c); } }; flat(m); const pos=kids.map(c=>[c.offsetLeft,c.offsetTop,c.offsetWidth]); const H=m.offsetHeight;
-  m.classList.add('sabs'); m.style.height=H+'px';
+  const kids=[], flat=el=>{ for(const c of el.children){ if(getComputedStyle(c).display==='contents') flat(c); else kids.push(c); } }; flat(m); const pos=kids.map(c=>[c.offsetLeft,c.offsetTop,c.offsetWidth]); const mcs=getComputedStyle(m); let H=m.offsetHeight; kids.forEach(c=>{ if(c.offsetParent) H=Math.max(H,c.offsetTop+c.offsetHeight+(parseFloat(getComputedStyle(c).marginBottom)||0)+(parseFloat(mcs.paddingBottom)||0)); });
+  m.classList.add('sabs'); m.style.height=m.style.minHeight=H+'px';
   kids.forEach((c,k)=>{ const [l,t,w]=pos[k]; c.dataset.sabs=1; c.style.position='absolute'; c.style.margin='0'; c.style.left=l+'px'; c.style.top=t+'px'; c.style.width=w+'px'; });
   try{ if(safGrid.ro) safGrid.ro.disconnect(); let first=true; safGrid.ro=new ResizeObserver(()=>{ if(first){ first=false; return; } cancelAnimationFrame(safGrid.raf); safGrid.raf=requestAnimationFrame(safGrid); }); for(const c of kids) safGrid.ro.observe(c); if(safGrid.mo) safGrid.mo.disconnect(); safGrid.mo=new MutationObserver(()=>{ cancelAnimationFrame(safGrid.raf); safGrid.raf=requestAnimationFrame(safGrid); }); safGrid.mo.observe(m,{childList:true}); for(const c of m.querySelectorAll('.kar-cols,.kc')) safGrid.mo.observe(c,{childList:true}); }catch(e){} }
 if(IS_SAFARI) addEventListener('resize',()=>{ clearTimeout(safGrid.t); safGrid.t=setTimeout(safGrid,150); });
@@ -7507,6 +7522,27 @@ async function guestUpload(){ const r=readRoster(); let n=0;
   ONLINE.guest=false; ONLINE.saveFlow=false; try{ localStorage.removeItem('ej-guest'); }catch(e){}
   if(n) toast(n>1?`${n} hősöd elmentve a fiókodba!`:'A hősöd elmentve a fiókodba!'); }
 { const _al=afterLogin; afterLogin=async function(){ if(ONLINE.guest&&ONLINE.user){ try{ if(state&&state.guest){ try{ localStorage.setItem(CHAR_PREFIX+state.cid,JSON.stringify(state)); }catch(e){} } await guestUpload(); }catch(e){ console.warn(e); } } ONLINE.saveFlow=false; return _al.apply(this,arguments); }; }
+// gépen: a 3 kihívható hős nagy kártyán, egymás mellett, a statjaikkal (a ranglétra ilyenkor a Ranglétra fülön van)
+function foeVerdict(me,f){ const r=(me.hp*fAvg(me))/(f.hp*fAvg(f)); return r>1.35?['Könnyű ellenfél','up']:r>1.05?['Neked áll a zászló','up']:r>.8?['Kiegyenlített','eq']:r>.55?['Erősebb nálad','down']:['Sokkal erősebb nálad','down']; }
+function arenaFoesBig(P,foes,left,myI){ const me=playerFighter();
+  const cmp=(a,b,fv)=>`<small class="${a>b*1.03?'down':a<b*.97?'up':'eq'}">te: ${fv?fv(b):b}</small>`;
+  const cards=foes.map(i=>{ const x=P[i], p0=ONLINE.players.find(q=>q.id===x.pduel); if(!p0||!p0.data) return ''; const f=heroFighter(p0.data), c=CLASSES[x.cls]||{}, v=foeVerdict(me,f);
+    return `<div class="foe-c">
+      <div class="foe-head" role="button" tabindex="0" data-act="inspect" data-id="${x.key}">${portrait(artOf(x.cls,x.sex,x.name),frc(x.key,'foe-port'))}
+        <div class="foe-id"><span class="rank-tag">#${x.rank||i+1}</span><div class="foe-nm">${esc(x.name)}${typeof founderBadge==='function'?founderBadge(x,true):''}</div>
+        <div class="note">${x.level}. szint · ${c.name||''}${pGuildName(x)?` · <span translate="no">${esc(pGuildName(x))}</span>`:''}</div><div class="with-ic foe-pts">${ic('trophy','ic-fame')}${fmt(x.score)} rangpont</div></div></div>
+      <div class="ins-verdict ${v[1]}">${ic('fight')}${v[0]}</div>
+      <div class="derived ins-der">
+        <div>${ic('con','ic-hp')}<b>${fmt(f.hp)}</b><span>Életerő</span>${cmp(f.hp,me.hp,fmt)}</div>
+        <div>${ic('sword','ic-crit')}<b>${fDmg(f)}</b><span>Sebzés</span><small class="${fAvg(f)>fAvg(me)*1.03?'down':fAvg(f)<fAvg(me)*.97?'up':'eq'}">te: ${fDmg(me)}</small></div>
+        <div>${ic('shield','ic-armor')}<b>${Math.round(armorRed(f)*100)}%</b><span>Páncél</span>${cmp(armorRed(f),armorRed(me),v=>Math.round(v*100)+'%')}</div>
+        <div>${ic('target','ic-crit')}<b>${Math.round(critChance(f)*100)}%</b><span>Krit</span>${cmp(critChance(f),critChance(me),v=>Math.round(v*100)+'%')}</div>
+      </div>
+      <div class="ins-stats">${STATS.map(([k,n])=>`<div class="${c.main===k?'main':''}">${ic(k,'ic-'+k)}<span>${n}</span><b>${f.stats[k]}</b><small class="muted">te: ${me.stats[k]}</small></div>`).join('')}</div>
+      <div class="foe-act"><button class="btn" data-act="inspect" data-id="${x.key}">${ic('search')}Felszerelés</button>${left?`<button class="btn pog-btn" data-act="pduel" data-pog="1" data-id="${x.pduel}" ${(state.pog||0)<1?'disabled':''}>${pogIc()}1 · Kihív most</button>`:`<button class="btn primary" data-act="pduel" data-id="${x.pduel}">${ic('fight')}Kihív</button>`}</div>
+    </div>`; }).join('');
+  return `<section class="foe-big"><div class="row between foe-bar"><span class="label">${ic('fight')}Kihívható ellenfelek</span><span class="note">${myI===0?'Te vagy az első! Védd meg a helyed.':'A közvetlenül előtted állók'} · <a href="#" data-act="view" data-v="rang">${ic('trophy')}Teljes ranglista</a></span></div>
+    ${cards?`<div class="foe-row">${cards}</div>`:`<p class="muted">Most nincs kihívható játékos.</p>`}</section>`; }
 function renderArenaOnline(){
   const left=Math.max(0,state.arenaReadyAt-now()), P=realPlayers(), myI=P.findIndex(p=>p.me), N=P.length;
   let html=`${banner('arena')}<section class="scene"><span class="label">${ic('pin')}Népliget · régi buszgarázs</span><h2>Más hősök is erre járnak</h2><p>Hívj ki valakit, aki előtted áll a ranglétrán. Győzelemmel rangpontot szerzel, vereséggel veszítesz.</p></section>
@@ -7520,7 +7556,8 @@ function renderArenaOnline(){
   let foes=[]; for(let i=myI-1;i>=0&&foes.length<3;i--) if(can(P[i])) foes.push(i);
   if(foes.length<3) for(let i=myI+1;i<N&&foes.length<3;i++) if(can(P[i])) foes.push(i);
   foes.sort((a,b)=>a-b);
-  html+=`<section class="card"><div class="row between" style="margin-bottom:4px"><span class="label">${ic('fight')}Kihívható ellenfelek</span><span class="note">${myI===0?'Te vagy az első! Védd meg a helyed.':'A közvetlenül előtted állók'}</span></div>`;
+  html+=arenaFoesBig(P,foes,left,myI);
+  html+=`<section class="card foe-mob"><div class="row between" style="margin-bottom:4px"><span class="label">${ic('fight')}Kihívható ellenfelek</span><span class="note">${myI===0?'Te vagy az első! Védd meg a helyed.':'A közvetlenül előtted állók'}</span></div>`;
   if(!foes.length) html+=`<p class="muted" style="margin:6px 0 0">Most nincs kihívható játékos.</p>`;
   for(const i of foes){ const x=P[i], p0=ONLINE.players.find(q=>q.id===x.pduel); if(!p0) continue; const f=heroFighter(p0.data);
     html+=`<div class="opp">${portrait(artOf(x.cls,x.sex,x.name),frc(x.key)).replace('<div','<div data-act="inspect" data-id="'+x.key+'"')}
@@ -7536,7 +7573,7 @@ function renderArenaOnline(){
     if(i>a&&P[i-1].rank&&x.rank&&x.rank-P[i-1].rank>1) rows+=`<div class="lad-gap">···</div>`;
     rows+=`<div class="lad-row ${x.me?'me':'real'}" role="button" tabindex="0" data-act="inspect" data-id="${x.key}"><span class="lad-rank r${rk<4?rk:0}">${rk}</span><span class="lad-pw">${portrait(artOf(x.cls,x.sex,x.name),frc(x.key,'lad-port'))}${petIc(x.key)}</span><span class="lad-name">${esc(x.name)}${x.me?' <em>te</em>':''}${typeof founderBadge==='function'?founderBadge(x,true):''}</span><span class="lad-lvl mono">${x.level}. sz · ${x.score} p</span></div>`; }
   if(b<N-1) rows+=`<div class="lad-gap">···</div>`;
-  html+=`</section><section class="card"><div class="row between" style="margin-bottom:8px"><span class="label">${ic('trophy')}Ranglétra</span><span class="note">${ONLINE.total||N} hős a városban</span></div><div class="ladder">${rows}</div><button class="btn small" data-act="view" data-v="rang" style="margin-top:8px">${ic('trophy')}Teljes ranglista</button></section>`;
+  html+=`</section><section class="card lad-mob"><div class="row between" style="margin-bottom:8px"><span class="label">${ic('trophy')}Ranglétra</span><span class="note">${ONLINE.total||N} hős a városban</span></div><div class="ladder">${rows}</div><button class="btn small" data-act="view" data-v="rang" style="margin-top:8px">${ic('trophy')}Teljes ranglista</button></section>`;
   return html;
 }
 { const _ba=renderArena; renderArena=function(){ return (typeof ONLINE!=='undefined'&&ONLINE.user&&SB)?renderArenaOnline():_ba(); }; }
