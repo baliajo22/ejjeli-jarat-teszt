@@ -1748,7 +1748,7 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
   .tabs .tab{padding:10px 4px}
 }
 @media (min-width:1200px){ main.wrap{column-count:3} }
-html.safari main.wrap.sgrid{display:grid!important;column-count:auto!important;grid-template-columns:repeat(var(--sgc),minmax(0,1fr));column-gap:22px;row-gap:0;grid-auto-rows:4px;align-items:start}html.safari main.wrap.sgrid>.sg-all{grid-column:1/-1}
+html.safari main.wrap{position:relative}html.safari main.wrap.sabs{column-count:auto!important;display:block!important}
 @media (min-width:1100px){ main.wrap:has(>:only-child){column-count:1;max-width:620px;margin-inline:auto} }
 @media (min-width:1100px){ #rlist{max-height:calc(100vh - 300px);overflow-y:auto;overscroll-behavior:contain} }
 @media (min-width:1800px) and (min-height:950px){ .app{zoom:1.18} }
@@ -4331,13 +4331,14 @@ function doDeep(pay){
 const IS_SAFARI=(()=>{ try{ const u=navigator.userAgent; return /safari/i.test(u)&&!/chrome|chromium|crios|fxios|edg|android/i.test(u); }catch(e){ return false; } })();
 if(IS_SAFARI) document.documentElement.classList.add('safari');
 function safGrid(){ if(!IS_SAFARI) return; const m=document.querySelector('main.wrap'); if(!m) return;
-  m.classList.remove('sgrid'); for(const c of m.querySelectorAll(':scope>.sg-all')) c.classList.remove('sg-all');
+  // a Safari a hasábokat jól méri, csak nem rajzolja ki: lemérjük, hová kerül minden kártya, és pontosan oda tesszük őket
+  m.classList.remove('sabs'); m.style.height=''; for(const c of m.querySelectorAll('[data-sabs]')){ c.style.position=c.style.left=c.style.top=c.style.width=c.style.margin=''; delete c.dataset.sabs; }
+  if(safGrid.mo) safGrid.mo.disconnect(); if(safGrid.ro) safGrid.ro.disconnect();
   const n=parseInt(getComputedStyle(m).columnCount)||1; if(n<2) return;
-  for(const c of m.children){ const cs=getComputedStyle(c); if(cs.columnSpan==='all'||cs.webkitColumnSpan==='all') c.classList.add('sg-all'); }
-  m.style.setProperty('--sgc',n); m.classList.add('sgrid'); safPack(m);
-  try{ if(safGrid.ro) safGrid.ro.disconnect(); safGrid.ro=new ResizeObserver(()=>{ cancelAnimationFrame(safGrid.raf); safGrid.raf=requestAnimationFrame(()=>safPack(m)); }); for(const c of m.children) safGrid.ro.observe(c); }catch(e){} }
-// rácsban is hasábszerűen, hézag nélkül: minden kártya annyi 4px-es sort foglal, amilyen magas
-function safPack(m){ if(!m.classList.contains('sgrid')) return; for(const c of m.children){ const cs=getComputedStyle(c); const h=c.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0); const sp='span '+Math.max(1,Math.ceil(h/4)); if(c.style.gridRowEnd!==sp) c.style.gridRowEnd=sp; } }
+  const kids=[], flat=el=>{ for(const c of el.children){ if(getComputedStyle(c).display==='contents') flat(c); else kids.push(c); } }; flat(m); const pos=kids.map(c=>[c.offsetLeft,c.offsetTop,c.offsetWidth]); const H=m.offsetHeight;
+  m.classList.add('sabs'); m.style.height=H+'px';
+  kids.forEach((c,k)=>{ const [l,t,w]=pos[k]; c.dataset.sabs=1; c.style.position='absolute'; c.style.margin='0'; c.style.left=l+'px'; c.style.top=t+'px'; c.style.width=w+'px'; });
+  try{ if(safGrid.ro) safGrid.ro.disconnect(); let first=true; safGrid.ro=new ResizeObserver(()=>{ if(first){ first=false; return; } cancelAnimationFrame(safGrid.raf); safGrid.raf=requestAnimationFrame(safGrid); }); for(const c of kids) safGrid.ro.observe(c); if(safGrid.mo) safGrid.mo.disconnect(); safGrid.mo=new MutationObserver(()=>{ cancelAnimationFrame(safGrid.raf); safGrid.raf=requestAnimationFrame(safGrid); }); safGrid.mo.observe(m,{childList:true}); for(const c of m.querySelectorAll('.kar-cols,.kc')) safGrid.mo.observe(c,{childList:true}); }catch(e){} }
 if(IS_SAFARI) addEventListener('resize',()=>{ clearTimeout(safGrid.t); safGrid.t=setTimeout(safGrid,150); });
 function render(){
   applyWinter();
