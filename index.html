@@ -4315,7 +4315,7 @@ function deepBoardHtml(){
 function renderDeep(){
   let html=`${kazBar()}<div class="deep-grid ${state.level>=DEEP_LVL?'g3':''}"><div class="deep-col"><section class="scene deep-scene"><span class="label">${ic('down')}A város legalja</span><h2>A Mélység</h2><p>A város alatt is van még lejjebb. A Mélységnek nincs alja: minden emelet erősebb az előzőnél, minden tizediken egy főgonosz vár. Te meddig jutsz le?</p></section>`;
   if(state.level<DEEP_LVL) return html+`<section class="card lock-card">${ic('lock')}<div><h3>A ${DEEP_LVL}. szinten nyílik meg</h3><p class="muted">Még ${DEEP_LVL-state.level} szintet kell lépned. Akkor lemerülhetsz: végtelen emelet, minden tizediken főgonosz, különleges tárgyak, pogácsa és címek.</p></div></section>`+deepBoardHtml();
-  const D=deepSt(), f=D.f, left=Math.max(0,(state.dungeonReadyAt||0)-now()), x=deepFoe(f);
+  const D=deepSt(), f=D.f, left=Math.max(0,(state.deepReadyAt||0)-now()), x=deepFoe(f);
   const nextT=DEEP_TITLES.find(t=>D.best<t[0]);
   html+=`<section class="card deep-card"><div class="deep-stats"><div><b class="mono">${f}.</b><span>Következő emelet</span></div><div><b class="mono">${D.best}</b><span>Legmélyebb</span></div><div><b class="mono">${left?fmtTime(left):'Most'}</b><span>Következő lejutás</span></div></div>
     ${nextT?`<div class="note" style="text-align:center;margin-top:6px">${ic('trophy')}${nextT[0]}. emeletnél: „${nextT[1]}” cím</div>`:''}</section>`;
@@ -4327,7 +4327,7 @@ function renderDeep(){
 function doDeep(pay){
   if(state.level<DEEP_LVL) return;
   if(state.active){ toast('Úton vagy egy küldetésen. Előbb fejezd be, utána mehetsz a Mélységbe.'); return; }
-  if((state.dungeonReadyAt||0)>now()&&!(pay&&spendPog(1))) return;
+  if((state.deepReadyAt||0)>now()&&!(pay&&spendPog(1))) return;
   sfx('down'); const D=deepSt(), f=D.f, x=deepFoe(f), foe=withSeed(700000+f,()=>genFighter(x.name,x.level,x.mult,x.cls)); foe.hp=Math.round(foe.hp*x.hp); foe.art=ENEMY_ART[x.art];
   const me=playerFighter(), res=simulate(me,foe); let rw='';
   if(res.win){
@@ -4339,7 +4339,7 @@ function doDeep(pay){
     rw+=`<span class="chip">${ic('down')}Nyitva: ${f+1}. emelet</span>`;
     gainXp(xp);
   } else rw=`<span class="note">${esc(x.name)} még túl erős. Erősödj meg, és pihenő után próbáld újra.</span>`;
-  state.dungeonReadyAt=now()+DUNGEON_CD; save(); BATTLE_BG='mely';
+  state.deepReadyAt=now()+DUNGEON_CD; save(); BATTLE_BG='mely';   // a Mélységnek saját pihenője van, nem veszi el a kazamatától
   openBattle(me,foe,res,rw); }
 
 // Safari (Mac) a többhasábos (column-count) elrendezésben nem mindig rajzolja ki a 2-3. hasáb kártyáit
@@ -7654,7 +7654,7 @@ function tick(force){
   if(view==='terkep'){ const mq=$('#m-q'), ma=$('#m-a'), md=$('#m-d');
     if(mq&&state.active) mq.textContent=fmtTime(Math.max(0,state.active.endsAt-t)); if(ma) ma.textContent=fmtTime(aLeft);
     if(md) md.textContent=fmtTime(Math.max(0,(state.dungeonReadyAt||0)-t));
-    const sig=[!!(state.active&&state.active.endsAt<=t), aLeft===0, (state.dungeonReadyAt||0)<=t].join();
+    const sig=[!!(state.active&&state.active.endsAt<=t), aLeft===0, (state.dungeonReadyAt||0)<=t, (state.deepReadyAt||0)<=t].join();
     if(!force && !battle && mapSig!==null && sig!==mapSig){ mapSig=sig; render(); return; } mapSig=sig; }
   if(!force && view==='arena' && aReady!==lastArenaReady && !battle){ lastArenaReady=aReady; render(); return; }
   lastArenaReady=aReady;
