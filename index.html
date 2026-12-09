@@ -1748,6 +1748,7 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
   .tabs .tab{padding:10px 4px}
 }
 @media (min-width:1200px){ main.wrap{column-count:3} }
+html.safari main.wrap.sgrid{display:grid!important;column-count:auto!important;grid-template-columns:repeat(var(--sgc),minmax(0,1fr));column-gap:22px;row-gap:0;grid-auto-rows:4px;align-items:start}html.safari main.wrap.sgrid>.sg-all{grid-column:1/-1}
 @media (min-width:1100px){ main.wrap:has(>:only-child){column-count:1;max-width:620px;margin-inline:auto} }
 @media (min-width:1100px){ #rlist{max-height:calc(100vh - 300px);overflow-y:auto;overscroll-behavior:contain} }
 @media (min-width:1800px) and (min-height:950px){ .app{zoom:1.18} }
@@ -4325,6 +4326,19 @@ function doDeep(pay){
   state.dungeonReadyAt=now()+DUNGEON_CD; save(); BATTLE_BG='mely';
   openBattle(me,foe,res,rw); }
 
+// Safari (Mac) a többhasábos (column-count) elrendezésben nem mindig rajzolja ki a 2-3. hasáb kártyáit
+// (egér alatt ott vannak, de láthatatlanok). Safariban ugyanannyi oszlopú rácsra váltunk.
+const IS_SAFARI=(()=>{ try{ const u=navigator.userAgent; return /safari/i.test(u)&&!/chrome|chromium|crios|fxios|edg|android/i.test(u); }catch(e){ return false; } })();
+if(IS_SAFARI) document.documentElement.classList.add('safari');
+function safGrid(){ if(!IS_SAFARI) return; const m=document.querySelector('main.wrap'); if(!m) return;
+  m.classList.remove('sgrid'); for(const c of m.querySelectorAll(':scope>.sg-all')) c.classList.remove('sg-all');
+  const n=parseInt(getComputedStyle(m).columnCount)||1; if(n<2) return;
+  for(const c of m.children){ const cs=getComputedStyle(c); if(cs.columnSpan==='all'||cs.webkitColumnSpan==='all') c.classList.add('sg-all'); }
+  m.style.setProperty('--sgc',n); m.classList.add('sgrid'); safPack(m);
+  try{ if(safGrid.ro) safGrid.ro.disconnect(); safGrid.ro=new ResizeObserver(()=>{ cancelAnimationFrame(safGrid.raf); safGrid.raf=requestAnimationFrame(()=>safPack(m)); }); for(const c of m.children) safGrid.ro.observe(c); }catch(e){} }
+// rácsban is hasábszerűen, hézag nélkül: minden kártya annyi 4px-es sort foglal, amilyen magas
+function safPack(m){ if(!m.classList.contains('sgrid')) return; for(const c of m.children){ const cs=getComputedStyle(c); const h=c.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0); const sp='span '+Math.max(1,Math.ceil(h/4)); if(c.style.gridRowEnd!==sp) c.style.gridRowEnd=sp; } }
+if(IS_SAFARI) addEventListener('resize',()=>{ clearTimeout(safGrid.t); safGrid.t=setTimeout(safGrid,150); });
 function render(){
   applyWinter();
   const app=$('#app');
@@ -4335,7 +4349,7 @@ function render(){
   if(view==='terkep') view='karakter';
   { const vk=view+'/'+(view==='bolt'?boltTab:''); if(vk!==BUB_VIEW){ BUB_VIEW=vk; BUB.k=null; } }
   app.innerHTML = renderHud() + `<main class="wrap">${nhStrip()}${({kocsma:renderKocsma,karakter:renderKarakter,bolt:renderBolt,arena:renderArena,kazamata:renderKazamata,ceh:renderCeh,rang:renderRang,terkep:renderTerkep,ered:renderEred,lakas:renderLakas})[view]()}</main>` + renderTabs();
-  syncViewBg(); kocsmaCols(); cehCols(); addHelpBtn();
+  syncViewBg(); kocsmaCols(); cehCols(); addHelpBtn(); safGrid();
   // a karakterkép lélegző animációi ne induljanak újra minden frissítéskor (ettől „ugrott” a kép pl. edzéskor): mind az oldal betöltéséhez igazodik
   try{ const dl=document.querySelector('.doll-live'); if(dl&&dl.getAnimations) for(const an of dl.getAnimations({subtree:true})) an.startTime=0; }catch(e){}
   if(lvlFx && !battle){ const L=lvlFx; lvlFx=false; showLevelUp(L); }
