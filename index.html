@@ -619,9 +619,8 @@ small.up{color:var(--ok)} small.down{color:var(--bad)} small.eq{color:var(--mute
 .chest-stage{position:relative;height:170px;display:grid;place-items:center}
 .chest-big{width:140px;height:140px;position:relative;z-index:2}
 .chest-big svg,.chest-big img{width:100%;height:100%;object-fit:contain}
-.chest-big img.ic.pic{transition:filter .45s ease-out;transform:scale(1.05)}
-.chest-big.shake img.ic.pic{filter:brightness(.22) saturate(.35) contrast(1.1)}
-.chest-big.opened img.ic.pic{filter:brightness(1.12) drop-shadow(0 0 18px rgba(242,194,48,.8))}
+.chest-big img.ic.pic{transform:scale(1.05)}
+.chest-big.opened img.ic.pic{filter:brightness(1.1) drop-shadow(0 0 18px rgba(242,194,48,.8))}
 .chest-big.shake{animation:chestshake .5s ease-in-out infinite}
 .chest-big.opened{animation:chestpop .5s cubic-bezier(.3,1.7,.5,1)}
 .chest-rays{position:absolute;width:240px;height:240px;border-radius:50%;background:repeating-conic-gradient(rgba(242,194,48,.35) 0 12deg,transparent 12deg 30deg);opacity:0;transition:opacity .4s;animation:spin 8s linear infinite}
@@ -4866,10 +4865,10 @@ function openChest(){ if(!(state.chests>0)) return; state.chests--; const rw=CHE
   save();
   $('#overlay-root').innerHTML=`<div class="overlay"><div class="mg-card chest-card" data-act="noop" role="dialog" aria-label="Heti láda">
     <span class="label">${ic('pin')}Heti láda</span><h2>Mi lehet benne?</h2>
-    <div class="chest-stage"><div class="chest-big shake" id="chestbig">${pic('chest','chest-pic')}</div><div class="chest-rays" id="chestrays"></div></div>
+    <div class="chest-stage"><div class="chest-big shake" id="chestbig">${pic('chest_closed','chest-pic')}</div><div class="chest-rays" id="chestrays"></div></div>
     <div class="chest-rw" id="chestrw"></div><div id="chestend"></div></div></div>`;
   sfx('knock'); setTimeout(()=>sfx('knock'),500);
-  setTimeout(()=>{ const c=$('#chestbig'); if(!c) return; c.classList.remove('shake'); c.classList.add('opened'); $('#chestrays').classList.add('on'); sfx('levelup');
+  setTimeout(()=>{ const c=$('#chestbig'); if(!c) return; c.classList.remove('shake'); c.innerHTML=pic('chest','chest-pic'); c.classList.add('opened'); $('#chestrays').classList.add('on'); sfx('levelup');
     rw.forEach((x,i)=>setTimeout(()=>{ const box=$('#chestrw'); if(!box) return;
       const html=x.k==='item'?`<div class="crw r${x.it.rar}" data-tip="loot:${x.it.id}">${itemTile(x.it)}<div><b class="item-name r${x.it.rar}">${esc(x.it.name)}</b><div class="note">${RAR_NAME[x.it.rar]}${x.ok?'':' · tele a hátizsák, eladva'}</div></div></div>`
         :x.k==='pog'?`<div class="crw">${pogIc()}<div><b>+${x.n} pogácsa</b></div></div>`
