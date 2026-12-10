@@ -2402,9 +2402,13 @@ Object.assign(SLOT_EMPTY,{
   nyaklanc:'<path d="M5 3c0 8 3 12 7 12s7-4 7-12"/><circle cx="12" cy="18" r="3"/>'
 });
 // painted pictures for the equipment slots (the empty slot shows its picture dimmed; the weapon follows the class)
-const SLOT_PIC={fegyver:'i_szeklab',fej:'i_banyasz',nyaklanc:'i_capafog',test:'i_flanel',gyuru:'i_rubin',kesztyu:'i_kapusk',ov:'i_feketeov',cipo:'i_stoplis',kabala:'i_patko'};
-const WPN_PIC={kidobo:'i_szeklab',magus:'i_izzopalca',futar:'i_iij',zsebmetszo:'i_csavarhuzo'};
-const slotPic=(k,c='')=>`<img class="slot-pic ${c}" src="items/${k==='fegyver'&&typeof state!=='undefined'&&state&&WPN_PIC[state.cls]||SLOT_PIC[k]||'i_anya'}.webp" alt="" aria-hidden="true" draggable="false" decoding="async">`;
+const SLOT_PICS={fej:['i_usanka','i_svajci','i_alufolia','i_bukosisak','i_mikulas','i_banyasz','i_fulvedo','i_hegpajzs'],test:['i_pufi','i_flanel','i_szakacs','i_bunda','i_mentos','i_focimez','i_esokabat','i_zako'],kesztyu:['i_szegkesztyu','i_ujjatlan','i_kerteszk','i_hegkesztyu','i_latex','i_sutok','i_kapusk'],kabala:['i_patko','i_kocka','i_paprika','i_lanchid','i_likor','i_kaktusz','i_torpe','i_kisallat','i_matrjoska'],cipo:['i_gumicsizma','i_tusarku','i_hotaposo','i_stoplis','i_fapapucs','i_vilagito','i_mamusz','i_cowboy'],ov:['i_bajnoki','i_dobozov','i_szegov','i_penzov','i_kulcsov','i_feketeov','i_sulyov'],gyuru:['i_koponya','i_rubin','i_nyaloka','i_anya','i_boxer','i_smaragd','i_borostyan','i_kigyo'],nyaklanc:['i_rapper','i_capafog','i_sip','i_kulcsmadzag','i_kagylo','i_lakatsziv','i_pogamedal']};
+const WPN_PICS={kidobo:['i_sorcsap','i_lakat','i_dako','i_bowling','i_szeklab'],magus:['i_izzopalca','i_tarot','i_antenna','i_lottokonyv','i_hogombgomb'],zsebmetszo:['i_tusaroktor','i_kototu','i_csavarhuzo','i_kampo'],futar:['i_vizipisztoly','i_iij','i_kupak','i_petarda','i_teniszagyu']};
+// which picture an empty slot shows changes every time you open a screen (SLOT_ROT), and differs from slot to slot
+let RENDER_VIEW='';
+let SLOT_ROT=Math.floor(Math.random()*1000);
+const slotPic=(k,c='')=>{ const cls=typeof state!=='undefined'&&state&&state.cls, L=k==='fegyver'?(WPN_PICS[cls]||WPN_PICS.kidobo):(SLOT_PICS[k]||['i_anya']), n=SLOT_ORDER.indexOf(k); return `<img class="slot-pic ${c}" src="items/${L[(SLOT_ROT+(n<0?0:n)*3)%L.length]}.webp" alt="" aria-hidden="true" draggable="false" decoding="async">`; };
+const SLOT_ORDER=['fegyver','fej','nyaklanc','test','gyuru','kesztyu','ov','cipo','kabala'];
 const emptyTile=k=>`<div class="itile empty">${slotPic(k)}</div>`;
 
 /* ================= portraits ================= */
@@ -4403,6 +4407,7 @@ function safGrid(){ if(!IS_SAFARI) return; const m=document.querySelector('main.
   try{ if(safGrid.ro) safGrid.ro.disconnect(); let first=true; safGrid.ro=new ResizeObserver(()=>{ if(first){ first=false; return; } cancelAnimationFrame(safGrid.raf); safGrid.raf=requestAnimationFrame(safGrid); }); for(const c of kids) safGrid.ro.observe(c); if(safGrid.mo) safGrid.mo.disconnect(); safGrid.mo=new MutationObserver(()=>{ cancelAnimationFrame(safGrid.raf); safGrid.raf=requestAnimationFrame(safGrid); }); safGrid.mo.observe(m,{childList:true}); for(const c of m.querySelectorAll('.kar-cols,.kc')) safGrid.mo.observe(c,{childList:true}); }catch(e){} }
 if(IS_SAFARI) addEventListener('resize',()=>{ clearTimeout(safGrid.t); safGrid.t=setTimeout(safGrid,150); });
 function render(){
+  if(RENDER_VIEW!==view+'/'+boltTab){ RENDER_VIEW=view+'/'+boltTab; SLOT_ROT++; }
   applyWinter();
   const app=$('#app');
   hideTip();
