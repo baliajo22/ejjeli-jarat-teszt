@@ -5815,8 +5815,7 @@ async function loadSeen(cids){ cids=[...new Set(cids)].filter(c=>c&&state&&c!==s
 function seenInfo(cid){ const t=cid===(state&&state.cid)?now():SEEN.map[cid]; if(!t) return null; const d=Math.max(0,now()-t), m=Math.floor(d/60e3), h=Math.floor(d/3600e3), dd=Math.floor(d/86400e3);
   if(m<5) return {t:0,label:'Most aktív'}; if(m<60) return {t:0,label:`${m} perce`}; if(h<24) return {t:1,label:`${h} órája`}; if(dd>=7) return {t:3,label:'7+ napja'}; return {t:dd>=3?3:2,label:`${dd} napja`}; }
 const seenTag=cid=>{ const i=seenInfo(cid); return i?` <span class="seen t${i.t}" title="Utoljára ennyi ideje volt elérhető"><i></i>${i.label}</span>`:''; };
-function seenSummary(cids){ setTimeout(()=>loadSeen(cids),0); const inf=cids.map(seenInfo).filter(Boolean); if(!inf.length) return ''; const act=inf.filter(i=>i.t<=1).length, cold=inf.filter(i=>i.t===3).length;
-  return `<div class="note seen-sum"><span class="seen t0"><i></i></span> Az elmúlt 24 órában aktív: <b>${act}/${inf.length}</b>${cold?` · <span class="seen t3"><i></i></span> 3+ napja nem járt itt: <b>${cold}</b>`:''}</div>`; }
+function seenSummary(cids){ setTimeout(()=>loadSeen(cids),0); return ''; }   // just loads the data; no summary line is shown
 const byLvl=rows=>rows.sort((a,b)=>b[0]-a[0]).map(r=>r[1]).join('');
 function renderGuildMembers(){
   const g=state.guild, full=g.members.length+1>=guildCap();
