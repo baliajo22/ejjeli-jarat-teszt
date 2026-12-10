@@ -3467,7 +3467,7 @@ function armorRed(f){return Math.min(armorCap(f), f.armor/Math.max(1,f.level*10)
 function playerFighter(){
   const s=effStats(), w=state.equip.fegyver;
   const fx=skillFx(state);
-  return {name:state.name, cls:state.cls, level:state.level, stats:s, wMin:w?w.min:1, wMax:w?w.max:3, armor:Math.round(totalArmor()*(1+(fx.armor||0))), hp:Math.round(maxHp(s.con,state.level,state.cls)*(1+(fx.hp||0))), art:artOf(state.cls,sexLook(state)), wpn:w&&w.base, fx, frame:state.frame||''};
+  return {name:state.name, cls:state.cls, level:state.level, stats:s, wMin:w?w.min:1, wMax:w?w.max:3, armor:Math.round(totalArmor()*(1+(fx.armor||0))), hp:Math.round(maxHp(s.con,state.level,state.cls)*(1+(fx.hp||0))), art:artOf(state.cls,sexLook(state)), wpn:w&&w.base, fx, frame:state.frame||'', real:true};
 }
 // enemies ramp up gently over the first levels, then catch up with the normal curve by level 9
 function enemyLvl(l){ return 1+(l-1)*ENEMY_GROW; }
@@ -5316,7 +5316,7 @@ function renderInspect(){
   const cmp=(a,b,fmtv)=>x.me?'':`<small class="${a>b*1.03?'down':a<b*.97?'up':'eq'}">te: ${fmtv?fmtv(b):b}</small>`;
   const slot=k=>{ const it=x.equip[k]; return `<div class="dslot" ${it?`data-tip="ins:${k}"`:''}>${it?itemTile(it):emptyTile(k)}<span class="dslot-l">${SLOT_NAME[k]}</span></div>`; };
   const w=x.equip.fegyver;
-  const verdict=x.me?'':(()=>{ const r=(me.hp*fAvg(me))/(f.hp*fAvg(f)); return r>1.35?['Könnyű ellenfél','up']:r>1.05?['Neked áll a zászló','up']:r>.8?['Kiegyenlített','eq']:r>.55?['Erősebb nálad','down']:['Sokkal erősebb nálad','down']; })();
+  const verdict=x.me?'':(()=>{ const r=(me.hp*fAvg(me))*(f.real?lvlEdge(me,f):1)/(f.hp*fAvg(f)); return r>1.35?['Könnyű ellenfél','up']:r>1.05?['Neked áll a zászló','up']:r>.8?['Kiegyenlített','eq']:r>.55?['Erősebb nálad','down']:['Sokkal erősebb nálad','down']; })();
   const T=insTiles(x);
   $('#overlay-root').innerHTML=`<div class="overlay" data-act="closeinsp"><div class="ins-card ins-wide" role="dialog" aria-label="${esc(x.name)}" data-act="noop">
     <button class="ins-x" data-act="closeinsp" aria-label="Bezárás">×</button>
@@ -7557,7 +7557,8 @@ async function guestUpload(){ const r=readRoster(); let n=0;
   if(n) toast(n>1?`${n} hősöd elmentve a fiókodba!`:'A hősöd elmentve a fiókodba!'); }
 { const _al=afterLogin; afterLogin=async function(){ if(ONLINE.guest&&ONLINE.user){ try{ if(state&&state.guest){ try{ localStorage.setItem(CHAR_PREFIX+state.cid,JSON.stringify(state)); }catch(e){} } await guestUpload(); }catch(e){ console.warn(e); } } ONLINE.saveFlow=false; return _al.apply(this,arguments); }; }
 // gépen: a 3 kihívható hős nagy kártyán, egymás mellett, a statjaikkal (a ranglétra ilyenkor a Ranglétra fülön van)
-function foeVerdict(me,f){ const r=(me.hp*fAvg(me))/(f.hp*fAvg(f)); return r>1.35?['Könnyű ellenfél','up']:r>1.05?['Neked áll a zászló','up']:r>.8?['Kiegyenlített','eq']:r>.55?['Erősebb nálad','down']:['Sokkal erősebb nálad','down']; }
+function lvlEdge(me,f){ const b=Math.max(-PVP_LVL_CAP,Math.min(PVP_LVL_CAP,(me.level-f.level)*PVP_LVL)); return (1+b)/(1-b); }   // the level advantage in player fights
+function foeVerdict(me,f){ const r=(me.hp*fAvg(me))*lvlEdge(me,f)/(f.hp*fAvg(f)); return r>1.35?['Könnyű ellenfél','up']:r>1.05?['Neked áll a zászló','up']:r>.8?['Kiegyenlített','eq']:r>.55?['Erősebb nálad','down']:['Sokkal erősebb nálad','down']; }
 function arenaFoesBig(P,foes,left,myI){ const me=playerFighter();
   const cmp=(a,b,fv)=>`<small class="${a>b*1.03?'down':a<b*.97?'up':'eq'}">te: ${fv?fv(b):b}</small>`;
   const cards=foes.map(i=>{ const x=P[i], p0=ONLINE.players.find(q=>q.id===x.pduel); if(!p0||!p0.data) return ''; const f=heroFighter(p0.data), c=CLASSES[x.cls]||{}, v=foeVerdict(me,f);
