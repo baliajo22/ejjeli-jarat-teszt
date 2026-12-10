@@ -3496,7 +3496,7 @@ function armorRed(f){return Math.min(armorCap(f), f.armor/Math.max(1,f.level*10)
 function playerFighter(){
   const s=effStats(), w=state.equip.fegyver;
   const fx=skillFx(state);
-  return {name:state.name, cls:state.cls, level:state.level, stats:s, wMin:w?w.min:1, wMax:w?w.max:3, armor:Math.round(totalArmor()*(1+(fx.armor||0))), hp:Math.round(maxHp(s.con,state.level,state.cls)*(1+(fx.hp||0))), art:artOf(state.cls,sexLook(state)), wpn:w&&w.base, fx, frame:state.frame||'', real:true};
+  return {snd:w&&w.base, name:state.name, cls:state.cls, level:state.level, stats:s, wMin:w?w.min:1, wMax:w?w.max:3, armor:Math.round(totalArmor()*(1+(fx.armor||0))), hp:Math.round(maxHp(s.con,state.level,state.cls)*(1+(fx.hp||0))), art:artOf(state.cls,sexLook(state)), wpn:w&&w.base, fx, frame:state.frame||'', real:true};
 }
 // enemies ramp up gently over the first levels, then catch up with the normal curve by level 9
 function enemyLvl(l){ return 1+(l-1)*ENEMY_GROW; }
@@ -6006,10 +6006,12 @@ function renderKazamata(){
 }
 
 /* ================= sound (synthesized with Web Audio, no files) ================= */
+// hangok: Gamemaster Audio Pro Sound Collection (sfx/*.mp3); ha egy fájl még nem töltődött be, a régi szintihang szól
+const SFX_FILES={"g":{"hit":["hit_0.mp3","hit_1.mp3","hit_2.mp3"],"crit":["crit_0.mp3","crit_1.mp3"],"block":["block_0.mp3","block_1.mp3"],"dodge":["dodge_0.mp3","dodge_1.mp3"],"miss":["miss_0.mp3","miss_1.mp3"],"ko":["ko.mp3"],"win":["win.mp3"],"lose":["lose.mp3"],"levelup":["levelup.mp3"],"special":["special.mp3"],"attack_kidobo":["attack_kidobo.mp3"],"attack_magus":["attack_magus.mp3"],"attack_futar":["attack_futar.mp3"],"attack_zsebmetszo":["attack_zsebmetszo.mp3"],"coins":["coins.mp3"],"coin":["coin.mp3"],"buy":["buy.mp3"],"bell":["bell.mp3"],"clink":["clink.mp3"],"crowd":["crowd.mp3"],"drip":["drip.mp3"],"knock":["knock.mp3"],"cloth":["cloth.mp3"],"tick":["tick.mp3"],"garage":["garage.mp3"],"engine":["engine.mp3"],"coffee":["coffee.mp3"],"pop":["pop.mp3"],"train":["train.mp3"],"equip":["equip.mp3"],"shuffle":["shuffle.mp3"],"go":["go.mp3"],"arrive":["arrive.mp3"],"build":["build.mp3"],"fanfare":["fanfare.mp3"],"down":["down.mp3"]},"w":{"Sörösrekesz":"sorosrekesz","Bárpultléc":"barpultlec","Ajtózár-bunkó":"ajtozar_bunko","Csocsórúd":"csocsorud","Söröscsap-bunkó":"soroscsap_bunko","Láncos lakat":"lancos_lakat","Biliárddákó":"biliarddako","Bowlingbábu":"bowlingbabu","Bárszékláb":"barszeklab","Lejárt bérlet":"lejart_berlet","Távirányító-pálca":"taviranyito_palca","Rúnás kulcscsomó":"runas_kulcscsomo","Villanyóra-jogar":"villanyora_jogar","Villanykörte-pálca":"villanykorte_palca","Villamosjegy-tarot":"villamosjegy_tarot","Antennabot":"antennabot","Lottó-varázskönyv":"lotto_varazskonyv","Hógömb-kristálygömb":"hogomb_kristalygomb","Csúzli":"csuzli","Paintballpuska":"paintballpuska","Szögbelövő":"szogbelovo","Háztetői számszeríj":"haztetoi_szamszerij","Vízipisztoly":"vizipisztoly","Ragasztószalagos íj":"ragasztoszalagos_ij","Kupak-dobócsillagok":"kupak_dobocsillagok","Petárdavető":"petardaveto","Teniszlabda-ágyú":"teniszlabda_agyu","Bicskapár":"bicskapar","Villa és kés":"villa_es_kes","Pillangókés-pár":"pillangokes_par","Kulcskarmok":"kulcskarmok","Tűsarok-tőrök":"tusarok_torok","Kötőtű-pár":"kototu_par","Csavarhúzó-pár":"csavarhuzo_par","Kampópár":"kampopar"}};
 const SFX=(()=>{
-  let ctx=null, master=null, on=true;
+  let ctx=null, master=null, smaster=null, on=true; const BUF={}, LOADING={}; let preloaded=false;
   try{ on=localStorage.getItem('ejjeli-jarat-sound')!=='off'; }catch(e){}
-  function ac(){ if(!on) return null; try{ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){} if(!ctx){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; ctx=new C(); master=ctx.createGain(); master.gain.value=.32; master.connect(ctx.destination); } if(ctx.state==='suspended') ctx.resume(); return ctx; }catch(e){ return null; } }
+  function ac(){ if(!on) return null; try{ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){} if(!ctx){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; ctx=new C(); master=ctx.createGain(); master.gain.value=.32; master.connect(ctx.destination); smaster=ctx.createGain(); smaster.gain.value=.6; smaster.connect(ctx.destination); } if(ctx.state==='suspended') ctx.resume(); return ctx; }catch(e){ return null; } }
   function tone(f,d,{type='sine',vol=.5,at=0,to=null,attack=.005}={}){ const c=ac(); if(!c) return; const t=c.currentTime+at, o=c.createOscillator(), g=c.createGain();
     o.type=type; o.frequency.setValueAtTime(f,t); if(to) o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);
     g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+attack); g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -6057,9 +6059,21 @@ const SFX=(()=>{
     down:()=>{ noise(.6,{f:2000,to:200,vol:.25,q:1.2}); tone(400,.5,{type:'sine',to:110,vol:.15}); },
     special:()=>{ [1047,1319,1568,2093].forEach((f,i)=>tone(f,.5,{type:'sine',vol:.14,at:i*.06})); noise(.6,{f:7000,type:'highpass',vol:.06}); }
   };
-  const unlock=()=>{ const c=ac(); if(!c) return; try{ const b=c.createBuffer(1,1,22050), src=c.createBufferSource(); src.buffer=b; src.connect(c.destination); src.start(0); c.resume&&c.resume(); }catch(e){} };
+  function loadBuf(f){ if(BUF[f]||LOADING[f]||!ctx||typeof fetch!=='function') return; LOADING[f]=1;
+    fetch('sfx/'+f).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(a=>new Promise((ok,bad)=>{ const p=ctx.decodeAudioData(a,ok,bad); if(p&&p.catch) p.catch(bad); })).then(b=>{ BUF[f]=b; }).catch(()=>{}); }
+  function preload(){ if(preloaded||!ctx) return; preloaded=true; const all=[]; Object.values(SFX_FILES.g).forEach(l=>all.push(...l)); Object.values(SFX_FILES.w).forEach(x=>all.push(`w_${x}_a.mp3`,`w_${x}_h.mp3`));
+    let i=0; const step=()=>{ for(let k=0;k<6&&i<all.length;k++) loadBuf(all[i++]); if(i<all.length) setTimeout(step,250); }; step(); }
+  function playBuf(f,vol=1,at=0){ const c=ac(), b=BUF[f]; if(!c||!b) return false; const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; g.gain.value=vol; s.connect(g); g.connect(smaster); s.start(c.currentTime+at); return true; }
+  function file(f,vol,at){ if(BUF[f]) return playBuf(f,vol,at); loadBuf(f); return false; }
+  function key(n,vol,at){ const L=SFX_FILES.g[n]; return !!L&&file(L[Math.random()*L.length|0],vol,at); }
+  const unlock=()=>{ const c=ac(); if(!c) return; preload(); try{ const b=c.createBuffer(1,1,22050), src=c.createBufferSource(); src.buffer=b; src.connect(c.destination); src.start(0); c.resume&&c.resume(); }catch(e){} };
   ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
-  return { play(n){ try{ if(on&&S[n]) S[n](); }catch(e){} }, get on(){ return on; },
+  return { play(n){ try{ if(!on) return; if(key(n)) return; if(S[n]) S[n](); }catch(e){} }, get on(){ return on; }, get loaded(){ return Object.keys(BUF).length; },
+    // fegyverenként saját suhintás / becsapódás; ha nincs (pl. szörny), az osztály hangja
+    attack(f){ try{ if(!on) return; const wb=f&&(f.wpn||f.snd), w=wb&&SFX_FILES.w[wb]; if(w&&file(`w_${w}_a.mp3`)) return; this.play('attack_'+(f&&f.cls)); }catch(e){} },
+    result(e,f){ try{ if(!on) return; if(e.miss) return this.play('miss'); if(e.dodge) return this.play('dodge'); if(e.block) return this.play('block');
+      const wb=f&&(f.wpn||f.snd), w=wb&&SFX_FILES.w[wb], ok=w&&file(`w_${w}_h.mp3`);
+      if(e.crit){ if(ok) key('crit',.7,.03)||S.crit(); else this.play('crit'); } else if(!ok) this.play('hit'); }catch(x){} },
     toggle(){ on=!on; try{ localStorage.setItem('ejjeli-jarat-sound',on?'on':'off'); }catch(e){} if(on) S.tick(); return on; } };
 })();
 const sfx=n=>SFX.play(n);
@@ -6199,13 +6213,13 @@ async function playFx(e){
   const ap=attEl.querySelector('.pw'), dp=defEl.querySelector('.pw'), aPort=ap.querySelector('.port'), dPort=dp.querySelector('.port');
   const att=e.side?B.b:B.a, dir=e.side?-1:1;
   if(!RM) aPort.animate([{transform:'none'},{transform:`translateX(${dir*26}px) rotate(${dir*8}deg) scale(1.08)`},{transform:'none'}],{duration:360,easing:'cubic-bezier(.3,.7,.4,1)'});
-  sfx('attack_'+att.cls);
+  SFX.attack(att);
   if(!e.finish) await weaponFx(att,ap,dp,dir);
   if(att.cls==='magus') await boltFx(ap,dp);
   else if(CLASSES[att.cls].ranged) await boltFx(ap,dp,'bolt shot');
   else if(!e.dodge&&!e.miss) slashFx(dp,att.cls,dir<0,e.crit);
   if(battle!==B||B.ended) return;
-  sfx(e.miss?'miss':e.dodge?'dodge':e.block?'block':e.crit?'crit':'hit');
+  SFX.result(e,att);
   if(e.miss){
     floatText(dp,'Mellé!','miss');
     if(!RM){ aPort.animate([{transform:'none'},{transform:`translateX(${dir*10}px) rotate(${-dir*12}deg)`},{transform:'none'}],{duration:320,delay:180}); }
@@ -6276,7 +6290,7 @@ function endBattle(){
   loseEl.querySelector('.port').classList.add('ko');
   loseEl.querySelector('.pw').insertAdjacentHTML('beforeend','<span class="ko-stamp">K.O.</span>');
   winEl.querySelector('.port').classList.add('win');
-  sfx('ko'); setTimeout(()=>sfx(B.res.win?'win':'lose'),280); { const m=B.rewardsHtml.match(/loot-card lr(\d)/); if(m&&+m[1]>=2){ setTimeout(()=>sfx('special'),750); if(+m[1]>=3) setTimeout(()=>bfFlash(+m[1]===4?'#ffd38a':'#e7b8ff'),650); } else if(m) setTimeout(()=>sfx('equip'),750); }
+  sfx('ko'); setTimeout(()=>sfx(B.res.win?'win':'lose'),900); { const m=B.rewardsHtml.match(/loot-card lr(\d)/); if(m&&+m[1]>=2){ setTimeout(()=>sfx('special'),1700); if(+m[1]>=3) setTimeout(()=>bfFlash(+m[1]===4?'#ffd38a':'#e7b8ff'),650); } else if(m) setTimeout(()=>sfx('equip'),750); }
   { const b=$('.bf-banner'); if(b&&!RM){ b.className='bf-banner end '+(B.res.win?'win':'lose'); bfPos(b); b.textContent=B.res.win?HT('GYŐZELEM!','VICTORY!'):HT('VERESÉG','DEFEAT'); b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(2.4) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}); if(B.res.win) bfFlash('#fff3c4'); } }
   $('#bend').innerHTML=`<div class="result ${B.res.win?'win':'lose'}">${B.res.win?'Győzelem!':'Vereség'}</div><div class="rewards">${B.rewardsHtml}</div><button class="btn primary" data-act="closebattle">Tovább</button>`;
   if(B.res.win) setTimeout(()=>coinBurst($('#bend .result')),120);
