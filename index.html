@@ -5520,7 +5520,28 @@ function chatMsgs(){ const L=guildChat().filter(m=>!isBlocked(m.fromCid||(m.from
   return L.slice(-40).map(m=>{ const cid=m.fromCid||(m.fromKey||'').slice(2); return `<div class="cmsg ${m.fromKey==='c-'+state.cid||cid===state.cid?'me':''}"><span class="pl-row"${pIns(cid)}>${portrait(artOf(m.fromCls,null,m.from),frc(cid,'cmsg-p'))}</span><div><div class="cmsg-h"><b class="pl-name"${pIns(cid)}>${esc(m.from)}</b><span class="note">${tAgo(m.at)}</span>${cid&&cid!==state.cid?`<button class="cm-flag" data-act="reportp" data-c="${esc(cid)}" data-n="${esc(m.from)}" data-m="${esc(String(m.id||''))}" aria-label="${HT('Jelentés','Report')}" title="${HT('Jelentés','Report')}">${ic('flag')}</button>`:''}</div><div class="cmsg-b" translate="no">${esc(cleanMsg(m.body))}</div></div></div>`; }).join(''); }
 function chatBox(){ setTimeout(()=>{ const el=$('#gchat'); if(el) el.scrollTop=1e6; },0);
   return `<section class="card gchat"><div class="row between" style="margin-bottom:6px"><span class="label">${ic('chat')}Céhes chat</span></div><div class="gchat-list" id="gchat">${chatMsgs()}</div>
-    <div class="chat-in"><input id="gmsg" maxlength="300" placeholder="Írj a céhnek…" autocomplete="off"><button class="btn small primary" data-act="gsend" aria-label="Küldés">${ic('send')}</button></div></section>`; }
+    <div class="chat-in"><input id="gmsg" maxlength="300" placeholder="Írj a céhnek…" autocomplete="off"><button class="btn small primary" data-act="gsend" aria-label="Küldés">${ic('send')}</button></div></section>${circCard()}`; }
+// körlevél: a vezető és a tisztek egy üzenetet küldhetnek a céh minden valódi tagjának postájába
+const CIRC_CD=5*60000;
+function circRecips(){ const A=gActing(); if(!A) return []; const s=new Set((A.g.members||[]).filter(m=>m.real&&m.cid).map(m=>m.cid)); if(A.leaderCid) s.add(A.leaderCid); s.delete(state.cid); return [...s]; }
+function circCard(){ if(!gActing()||typeof SB==='undefined'||!SB||!ONLINE.user) return ''; const n=circRecips().length, wait=Math.max(0,(state.circAt||0)+CIRC_CD-now());
+  return `<section class="card circ"><span class="label">${ic('mail')}Körlevél</span><p class="note" style="margin:4px 0 8px">Egy üzenet a céh minden valódi tagjának postájába (${n} fő). Vezetőként és tisztként küldheted.</p>
+    <textarea id="circ-txt" maxlength="450" rows="3" style="width:100%;box-sizing:border-box;font:inherit;resize:vertical" placeholder="Pl. Ma este 8-kor közös főgonosz-ütés!"></textarea>
+    <div class="row between" style="margin-top:6px"><span class="note">${wait?`Újra ${Math.ceil(wait/60000)} perc múlva küldhetsz.`:''}</span><button class="btn small primary" data-act="circsend" ${n&&!wait?'':'disabled'}>${ic('send')}Küldés</button></div></section>`; }
+async function sendCirc(){ if(sendCirc.busy) return; const A=gActing(), t=$('#circ-txt'); if(!A||!t) return; const txt=cleanMsg(String(t.value||'').trim().slice(0,450)); if(!txt) return toast('Írj valamit a körlevélbe.');
+  if((state.circAt||0)+CIRC_CD>now()) return toast('Körlevelet 5 percenként küldhetsz.');
+  const ids=circRecips(); if(!ids.length) return toast('Nincs kinek küldeni: a céhben nincs más valódi játékos.');
+  sendCirc.busy=true;
+  try{ const {data,error}=await SB.from('characters').select('id,user_id,name').in('id',ids); if(error||!data) return msgErr(error||{});
+    await flushCloud();
+    const body=`📣 Körlevél (${A.g.name}):\n${txt}`, base={kind:'dm',from_char:state.cid,from_user:ONLINE.user.id,from_name:state.name,from_cls:state.cls+':'+(sexLook(state)||'m'),body};
+    const res=await Promise.all(data.filter(p=>p.user_id).map(p=>SB.from('messages').insert({...base,to_char:p.id,to_user:p.user_id,to_name:p.name}).then(r=>!r.error,()=>false)));
+    const ok=res.filter(Boolean).length;
+    if(!ok) return toast('Nem sikerült elküldeni, próbáld újra.');
+    state.circAt=now(); save(); t.value='';
+    toast(`Körlevél elküldve ${ok} tagnak.`+(ok<res.length?` (${res.length-ok} címzettnek nem ment ki.)`:'')); render(); }
+  catch(e){ toast('Nem sikerült elküldeni, próbáld újra.'); }
+  finally{ sendCirc.busy=false; } }
 function refreshChat(){ const el=$('#gchat'); if(el){ const atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<40; el.innerHTML=chatMsgs(); if(atEnd) el.scrollTop=1e6; } const th=$('#mthread'); if(th&&MAIL.tab==='thread'){ th.innerHTML=threadHtml(); th.scrollTop=1e6; } }
 async function doGuildSend(){ const i=$('#gmsg'); if(!i||!i.value.trim()) return; const v=i.value; i.value=''; const ok=await sendGuildMsg(v); if(ok!==true){ i.value=v; if(ok===false&&!(typeof MB!=='undefined'&&now()-(MB.errShown||0)<1500)) toast('Nem sikerült elküldeni.'); return; } refreshChat(); const el=$('#gchat'); if(el) el.scrollTop=1e6; i.focus(); }
 /* ---- mailbox ---- */
@@ -6731,6 +6752,7 @@ document.addEventListener('click',e=>{
     case 'unfriend': removeFriend(id); renderMail(); return;
     case 'addfriend': { const x=INSPECT; if(x) addFriend(el.dataset.k,x.name,x.cls); if(INSPECT) renderInspect(); } return;
     case 'gsend': doGuildSend(); return;
+    case 'circsend': sendCirc(); return;
     case 'bflog': { const sh=el.closest('.sheet'); const on=!sh.classList.contains('logopen'); sh.classList.toggle('logopen',on); el.setAttribute('aria-expanded',on); const bl=$('#blog'); if(bl) bl.scrollTop=1e6; } return;
     case 'insinv': el.disabled=true; Promise.resolve(inviteReal(el.dataset.c)).then(()=>{ if(INSPECT&&$('.ins-card')) renderInspect(); }); return;
     case 'offkick': { if(!el.dataset.sure){ el.dataset.sure='1'; el.textContent=HT('Biztos?','Sure?'); setTimeout(()=>{ if(el.isConnected){ delete el.dataset.sure; el.textContent=HT('Kirúgás','Kick'); } },4000); return; } if(el.dataset.b) officerBotKick(el.dataset.b,el.dataset.n); else officerKick(el.dataset.c,el.dataset.n); } return;
