@@ -417,6 +417,7 @@ main.wrap:has(>.xmas-info){column-count:1!important;max-width:1560px!important}.
 .lad-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .lad-name em{font-style:normal;color:var(--sodium);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-left:4px}
 .lad-lvl{font-size:12px;color:var(--muted)}
+.rang-more{display:flex;justify-content:center;padding:10px 0 4px}
 .lad-gap{text-align:center;color:var(--muted);letter-spacing:.3em;font-size:12px;line-height:1}
 .lock-card{display:flex;gap:14px;align-items:center}
 .lock-card>.ic{width:36px;height:36px;color:var(--sodium)}
@@ -5615,7 +5616,7 @@ function renderRealLadder(){
   return html+`</div></section>`;
 }
 /* ================= leaderboard: players and guilds, with search ================= */
-const RANG={tab:'jatekos',q:''};
+const RANG={tab:'jatekos',q:'',shown:100};
 const fold=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 // every guild led by a real player, your own included, best first
 function rankGuilds(){ if(!state) return [];
@@ -5633,8 +5634,10 @@ function rangPlayerRows(){ const L=realPlayers(), q=fold(RANG.q).trim(), left=Ma
   const hit=L.map((p,i)=>({p,i})).filter(({p})=>!q||fold(p.name).includes(q)||fold(pGuildName(p)).includes(q)||fold(CLASSES[p.cls]?CLASSES[p.cls].name:'').includes(q));
   if(!L.length) return `<p class="muted">Betöltés…</p>`;
   if(!hit.length) return `<p class="muted rang-none">Nincs „${esc(RANG.q)}” nevű játékos.</p>`;
-  const show=q?hit.slice(0,40):hit.filter(({p,i})=>i<100||(p.rank&&p.rank>150)||p.me); let prev=0;
-  return show.map(({p,i})=>{ const rk=p.rank||i+1, gap=prev&&rk-prev>1?`<div class="lad-gap">···</div>`:''; prev=rk; return gap+`<div class="lad-row rl-row ${p.me?'me':''}" role="button" tabindex="0" data-act="inspect" data-id="${p.key}"><span class="lad-rank r${rk<4?rk:0}">${rk}</span><span class="lad-pw">${portrait(artOf(p.cls,sexLook(p),p.name),frc(p.key,'lad-port'))}${petIc(p.key)}</span><span class="lad-name"><span class="lad-nm">${esc(p.name)}${founderBadge(p.founder||(p.data&&p.data.founder)||(p.me&&state.founder)?{founder:1}:null,true)}${p.me?' <em>te</em>':''}</span><small class="note">${p.level}. szint${pGuildName(p)?` · <span class="lad-guild" translate="no">${esc(pGuildName(p))}</span>`:''}</small></span><span class="lad-lvl mono">${fmt(p.score)} <small>${REAL_SCORE_LABEL}</small></span>${p.me?'':`<button class="btn small ${left?'pog-btn':'primary'}" data-act="${p.pduel?'pduel':'duel'}" data-id="${p.pduel||p.duel}" ${left?`data-pog="1" ${(state.pog||0)<1?'disabled':''}`:''} aria-label="Kihívás">${left?pogIc()+'1':ic('fight')}</button>`}</div>`; }).join(''); }
+  const nTop=L.filter(p=>p.top).length, sh=RANG.shown||100, show=q?hit.slice(0,40):hit.filter(({p,i})=>i<sh||(p.rank&&p.rank>nTop)||p.me); let prev=0;
+  const total=(typeof ONLINE!=='undefined'&&ONLINE.total)||0, more=!q&&(sh<nTop||(ONLINE.more||[]).length+150<total);
+  const btn=more?`<div class="rang-more"><button class="btn" data-act="rangmore" ${RANG.moreBusy?'disabled':''}>${RANG.moreBusy?'Betöltés…':`Továbbiak betöltése (${Math.min(sh+1,total||sh+1)}–${Math.min(sh+100,total||sh+100)}.)`}</button></div>`:'';
+  return show.map(({p,i})=>{ const rk=p.rank||i+1, gap=prev&&rk-prev>1?`<div class="lad-gap">···</div>`:''; prev=rk; return gap+`<div class="lad-row rl-row ${p.me?'me':''}" role="button" tabindex="0" data-act="inspect" data-id="${p.key}"><span class="lad-rank r${rk<4?rk:0}">${rk}</span><span class="lad-pw">${portrait(artOf(p.cls,sexLook(p),p.name),frc(p.key,'lad-port'))}${petIc(p.key)}</span><span class="lad-name"><span class="lad-nm">${esc(p.name)}${founderBadge(p.founder||(p.data&&p.data.founder)||(p.me&&state.founder)?{founder:1}:null,true)}${p.me?' <em>te</em>':''}</span><small class="note">${p.level}. szint${pGuildName(p)?` · <span class="lad-guild" translate="no">${esc(pGuildName(p))}</span>`:''}</small></span><span class="lad-lvl mono">${fmt(p.score)} <small>${REAL_SCORE_LABEL}</small></span>${p.me?'':`<button class="btn small ${left?'pog-btn':'primary'}" data-act="${p.pduel?'pduel':'duel'}" data-id="${p.pduel||p.duel}" ${left?`data-pog="1" ${(state.pog||0)<1?'disabled':''}`:''} aria-label="Kihívás">${left?pogIc()+'1':ic('fight')}</button>`}</div>`; }).join('')+btn; }
 function rangGuildRows(){ const G=rankGuilds(), q=fold(RANG.q).trim();
   const hit=G.map((g,i)=>({g,i})).filter(({g})=>!q||fold(g.name).includes(q)||fold(g.leader).includes(q));
   if(!G.length) return `<p class="muted">${RANG_EMPTY_G}</p>`;
@@ -6752,6 +6755,7 @@ document.addEventListener('click',e=>{
     case 'unfriend': removeFriend(id); renderMail(); return;
     case 'addfriend': { const x=INSPECT; if(x) addFriend(el.dataset.k,x.name,x.cls); if(INSPECT) renderInspect(); } return;
     case 'gsend': doGuildSend(); return;
+    case 'rangmore': { const L=realPlayers(), nTop=L.filter(p=>p.top).length; RANG.shown=(RANG.shown||100)+100; if(RANG.shown>nTop) loadMoreRank(); else rangRefresh(); return; }
     case 'circsend': sendCirc(); return;
     case 'bflog': { const sh=el.closest('.sheet'); const on=!sh.classList.contains('logopen'); sh.classList.toggle('logopen',on); el.setAttribute('aria-expanded',on); const bl=$('#blog'); if(bl) bl.scrollTop=1e6; } return;
     case 'insinv': el.disabled=true; Promise.resolve(inviteReal(el.dataset.c)).then(()=>{ if(INSPECT&&$('.ins-card')) renderInspect(); }); return;
@@ -7016,6 +7020,13 @@ function pubCols(keys){ return 'id,user_id,name,cls,level,rating,'+keys.map(k=>`
 function pubRow(r,keys){ if(r.data!==undefined) return r; const d={_pub:1}; let any=false;
   for(const k of keys){ const v=r['j_'+k]; delete r['j_'+k]; if(v!==null&&v!==undefined){ d[k]=v; any=true; } } r.data=any?d:null; return r; }
 let PUB_SUS=true;   // false once we know the database has no "suspect" column yet
+// ranglista: további 100 helyezés betöltése a top 150 után
+async function loadMoreRank(){ if(RANG.moreBusy||!SB||!ONLINE.user) return; RANG.moreBusy=true; rangRefresh();
+  try{ ONLINE.more=ONLINE.more||[]; const from=150+ONLINE.more.length;
+    const {data,error}=await pubSelect(c=>SB.from('characters').select(c).order('rating',{ascending:false}).range(from,from+99));
+    if(!error&&data){ data.forEach(p=>{ p._top=1; }); ONLINE.more=ONLINE.more.concat(data.filter(p=>!ONLINE.more.some(q=>q.id===p.id))); }
+    RANG.moreBusy=false; await loadPlayers(); }
+  catch(e){ console.warn(e); } finally{ RANG.moreBusy=false; if(view==='rang') rangRefresh(); } }
 async function pubSelect(build){ const keys=pubKeys(); let res=await build((PUB_SUS?'suspect,':'')+pubCols(keys));
   if(res&&res.error&&PUB_SUS&&/suspect/.test(res.error.message||'')){ PUB_SUS=false; res=await build(pubCols(keys)); }
   if(res&&res.error){ console.warn('slim select',res.error); res=await build('id,user_id,name,cls,level,rating,data'); }   // safety net: old full query
@@ -7032,14 +7043,14 @@ async function loadPlayers(){
   if(SB&&!ONLINE.user&&ONLINE.guest&&state) return guestLadder();
   if(!SB||!ONLINE.user||ONLINE.loadingPlayers) return; ONLINE.loadingPlayers=true;
   try{ const {data:top,error}=await pubSelect(c=>SB.from('characters').select(c).order('rating',{ascending:false}).limit(150)); if(error) throw error;
-    let data=top.slice(); top.forEach(p=>{ p._top=1; }); ONLINE.myRank=null;
+    top.forEach(p=>{ p._top=1; }); let data=top.concat((ONLINE.more||[]).filter(p=>!top.some(q=>q.id===p.id))); ONLINE.myRank=null;
     const publish=data=>{ ONLINE.all=data.filter(p=>p.data&&p.data.stats&&(!p.suspect||p.user_id===ONLINE.user.id)); { let k=0; ONLINE.all.forEach(p=>{ if(p._top) p.rank=++k; }); } ONLINE.all.forEach(p=>{ p.sex=sexLook({...p.data,cls:p.cls})||'m'; }); ONLINE.players=ONLINE.all.filter(p=>p.user_id!==ONLINE.user.id); const me=data.find(p=>state&&p.id===state.cid); ONLINE.myRating=me?me.rating:1000; ONLINE.playersAt=now(); };
     // first load: show the top list right away (the challenge buttons!), the extra rank queries below only refine it
     if(!ONLINE.playersAt){ publish(top); if((view==='arena'||view==='ceh')&&!battle) render(); }
     // a top 150 mellé: a pontos létszám, és ha a hősöd nincs benne, a körülötted állók a valódi helyezéssel
     try{ const cnt=q=>PUB_SUS?q.eq('suspect',false):q;
       const tot=await cnt(SB.from('characters').select('id',{count:'exact',head:true})); if(!tot.error&&tot.count!=null) ONLINE.total=tot.count;
-      if(state&&!top.some(p=>p.id===state.cid)){
+      if(state&&!data.some(p=>p.id===state.cid)){
         const mr=await SB.from('characters').select('rating').eq('id',state.cid).maybeSingle(), r=mr.data?mr.data.rating:null;
         if(r!=null){ const myA=await cnt(SB.from('characters').select('id',{count:'exact',head:true}).gt('rating',r)); ONLINE.myRank=myA.error||myA.count==null?null:myA.count+1;
           const [up,dn]=await Promise.all([pubSelect(c=>SB.from('characters').select(c).gt('rating',r).order('rating',{ascending:true}).limit(12)),pubSelect(c=>SB.from('characters').select(c).lte('rating',r).order('rating',{ascending:false}).limit(25))]);
