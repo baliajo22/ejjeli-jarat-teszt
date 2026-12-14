@@ -7548,15 +7548,15 @@ async function doDelAcct(){ const b=$('#delgo'); if(!b||b.disabled) return; b.di
 // akciók: az árakat a szerver (bolt függvény) is ugyanígy számolja, ott dől el a fizetendő összeg
 const SALES=[
   {from:0, to:Date.parse('2026-11-29T23:00:00Z'), tag:'Black Friday', head:'BLACK FRIDAY', price:'Black Friday-ár', until:'november 29-ig', huf:{p10:950,p30:1890,p80:4290,p200:9090}},
-  {from:Date.parse('2026-12-14T23:00:00Z'), to:Date.parse('2026-12-26T23:00:00Z'), tag:'Karácsony', head:'KARÁCSONYI AKCIÓ', price:'Karácsonyi ár', until:'december 26-ig', huf:{p10:950,p30:1890,p80:4290,p200:9090,p400:19990}}];
+  {from:Date.parse('2026-12-14T23:00:00Z'), to:Date.parse('2027-01-06T23:00:00Z'), tag:'Karácsony', head:'KARÁCSONYI AKCIÓ', price:'Karácsonyi ár', until:'január 6-ig', huf:{p10:950,p30:1890,p80:4290,p200:9090,p500:19990}}];
 function curSale(){ const t=Date.now(); return SALES.find(x=>t>=x.from&&t<x.to)||null; }
 const BF_HUF={p10:950,p30:1890,p80:4290,p200:9090};
-const SHOP_PACKS=[{id:'p10',pog:10,huf0:1190},{id:'p30',pog:30,huf0:2490},{id:'p80',pog:80,huf0:5990,best:1},{id:'p200',pog:200,huf0:12990},{id:'p400',pog:400,huf0:25990,big:1}].map(p=>Object.defineProperty(p,'huf',{get(){ const S=curSale(); return (S&&S.huf[this.id])||this.huf0; }}));
+const SHOP_PACKS=[{id:'p10',pog:10,huf0:1190},{id:'p30',pog:30,huf0:2490},{id:'p80',pog:80,huf0:5990,best:1},{id:'p200',pog:200,huf0:12990},{id:'p500',pog:500,huf0:31990,big:1}].map(p=>Object.defineProperty(p,'huf',{get(){ const S=curSale(); return (S&&S.huf[this.id])||this.huf0; }}));
 const SHOP={ok:false,busy:false,sel:'p80',start:null};
 const bfOn=()=>!!curSale();   // van-e most pogácsa-akció (Black Friday, karácsony)
 const STARTER={id:'start',pog:40,gold:3000,huf:1490};
-function bfCard(){ if(!SB||!state) return ''; const S=curSale(); if(!S) return ''; const big=SHOP_PACKS.find(p=>p.id==='p400');
-  return `<section class="card bf-card${S.tag==='Karácsony'?' xmas-sale':''}"><div class="bf-tag">${S.head}</div><div class="row between bf-row"><div><h3>Minden pogácsacsomag <b>20–30%-kal olcsóbb</b></h3><p>${pogIc()}Csak ${S.until}. ${S.huf.p400?`Új óriáscsomag: 400 pogácsa ${fmt(S.huf.p400)} Ft ${fmt(big.huf0)} Ft helyett.`:`200 pogácsa most ${fmt(S.huf.p200)} Ft ${fmt(12990)} Ft helyett.`}</p></div><button class="btn primary bf-btn" data-act="shop">Megnézem</button></div></section>`; }
+function bfCard(){ if(!SB||!state) return ''; const S=curSale(); if(!S) return ''; const big=SHOP_PACKS.find(p=>p.id==='p500');
+  return `<section class="card bf-card${S.tag==='Karácsony'?' xmas-sale':''}"><div class="bf-tag">${S.head}</div><div class="row between bf-row"><div><h3>Minden pogácsacsomag <b>20–30%-kal olcsóbb</b></h3><p>${pogIc()}Csak ${S.until}. ${S.huf.p500?`Új óriáscsomag: 500 pogácsa ${fmt(S.huf.p500)} Ft ${fmt(big.huf0)} Ft helyett.`:`200 pogácsa most ${fmt(S.huf.p200)} Ft ${fmt(12990)} Ft helyett.`}</p></div><button class="btn primary bf-btn" data-act="shop">Megnézem</button></div></section>`; }
 function starterCheck(){ if(SHOP.start!==null||SHOP.chk||!SB||!ONLINE.user) return; SHOP.chk=1;
   Promise.resolve().then(()=>SB.from('purchases').select('id').eq('user_id',ONLINE.user.id).eq('pack','start').in('status',['paid','refunded','disputed']).limit(1))
     .then(({data,error})=>{ SHOP.chk=0; if(error) return; SHOP.start=!!(data&&data.length); if(!SHOP.start&&!SHOP.picked) SHOP.sel='start'; else if(SHOP.start&&SHOP.sel==='start') SHOP.sel='p80'; if($('.shop-grid')) openShop(); })
@@ -7760,7 +7760,7 @@ function renderArenaOnline(){
 }
 { const _ba=renderArena; renderArena=function(){ return (typeof ONLINE!=='undefined'&&ONLINE.user&&SB)?renderArenaOnline():_ba(); }; }
 /* Ica a Black Fridayről és a hétvégi műszakról is beszél */
-const ICA_XMAS=['Karácsony van, drágám! A pogácsa most olcsóbb, és van egy 400-as óriászsákom is.','A 400-as pogácsás zsák most 19 990 Ft. Fát alá, hőst fölé.','December 26-ig akciós a pogácsa. Utána megint rendes áron sírsz.','Bejgli nincs, de pogácsa akciósan van. Ennyit tudok tenni.'];
+const ICA_XMAS=['Karácsony van, drágám! A pogácsa most olcsóbb, és van egy 500-as óriászsákom is.','Az 500-as pogácsás zsák most 19 990 Ft. Fát alá, hőst fölé.','Január 6-ig akciós a pogácsa. Utána megint rendes áron sírsz.','Bejgli nincs, de pogácsa akciósan van. Ennyit tudok tenni.'];
 const ICA_BF=['Black Friday van, drágám! A pogácsa most 30%-kal olcsóbb, csak Ferinek el ne mondd.','Nálam most minden pogácsacsomag olcsóbb. A pörkölt nem, az fix ár.','Vasárnap éjfélig akciós a pogácsa. Utána megint rendes áron sírsz.','Black Friday: a 200-as pogácsás zsák most 9090 Ft. Én a helyedben nem gondolkodnék.'];
 const ICA_EV=[(typeof evKind==='function'&&evKind()==='gold')?'Pénzeső van, drágám! Hétvégén minden munka másfélszer annyit fizet.':'Hétvégi műszak van! Most minden munka több tapasztalatot hoz.','Hétvégén dupla eséllyel potyog a pogácsa. Ne a pultnál ácsorogj!','Ma kétszer is pöröghetsz a keréken, drágám. Hétvége van.'];
 { const _nl=npcLine; npcLine=function(k){ if(k==='kocsma'){ const bf=typeof bfOn==='function'&&bfOn()&&SB&&!window.IN_PLAY, ev=typeof EV_ON==='function'&&EV_ON();
