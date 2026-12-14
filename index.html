@@ -7251,15 +7251,15 @@ async function takeGuild(t,L){ const g=JSON.parse(JSON.stringify(L.guild)); dele
 async function requestUpg(id){ const mg=memberGuild(); if(!mg||!isOfficer()) return; const u=GUILD_UPG.find(x=>x.id===id), g=mg.g, l=g.upg[id]||0, c=upgCost(l), pg=upgPog(l); if(!u||upgMaxed(id,l)) return;
   const pf=pendingDonations('ft'), pp=pendingDonations('pog');
   if(g.treasury+pf<c||(g.pog||0)+pp<pg) return toast('Nincs rá elég a kasszában.'); if((GI.req||[]).some(r=>r.arg===id)) return;
-  const viaLeader=g.treasury<c||(g.pog||0)<pg;   // csak a még be nem könyvelt befizetésekkel jön ki: a vezető játéka könyveli és teljesíti
   // v2: the server does it right away (no waiting for the leader); the old request path is only a fallback until the SQL is installed
-  if(!viaLeader&&!GI.upgBusy){ GI.upgBusy=true; const rr=await SB.rpc('ej_guild_upgrade',{leader:state.memberOf.leaderCid,upg:id,by_char:state.cid}); GI.upgBusy=false;
-    if(!rr.error&&rr.data){ const d=rr.data; g.upg[id]=d.lvl; g.treasury=+d.treasury; g.pog=+d.gpog; sfx('equip'); render(); return toast(HT(`Kész: ${u.name}, ${d.lvl}. szint. A céh minden tagjának azonnal érvényes.`,`Done: ${u.name}, level ${d.lvl}. It applies to every guild member right away.`)); }
+  // a szerver előbb bekönyveli a várakozó befizetéseket, utána fejleszt (guild_don_now.sql)
+  if(!GI.upgBusy){ GI.upgBusy=true; const rr=await SB.rpc('ej_guild_upgrade',{leader:state.memberOf.leaderCid,upg:id,by_char:state.cid}); GI.upgBusy=false;
+    if(!rr.error&&rr.data){ const d=rr.data; g.upg[id]=d.lvl; g.treasury=+d.treasury; g.pog=+d.gpog; if(d.contrib) g.contrib=d.contrib; if(d.contribPog) g.contribPog=d.contribPog; if(d.donBook) g.donBook=d.donBook; GDON.rows=[]; GDON.at=0; sfx('equip'); render(); return toast(HT(`Kész: ${u.name}, ${d.lvl}. szint. A céh minden tagjának azonnal érvényes.`,`Done: ${u.name}, level ${d.lvl}. It applies to every guild member right away.`)); }
     const m=String(rr.error&&rr.error.message||''); if(/EJ_UPG/.test(m)) return toast(m.replace(/^.*EJ_UPG:\s*/,'')); if(!/ej_guild_upgrade|function|schema cache/i.test(m)) return toast('Nem sikerült, próbáld újra.'); }
   const lu=await userOf(state.memberOf.leaderCid); if(!lu) return toast('A vezető most nem érhető el.');
   const {data,error}=await SB.from('guild_requests').insert({leader_char:state.memberOf.leaderCid,leader_user:lu,from_char:state.cid,from_name:state.name,kind:'upg',arg:id}).select('*');
   if(error) return grErr(error);
-  GI.req=(GI.req||[]).concat(data||[{arg:id}]); render(); toast(viaLeader?`Fejlesztés elküldve: ${u.name}. A friss befizetések a vezető belépésekor kerülnek a kasszába, a fejlesztés akkor teljesül.`:`Fejlesztés elküldve: ${u.name}. A vezető következő belépésekor teljesül.`); }
+  GI.req=(GI.req||[]).concat(data||[{arg:id}]); render(); toast(`Fejlesztés elküldve: ${u.name}. A vezető következő belépésekor teljesül.`); }
 async function leaveGuild(){ const mo=state.memberOf; state.memberOf=null; save(); render(); toast('Kiléptél a céhből.');
   if(mo){ const {error}=await SB.from('guild_invites').update({status:'left'}).eq('from_char',mo.leaderCid).eq('to_char',state.cid); if(error) console.warn(error); ONLINE.playersAt=0; } }
 function invitesCard(){ if(!GI.at||now()-GI.at>10000) setTimeout(loadInvites,0);
@@ -7300,6 +7300,9 @@ async function loadInvites(force){
     if(state.memberOf&&isOfficer()){ const o=await SB.from('guild_invites').select('*').eq('from_char',state.memberOf.leaderCid); GI.offSent=o.error?[]:(o.data||[]);
       const rq=await SB.from('guild_requests').select('*').eq('from_user',ONLINE.user.id); GI.req=rq.error?[]:(rq.data||[]).filter(r=>r.leader_char===state.memberOf.leaderCid); } else { GI.offSent=[]; GI.req=[]; }
     const g=state.guild;
+    // befizetések, amiket a szerver már bekönyvelt (tiszt fejlesztésekor): ide is átvezetjük, kétszer soha (donBook)
+    if(g){ const bk=await SB.from('guild_don_book').select('*').eq('leader_char',state.cid).gt('id',g.donBook||0).order('id');
+      if(!bk.error) for(const r of bk.data||[]){ if((r.gname||'')!==(g.name||'')) continue; for(const [n,a] of Object.entries(r.contrib||{})) giveLocal(g,n,+a||0,'ft'); for(const [n,a] of Object.entries(r.contrib_pog||{})) giveLocal(g,n,+a||0,'pog'); g.donBook=r.id; changed=true; } }
     // officers' upgrades that the server already did: catch up locally so this (leader's) game doesn't show old levels
     if(g){ const lg=await SB.from('guild_upg_log').select('*').eq('leader_char',state.cid).gte('created_at',new Date(now()-3*864e5).toISOString());
       if(!lg.error) for(const r of (lg.data||[]).sort((a,b)=>a.lvl-b.lvl||a.id-b.id)){ if((r.gname||'')!==(g.name||'')) continue; const cur=g.upg[r.upg]||0;
@@ -7309,7 +7312,7 @@ async function loadInvites(force){
     if(!g&&state.guildMoved&&!dl.error){ const fw=(dl.data||[]).filter(d=>d.leader_char===state.cid); const nu=fw.length?await userOf(state.guildMoved.to):null;
       if(nu) for(const d of fw){ const ins=await SB.from('guild_donations').insert({from_char:state.cid,from_user:ONLINE.user.id,from_name:d.from_name,leader_char:state.guildMoved.to,leader_user:nu,amount:d.amount,currency:d.currency||'ft'}); if(ins.error) break; await SB.from('guild_donations').delete().eq('id',d.id); } }
     if(g&&!dl.error) for(const d of (dl.data||[]).filter(d=>d.leader_char===state.cid)){
-      const del=await SB.from('guild_donations').delete().eq('id',d.id); if(del.error) continue;
+      const del=await SB.from('guild_donations').delete().eq('id',d.id).select('id'); if(del.error||!(del.data||[]).length) continue;   // ha közben a szerver bekönyvelte, itt már nincs mit hozzáadni
       giveLocal(g,d.from_name,d.amount,d.currency||'ft'); changed=true; GDON.rows=(GDON.rows||[]).filter(x=>x.id!==d.id); toast((d.currency||'ft')==='pog'?`${d.from_name} befizetett ${d.amount} pogácsát a kasszába.`:`${d.from_name} befizetett ${fmt(d.amount)} Ft-ot a kasszába.`); }
     // tisztek kérései a befizetések könyvelése UTÁN, hogy a még be nem könyvelt pénz is számítson
     if(g){ const rq=await SB.from('guild_requests').select('*').eq('leader_user',ONLINE.user.id);
