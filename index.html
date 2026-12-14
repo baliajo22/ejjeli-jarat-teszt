@@ -6588,8 +6588,12 @@ function gwApply(){ const ch=gwMyCh(); if(!ch) return; state.gwSeen=state.gwSeen
 /* ---- replay the stored fight from either side ---- */
 function gwFlip(d){ return {a:d.b,b:d.a,win:!d.win,aFrom:d.bFrom,aTo:d.bTo,bFrom:d.aFrom,bTo:d.aTo,
   res:{win:!d.res.win,log:d.res.log.map(e=>({...e,side:e.side?0:1,hA:e.hB,hB:e.hA}))}}; }
-function gwReplay(id){ const w=GW.wars.find(x=>String(x.id)===String(id)); if(!w||!w.result) return; const ch=gwMyCh(), atk=w.atk.ch===ch;
-  const A=w.result.A.map(f=>({...f,art:gwArt(f)})), D=w.result.D.map(f=>({...f,art:gwArt(f)}));
+// a kinézet (skin, nem, arc) mindig a hős mostani adataiból jön, ha elérhető; a harc menete a mentett pillanatképből
+function gwLookArt(f){ const d=f.cid&&realData(f.cid); return d&&d.cls?artOf(d.cls,sexLook(d)||'m',d.name):gwArt(f); }
+async function gwReplay(id){ const w=GW.wars.find(x=>String(x.id)===String(id)); if(!w||!w.result) return; const ch=gwMyCh(), atk=w.atk.ch===ch;
+  if(gwReplay.busy) return; gwReplay.busy=true;
+  try{ if(typeof gwPrefetch==='function'&&SB&&ONLINE.user) await Promise.race([gwPrefetch([...w.result.A,...w.result.D].map(f=>f.cid).filter(Boolean)),new Promise(r=>setTimeout(r,2500))]); }catch(e){} finally{ gwReplay.busy=false; }
+  const A=w.result.A.map(f=>({...f,art:gwLookArt(f)})), D=w.result.D.map(f=>({...f,art:gwLookArt(f)}));
   let duels=withSeed(gwSeed(w)+1,()=>gwRelay(A,D)); if(!atk) duels=duels.map(gwFlip);
   const me=atk?w.atk:w.def, them=atk?w.def:w.atk, won=atk?w.result.atkWon:!w.result.atkWon, mine=atk?A:D, theirs=atk?D:A;
   const rw=(state.gwSeen||{})[w.id]||'';
