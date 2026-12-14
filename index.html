@@ -826,7 +826,7 @@ body:has(#overlay-root .overlay) .toast{bottom:auto;top:calc(12px + env(safe-are
 .emb-o svg{width:100%;height:100%}
 .emb-o.on{border-color:#f2a33a;box-shadow:0 0 0 2px rgba(242,163,58,.35)}
 .emb-grid.col .emb-o{padding:4px}.emb-grid.col img{width:100%;height:100%;object-fit:contain}.emb-grid.col i{display:block;width:100%;height:100%;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.mon-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.mon-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:0 22px 0 0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .mon-chev{font-size:18px;color:#ffcb6b;transition:transform .2s;margin-left:4px}
 .mon-sec.open .mon-chev{transform:rotate(180deg)}
 .mon.mon-click{cursor:pointer;font:inherit;color:inherit}
@@ -848,8 +848,9 @@ body:has(#overlay-root .overlay) .toast{bottom:auto;top:calc(12px + env(safe-are
 .mdv-info{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .mdv-fl{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ffcb6b}
 .mdv-n{font:400 26px/1.1 Bangers,Impact,sans-serif;letter-spacing:.5px}
-.mdv-dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.mdv-dots button{width:12px;height:12px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.15)}
+.mdv-dots{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:6px 0}
+.mdv-dots button{position:relative;width:12px;height:12px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.15)}
+.mdv-dots button::after{content:'';position:absolute;inset:-10px -6px}
 .mdv-dots button.won{background:#7be38f}.mdv-dots button.bs{border-radius:3px;transform:rotate(45deg)}
 .mdv-dots button.on{box-shadow:0 0 0 2px #fff}
 .chest-ic img.chest-pic{display:block;width:100%!important;height:100%!important;transform:scale(1.15)!important;margin:0}
@@ -1178,7 +1179,9 @@ details.install-card ol{margin:10px 0 0;padding-left:20px;display:flex;flex-dire
 @keyframes diceroll{0%{transform:rotate(-200deg) scale(.4);opacity:.2}70%{transform:rotate(15deg) scale(1.08)}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.wheel.spinning{transition-duration:1.2s}.dz.rolling{animation:none}.wheel-glow,.wheel-rim .wb,.wh-ptr{animation:none!important}}
 .seg.seg3{grid-template-columns:repeat(3,1fr)}
-.seg.seg3 button{padding:9px 4px;font-size:13px}
+.seg.seg3 button{padding:9px 4px;font-size:13px;min-width:0}
+@media (max-width:400px){.rang-seg button{font-size:12px;gap:3px;padding-inline:2px}.rang-seg button svg,.rang-seg button img{width:15px;height:15px}}
+@media (max-width:340px){.rang-seg button svg,.rang-seg button img{display:none}}
 .emb-pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .emb{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:4px;aspect-ratio:1;max-width:100%}
 .emb svg{width:100%;height:100%;display:block}
@@ -1334,7 +1337,7 @@ details.install-card ol{margin:10px 0 0;padding-left:20px;display:flex;flex-dire
 .result.win{color:var(--ok)} .result.lose{color:var(--bad)}
 .rewards{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--sodium);color:var(--sodium-ink);font-weight:700;padding:10px 16px;border-radius:999px;z-index:30;max-width:calc(100% - 32px);text-align:center;animation:in .25s}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--sodium);color:var(--sodium-ink);font-weight:700;padding:10px 16px;border-radius:18px;z-index:30;max-width:min(520px,calc(100% - 32px));width:max-content;box-sizing:border-box;text-align:center;line-height:1.35;animation:in .25s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:420px){.derived{grid-template-columns:repeat(2,1fr)}.hud-port{display:none}.slots{grid-template-columns:1fr}}
 
@@ -5662,7 +5665,7 @@ function rangRefresh(){ const l=$('#rlist'); if(l) l.innerHTML=rangList(); const
 function renderRang(){
   if(typeof syncLadder==='function') syncLadder();
   const P=realPlayers(), myP=P.findIndex(p=>p.me), G=rankGuilds(), myG=G.findIndex(g=>g.mine), gt=RANG.tab==='ceh';
-  const seg=`<div class="seg" role="tablist">${[['jatekos','Játékosok','players'],['ceh','Céhek','guilds'],['ered','Eredmények','trophy']].map(([k,l,i])=>`<button role="tab" data-act="rangtab" data-t="${k}" aria-selected="${RANG.tab===k}">${ic(i)}${l}</button>`).join('')}</div>`;
+  const seg=`<div class="seg seg3 rang-seg" role="tablist">${[['jatekos','Játékosok','players'],['ceh','Céhek','guilds'],['ered','Eredmények','trophy']].map(([k,l,i])=>`<button role="tab" data-act="rangtab" data-t="${k}" aria-selected="${RANG.tab===k}">${ic(i)}${l}</button>`).join('')}</div>`;
   const me=gt?(myG>=0?`<div class="rang-me"><span class="label">${ic('fame')}A céhetek helye</span><b class="mono">#${myG+1}</b><small>/ ${G.length}</small></div>`:`<div class="rang-me"><span class="label">${ic('fame')}A céhetek helye</span><span class="note">${state.memberOf?'A céhed még nem került fel a listára.':'Még nem vagy céhben.'}</span></div>`)
     :(myP>=0?`<div class="rang-me"><span class="label">${ic('trophy')}A helyezésed</span><b class="mono">#${P[myP].rank||myP+1}</b><small>/ ${(typeof ONLINE!=='undefined'&&ONLINE.total)||P.length}</small></div>`:'');
   return `<section class="scene"><span class="label">${ic('trophy')}Népliget · eredményjelző tábla</span><h2>A város legjobbjai</h2><p>${gt?'A játékosok céhei, becsület szerint. Koppints egy céhre, és megnézheted a tagjait.':RANG.tab==='ered'?'A legtöbb eredményponttal rendelkező hősök. Pontot az Eredmények fokozataiért kapsz (Karakter fül).':REAL_NOTE}</p></section>
