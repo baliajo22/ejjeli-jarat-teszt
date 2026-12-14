@@ -826,6 +826,7 @@ body:has(#overlay-root .overlay) .toast{bottom:auto;top:calc(12px + env(safe-are
 .emb-o svg{width:100%;height:100%}
 .emb-o.on{border-color:#f2a33a;box-shadow:0 0 0 2px rgba(242,163,58,.35)}
 .emb-grid.col .emb-o{padding:4px}.emb-grid.col img{width:100%;height:100%;object-fit:contain}.emb-grid.col i{display:block;width:100%;height:100%;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.en-num{white-space:nowrap;font-variant-numeric:tabular-nums}
 .mon-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding:0 22px 0 0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .mon-chev{font-size:18px;color:#ffcb6b;transition:transform .2s;margin-left:4px}
 .mon-sec.open .mon-chev{transform:rotate(180deg)}
@@ -3059,7 +3060,7 @@ function fmtDur(sec){ if(sec<60) return `${sec} mp`; const t=Math.round(sec/10)*
 const ESPRESSO_GAIN=30, ESPRESSO_DAILY=10;
 function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
 function espressoLeft(){ return state.coffeeDay===todayKey()?Math.max(0,ESPRESSO_DAILY-(state.coffeeCount||0)):ESPRESSO_DAILY; }
-function canEspresso(){ return espressoLeft()>0&&(state.pog||0)>=1&&state.energy<ENERGY_MAX; }
+function canEspresso(){ return espressoLeft()>0&&(state.pog||0)>=1; }   // a 100 fölé is ihatsz (pl. 80 + 30 = 110/100)
 
 /* dungeons: 10 floors each, a boss on the last one */
 const DUNGEONS=[
@@ -4492,7 +4493,7 @@ function renderHud(){
     ${portrait(artOf(state.cls,sexLook(state)),frc('me','hud-port'))}
     <div class="hud-name"><b>${esc(state.name)}</b><span class="muted with-ic" style="font-size:12px">${ic('xp','ic-xp')}<span class="mono">${fmt(state.xp)}/${fmt(xpNeed(state.level))} XP</span></span>
       <div class="bar"><i style="width:${state.xp/xpNeed(state.level)*100}%"></i></div></div>
-    <div class="chips"><div class="chip-row"><span class="chip ft-chip" title="Forint">${ic('coin','ic-gold')}${fmt(state.gold)} Ft</span>${SB&&ONLINE.user&&!twaNow()?`<button class="chip pog-chip shop-chip" data-act="shop" title="Pogácsabolt" aria-label="Pogácsabolt">${pogIc()}${state.pog||0}<span class="shop-plus">+</span></button>`:`<span class="chip pog-chip" title="Bűvös pogácsa: időt spórol, azonnal harcolhatsz vele">${pogIc()}${state.pog||0}</span>`}</div><div class="chip-row">${mailBtn()}${langBtn()}<button class="chip snd" data-act="sound" title="${SFX.on?'Hang kikapcsolása':'Hang bekapcsolása'}" aria-label="${SFX.on?'Hang kikapcsolása':'Hang bekapcsolása'}">${ic(SFX.on?'snd':'mute')}</button><span class="chip" title="Kávé: ebből telik a küldetésekre">${ic('coffee','ic-coffee')}<span id="en">${state.energy}</span>/${ENERGY_MAX}</span></div></div>
+    <div class="chips"><div class="chip-row"><span class="chip ft-chip" title="Forint">${ic('coin','ic-gold')}${fmt(state.gold)} Ft</span>${SB&&ONLINE.user&&!twaNow()?`<button class="chip pog-chip shop-chip" data-act="shop" title="Pogácsabolt" aria-label="Pogácsabolt">${pogIc()}${state.pog||0}<span class="shop-plus">+</span></button>`:`<span class="chip pog-chip" title="Bűvös pogácsa: időt spórol, azonnal harcolhatsz vele">${pogIc()}${state.pog||0}</span>`}</div><div class="chip-row">${mailBtn()}${langBtn()}<button class="chip snd" data-act="sound" title="${SFX.on?'Hang kikapcsolása':'Hang bekapcsolása'}" aria-label="${SFX.on?'Hang kikapcsolása':'Hang bekapcsolása'}">${ic(SFX.on?'snd':'mute')}</button><span class="chip" title="Kávé: ebből telik a küldetésekre">${ic('coffee','ic-coffee')}<span class="en-num"><span id="en">${state.energy}</span>/${ENERGY_MAX}</span></span></div></div>
   </div></header>`;
 }
 const CHATB=()=>!!MB.unread&&state.level>=GUILD_UNLOCK&&!(view==='ceh'&&guildTab==='chat');
@@ -6911,7 +6912,7 @@ document.addEventListener('click',e=>{
     case 'reshop': { if(state.freeReshop){ state.freeReshop=false; reshop(); toast('Ingyenes új kínálat a szintlépésért!'); break; }
       } break;
     case 'coffeepog': { if(!espressoLeft()){ toast(`Ma már megittad a ${ESPRESSO_DAILY} duplát. Holnap újra.`); break; }
-      if(state.energy<ENERGY_MAX&&spendPog(1)){ if(state.coffeeDay!==todayKey()){ state.coffeeDay=todayKey(); state.coffeeCount=0; } state.coffeeCount++; state.energy=Math.min(ENERGY_MAX,state.energy+ESPRESSO_GAIN); save(); render(); } } break;
+      if(canEspresso()&&spendPog(1)){ if(state.coffeeDay!==todayKey()){ state.coffeeDay=todayKey(); state.coffeeCount=0; } state.coffeeCount++; state.energy+=ESPRESSO_GAIN; save(); render(); } } break;
     case 'duel': doDuel(id,el.dataset.pog); break;
     case 'dungeon': doDungeon(id,el.dataset.pog); break;
     case 'xmasgo': doXmas(id,el.dataset.pog); break;
