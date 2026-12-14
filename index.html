@@ -773,6 +773,12 @@ body.modal-open{overflow:hidden}
 .shop-chip{border:0;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .shop-plus{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--sodium);color:#1b1206;font-weight:800;font-size:13px;line-height:1;margin-left:2px}
 .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shop-grid .shop-big{grid-column:1/-1}
+.pog-chip .sale-pct{position:absolute;top:-7px;right:-6px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#e5373a;color:#fff;font:800 11px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #13141f,0 0 10px rgba(229,55,58,.7);animation:salePulse 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes salePulse{50%{transform:scale(1.15)}}
+.pog-chip.shop-chip{position:relative}
+html.in-play .sale-pct{display:none!important}
+.bf-card.xmas-sale{border-color:#e5373a;background:linear-gradient(135deg,#0b0a10,#241018 70%,#16301c)}.bf-card.xmas-sale .bf-tag{background:#e5373a;color:#fff}
 .shop-pack{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:center}
 .shop-pack{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
 .shop-pack.sel{border-color:var(--sodium);box-shadow:0 0 0 2px var(--sodium) inset,0 0 18px rgba(242,163,58,.25);transform:translateY(-1px)}
@@ -4496,7 +4502,7 @@ function renderHud(){
     ${portrait(artOf(state.cls,sexLook(state)),frc('me','hud-port'))}
     <div class="hud-name"><b>${esc(state.name)}</b><span class="muted with-ic" style="font-size:12px">${ic('xp','ic-xp')}<span class="mono">${fmt(state.xp)}/${fmt(xpNeed(state.level))} XP</span></span>
       <div class="bar"><i style="width:${state.xp/xpNeed(state.level)*100}%"></i></div></div>
-    <div class="chips"><div class="chip-row"><span class="chip ft-chip" title="Forint">${ic('coin','ic-gold')}${fmt(state.gold)} Ft</span>${SB&&ONLINE.user&&!twaNow()?`<button class="chip pog-chip shop-chip" data-act="shop" title="Pogácsabolt" aria-label="Pogácsabolt">${pogIc()}${state.pog||0}<span class="shop-plus">+</span></button>`:`<span class="chip pog-chip" title="Bűvös pogácsa: időt spórol, azonnal harcolhatsz vele">${pogIc()}${state.pog||0}</span>`}</div><div class="chip-row">${mailBtn()}${langBtn()}<button class="chip snd" data-act="sound" title="${SFX.on?'Hang kikapcsolása':'Hang bekapcsolása'}" aria-label="${SFX.on?'Hang kikapcsolása':'Hang bekapcsolása'}">${ic(SFX.on?'snd':'mute')}</button><span class="chip" title="Kávé: ebből telik a küldetésekre">${ic('coffee','ic-coffee')}<span class="en-num"><span id="en">${state.energy}</span>/${ENERGY_MAX}</span></span></div></div>
+    <div class="chips"><div class="chip-row"><span class="chip ft-chip" title="Forint">${ic('coin','ic-gold')}${fmt(state.gold)} Ft</span>${SB&&ONLINE.user&&!twaNow()?`<button class="chip pog-chip shop-chip" data-act="shop" title="Pogácsabolt" aria-label="Pogácsabolt">${pogIc()}${state.pog||0}<span class="shop-plus">+</span>${curSale()?`<span class="sale-pct" title="Akció: most olcsóbb a pogácsa">%</span>`:''}</button>`:`<span class="chip pog-chip" title="Bűvös pogácsa: időt spórol, azonnal harcolhatsz vele">${pogIc()}${state.pog||0}</span>`}</div><div class="chip-row">${mailBtn()}${langBtn()}<button class="chip snd" data-act="sound" title="${SFX.on?'Hang kikapcsolása':'Hang bekapcsolása'}" aria-label="${SFX.on?'Hang kikapcsolása':'Hang bekapcsolása'}">${ic(SFX.on?'snd':'mute')}</button><span class="chip" title="Kávé: ebből telik a küldetésekre">${ic('coffee','ic-coffee')}<span class="en-num"><span id="en">${state.energy}</span>/${ENERGY_MAX}</span></span></div></div>
   </div></header>`;
 }
 const CHATB=()=>!!MB.unread&&state.level>=GUILD_UNLOCK&&!(view==='ceh'&&guildTab==='chat');
@@ -7539,13 +7545,18 @@ async function doDelAcct(){ const b=$('#delgo'); if(!b||b.disabled) return; b.di
     await SB.auth.signOut(); toast('A fiókodat és minden adatodat töröltük. Köszönjük, hogy játszottál!'); }
   catch(e){ console.warn(e); b.disabled=false; b.textContent='Fiók végleges törlése'; toast(/function|schema cache/i.test((e&&e.message)||'')?'A fióktörléshez frissíteni kell az adatbázist (account.sql).':'Nem sikerült törölni, próbáld újra.'); } }
 /* ---------- pogácsabolt: a fizetés a Stripe oldalán történik, a pogácsát a szerver adja (bolt függvény) ---------- */
+// akciók: az árakat a szerver (bolt függvény) is ugyanígy számolja, ott dől el a fizetendő összeg
+const SALES=[
+  {from:0, to:Date.parse('2026-11-29T23:00:00Z'), tag:'Black Friday', head:'BLACK FRIDAY', price:'Black Friday-ár', until:'november 29-ig', huf:{p10:950,p30:1890,p80:4290,p200:9090}},
+  {from:Date.parse('2026-12-14T23:00:00Z'), to:Date.parse('2026-12-26T23:00:00Z'), tag:'Karácsony', head:'KARÁCSONYI AKCIÓ', price:'Karácsonyi ár', until:'december 26-ig', huf:{p10:950,p30:1890,p80:4290,p200:9090,p400:19990}}];
+function curSale(){ const t=Date.now(); return SALES.find(x=>t>=x.from&&t<x.to)||null; }
 const BF_HUF={p10:950,p30:1890,p80:4290,p200:9090};
-const SHOP_PACKS=[{id:'p10',pog:10,huf0:1190},{id:'p30',pog:30,huf0:2490},{id:'p80',pog:80,huf0:5990,best:1},{id:'p200',pog:200,huf0:12990}].map(p=>Object.defineProperty(p,'huf',{get(){ return (typeof bfOn==='function'&&bfOn()&&BF_HUF[this.id])||this.huf0; }}));
+const SHOP_PACKS=[{id:'p10',pog:10,huf0:1190},{id:'p30',pog:30,huf0:2490},{id:'p80',pog:80,huf0:5990,best:1},{id:'p200',pog:200,huf0:12990},{id:'p400',pog:400,huf0:25990,big:1}].map(p=>Object.defineProperty(p,'huf',{get(){ const S=curSale(); return (S&&S.huf[this.id])||this.huf0; }}));
 const SHOP={ok:false,busy:false,sel:'p80',start:null};
-const BF_END=Date.parse('2026-11-29T23:00:00Z'), bfOn=()=>Date.now()<BF_END;   // Black Friday: 2026.11.29 éjfélig
+const bfOn=()=>!!curSale();   // van-e most pogácsa-akció (Black Friday, karácsony)
 const STARTER={id:'start',pog:40,gold:3000,huf:1490};
-function bfCard(){ if(!SB||!bfOn()||!state) return '';
-  return `<section class="card bf-card"><div class="bf-tag">BLACK FRIDAY</div><div class="row between bf-row"><div><h3>Minden pogácsacsomag <b>20–30%-kal olcsóbb</b></h3><p>${pogIc()}Csak november 29-ig. 200 pogácsa most ${fmt(9090)} Ft ${fmt(12990)} Ft helyett.</p></div><button class="btn primary bf-btn" data-act="shop">Megnézem</button></div></section>`; }
+function bfCard(){ if(!SB||!state) return ''; const S=curSale(); if(!S) return ''; const big=SHOP_PACKS.find(p=>p.id==='p400');
+  return `<section class="card bf-card${S.tag==='Karácsony'?' xmas-sale':''}"><div class="bf-tag">${S.head}</div><div class="row between bf-row"><div><h3>Minden pogácsacsomag <b>20–30%-kal olcsóbb</b></h3><p>${pogIc()}Csak ${S.until}. ${S.huf.p400?`Új óriáscsomag: 400 pogácsa ${fmt(S.huf.p400)} Ft ${fmt(big.huf0)} Ft helyett.`:`200 pogácsa most ${fmt(S.huf.p200)} Ft ${fmt(12990)} Ft helyett.`}</p></div><button class="btn primary bf-btn" data-act="shop">Megnézem</button></div></section>`; }
 function starterCheck(){ if(SHOP.start!==null||SHOP.chk||!SB||!ONLINE.user) return; SHOP.chk=1;
   Promise.resolve().then(()=>SB.from('purchases').select('id').eq('user_id',ONLINE.user.id).eq('pack','start').in('status',['paid','refunded','disputed']).limit(1))
     .then(({data,error})=>{ SHOP.chk=0; if(error) return; SHOP.start=!!(data&&data.length); if(!SHOP.start&&!SHOP.picked) SHOP.sel='start'; else if(SHOP.start&&SHOP.sel==='start') SHOP.sel='p80'; if($('.shop-grid')) openShop(); })
@@ -7559,12 +7570,12 @@ function openShop(){ if(IS_TWA){ toast(HT('A pogácsabolt az alkalmazásban nem 
   const starter=SHOP.start===false?`<div class="shop-pack shop-start${son?' sel':''}" data-act="shopsel" data-id="start" role="radio" aria-checked="${son}" tabindex="0"><span class="tag">Egyszeri ajánlat</span>
       <div class="st-l"><span class="st-h">Kezdőcsomag</span><span class="n">${pogIc()}40 <small>+ ${fmt(3000)} Ft</small></span><span class="per">Csak egyszer veheted meg</span></div>
       <button class="btn shop-price" data-act="shopbuy" data-id="start" ${SHOP.busy?'disabled':''}>${fmt(STARTER.huf)} Ft</button></div>`:'';
-  const base=SHOP_PACKS[0].huf0/SHOP_PACKS[0].pog, bf=bfOn();
+  const base=SHOP_PACKS[0].huf0/SHOP_PACKS[0].pog, SL=curSale(), bf=!!SL;
   const packs=SHOP_PACKS.map(p=>{ const per=p.huf0/p.pog, off=Math.round((1-per/base)*100), bfo=Math.round((1-p.huf/p.huf0)*100);
     const on=SHOP.sel===p.id;
-    return `<div class="shop-pack${on?' sel':''}" data-act="shopsel" data-id="${p.id}" role="radio" aria-checked="${on}" tabindex="0">${bf?`<span class="tag bf-t">Black Friday -${bfo}%</span>`:p.best?'<span class="tag">Legnépszerűbb</span>':off>=30?`<span class="tag">-${off}%</span>`:''}
-      <span class="n">${pogIc()}${p.pog}</span><span class="per">${bf?'Black Friday-ár':off>0?`${off}%-kal olcsóbb`:'&nbsp;'}</span>
-      <button class="btn shop-price" data-act="shopbuy" data-id="${p.id}" ${SHOP.busy?'disabled':''}>${bf?`<s class="bf-old">${fmt(p.huf0)}</s> `:''}${fmt(p.huf)} Ft</button></div>`; }).join('');
+    return `<div class="shop-pack${on?' sel':''}${p.big?' shop-big':''}" data-act="shopsel" data-id="${p.id}" role="radio" aria-checked="${on}" tabindex="0">${bf&&bfo>0?`<span class="tag bf-t">${SL.tag} -${bfo}%</span>`:p.big?'<span class="tag">Óriáscsomag</span>':p.best?'<span class="tag">Legnépszerűbb</span>':off>=30?`<span class="tag">-${off}%</span>`:''}
+      <span class="n">${pogIc()}${p.pog}</span><span class="per">${bf&&bfo>0?SL.price:off>0?`${off}%-kal olcsóbb`:'&nbsp;'}</span>
+      <button class="btn shop-price" data-act="shopbuy" data-id="${p.id}" ${SHOP.busy?'disabled':''}>${bf&&p.huf<p.huf0?`<s class="bf-old">${fmt(p.huf0)}</s> `:''}${fmt(p.huf)} Ft</button></div>`; }).join('');
   $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card" data-act="noop" role="dialog" aria-label="Pogácsabolt">
   <button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button><span class="label">${pogIc()}Pogácsabolt</span><h2>Bűvös pogácsa</h2>
   <p class="muted" style="margin:0">A pogácsát ${esc(state.name)} kapja meg, pár másodperccel a fizetés után. Most ${state.pog||0} pogácsád van.</p>
@@ -7749,10 +7760,11 @@ function renderArenaOnline(){
 }
 { const _ba=renderArena; renderArena=function(){ return (typeof ONLINE!=='undefined'&&ONLINE.user&&SB)?renderArenaOnline():_ba(); }; }
 /* Ica a Black Fridayről és a hétvégi műszakról is beszél */
+const ICA_XMAS=['Karácsony van, drágám! A pogácsa most olcsóbb, és van egy 400-as óriászsákom is.','A 400-as pogácsás zsák most 19 990 Ft. Fát alá, hőst fölé.','December 26-ig akciós a pogácsa. Utána megint rendes áron sírsz.','Bejgli nincs, de pogácsa akciósan van. Ennyit tudok tenni.'];
 const ICA_BF=['Black Friday van, drágám! A pogácsa most 30%-kal olcsóbb, csak Ferinek el ne mondd.','Nálam most minden pogácsacsomag olcsóbb. A pörkölt nem, az fix ár.','Vasárnap éjfélig akciós a pogácsa. Utána megint rendes áron sírsz.','Black Friday: a 200-as pogácsás zsák most 9090 Ft. Én a helyedben nem gondolkodnék.'];
 const ICA_EV=[(typeof evKind==='function'&&evKind()==='gold')?'Pénzeső van, drágám! Hétvégén minden munka másfélszer annyit fizet.':'Hétvégi műszak van! Most minden munka több tapasztalatot hoz.','Hétvégén dupla eséllyel potyog a pogácsa. Ne a pultnál ácsorogj!','Ma kétszer is pöröghetsz a keréken, drágám. Hétvége van.'];
 { const _nl=npcLine; npcLine=function(k){ if(k==='kocsma'){ const bf=typeof bfOn==='function'&&bfOn()&&SB&&!window.IN_PLAY, ev=typeof EV_ON==='function'&&EV_ON();
-    const L=[].concat(bf?ICA_BF:[], ev?ICA_EV:[]); if(L.length&&Math.random()<.5){ let t; do{ t=pick(L); }while(L.length>1&&t===BUB.last[k]); BUB.last[k]=t; return t; } }
+    const L=[].concat(bf?((curSale()||{}).tag==='Karácsony'?ICA_XMAS:ICA_BF):[], ev?ICA_EV:[]); if(L.length&&Math.random()<.5){ let t; do{ t=pick(L); }while(L.length>1&&t===BUB.last[k]); BUB.last[k]=t; return t; } }
   return _nl.apply(this,arguments); }; }
 function renderNoConfig(){
   return `<div class="create wrap">${langBtn('lang-fab')}${banner('skyline')}<div class="logo">Éjjeli<br><span>Járat</span></div>
