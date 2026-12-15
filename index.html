@@ -1806,40 +1806,42 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
   .foe-c .derived{grid-template-columns:repeat(2,1fr)}
   .foe-act{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:auto}.foe-act .btn{justify-content:center}
 }
-/* telefonon és tableten is a 3 kihívható hős egymás mellett, tömör kártyán */
+/* telefonon és tableten is a 3 kihívható hős egymás mellett, tömör, levegős kártyán */
 @media (max-width:1099px){
   .foe-mob{display:none!important}
   main.wrap>.foe-big{display:block;margin:0 0 14px}
   .foe-bar{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:0 2px 8px}.foe-bar .note{font-size:12px}.foe-bar a{color:var(--sodium);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:4px}
   .foe-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
-  .foe-c{display:flex;flex-direction:column;gap:6px;background:var(--concrete);border:1px solid var(--line);border-radius:12px;padding:8px 6px;min-width:0}
-  .foe-head{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;min-width:0}
-  .foe-head .port{width:min(100%,130px);height:auto;aspect-ratio:1;flex:none}
+  .foe-c{position:relative;display:flex;flex-direction:column;gap:0;background:var(--concrete);border:1px solid var(--line);border-radius:12px;padding:10px 7px 8px;min-width:0}
+  .foe-head{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center;min-width:0}
+  .foe-head .port{width:72%;max-width:120px;height:auto;aspect-ratio:1;flex:none;margin:7% 0 4%}
   .foe-id{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:1px}
-  .foe-id .rank-tag{font-size:11px}
+  .foe-id .rank-tag{position:absolute;top:-1px;left:-1px;z-index:6;font:700 12px/1 var(--f-mono);color:#1a1206;background:var(--sodium);border-radius:11px 0 9px 0;padding:5px 7px}
   .foe-nm{font:400 17px/1.05 Bangers,Impact,sans-serif;letter-spacing:.4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .foe-id .note{font-size:11px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .foe-pts{font-weight:700;font-size:12px}
-  .foe-c .ins-verdict{font-size:11px;line-height:1.15;padding:5px 4px;gap:4px;text-align:center}.foe-c .ins-verdict .ic{width:13px;height:13px;flex:none}
-  .foe-c .derived{grid-template-columns:1fr;gap:4px}
-  .foe-c .derived div,.foe-c .ins-stats>div{display:grid;grid-template-columns:16px 1fr;column-gap:4px;row-gap:0;align-items:center;text-align:left;padding:4px 6px;border-radius:7px;background:var(--panel);font-size:12px}
+  .foe-pts{font-weight:700;font-size:12px;justify-content:center}.foe-rp{display:none}
+  .foe-c .ins-verdict{margin:9px 0 10px;font-size:11.5px;line-height:1.15;padding:6px 4px;gap:4px;text-align:center;border:1px solid currentColor;background:rgba(232,184,74,.1);color:var(--sodium);border-radius:9px}
+  .foe-c .ins-verdict.up{background:rgba(110,220,140,.12);color:var(--ok)}.foe-c .ins-verdict.down{background:rgba(240,90,90,.12);color:var(--bad)}
+  .foe-c .ins-verdict .ic{display:none}
+  .foe-c .derived,.foe-c .ins-stats{display:block;gap:0}
+  .foe-c .derived div,.foe-c .ins-stats>div{display:grid;grid-template-columns:16px 1fr;column-gap:4px;align-items:center;text-align:left;padding:5px 2px;border-radius:0;background:none;outline:none!important;border:0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px}
+  .foe-c .derived div:last-child{border-bottom:0}
+  .foe-c .ins-stats{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+  .foe-c .ins-stats>div:last-child{border-bottom:0}
   .foe-c .derived .ic,.foe-c .ins-stats .ic{width:15px;height:15px}
   .foe-c .derived b,.foe-c .ins-stats b{font:700 13px/1.15 var(--f-mono);text-align:right;min-width:0}
   .foe-c .derived span,.foe-c .ins-stats span{display:none}
-  .foe-c .derived small,.foe-c .ins-stats small{grid-column:1/3;text-align:right;font-size:10.5px;margin:0;line-height:1.15}
-  .foe-c .ins-stats{grid-template-columns:1fr;gap:4px}
+  .foe-c .derived small{grid-column:1/3;text-align:right;font-size:10.5px;margin:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .foe-c .ins-stats small{display:none}.foe-c .ins-stats>div.st-up b{color:var(--ok)}.foe-c .ins-stats>div.st-down b{color:var(--bad)}
-  .foe-rp{display:none}.foe-pts{justify-content:center}
-  .foe-c .derived small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .foe-act{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+  .foe-act{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:10px}
   .foe-act .btn{justify-content:center;padding:9px 4px;font-size:13px;min-height:0;width:100%}
   .foe-act .btn:not(.primary):not(.pog-btn){display:none}
   .foe-act .pog-btn{font-size:12px;line-height:1.15}
 }
 @media (min-width:600px) and (max-width:1099px){
-  .foe-row{gap:14px}.foe-c{padding:12px 10px;gap:8px}.foe-nm{font-size:22px}
-  .foe-head .port{width:min(100%,160px)}
-  .foe-c .derived div,.foe-c .ins-stats>div{font-size:13px;padding:5px 8px}.foe-c .derived b,.foe-c .ins-stats b{font-size:14px}
+  .foe-row{gap:14px}.foe-c{padding:14px 12px 10px}.foe-nm{font-size:22px}
+  .foe-head .port{max-width:128px;margin:9% 0 5%}
+  .foe-c .derived div,.foe-c .ins-stats>div{font-size:13px;padding:6px 4px}.foe-c .derived b,.foe-c .ins-stats b{font-size:14px}
   .foe-c .ins-verdict{font-size:12.5px}
 }
 html.safari main.wrap{position:relative}html.safari main.wrap.sabs{column-count:auto!important;display:block!important}
