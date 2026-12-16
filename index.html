@@ -1855,6 +1855,23 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 .ejf-chip{border-color:rgba(170,80,255,.7)!important;background:rgba(120,50,220,.18)!important}.ejf-chip img.pic{width:18px;height:18px;vertical-align:-4px;margin-right:3px}
 .ejf-card{border-color:rgba(150,80,255,.6)!important;background:linear-gradient(160deg,rgba(40,20,70,.95),rgba(16,12,32,.95))!important}
 .ejf-card .label img.ejf-lab{width:20px;height:20px;margin-right:4px}
+.tip-set{margin-top:8px;padding:8px;border-radius:10px;border:1px solid rgba(150,80,255,.55);background:linear-gradient(160deg,rgba(60,25,110,.6),rgba(18,10,36,.7))}
+.tip-set-h{display:flex;align-items:center;gap:6px;font-weight:800;color:#d9b8ff;margin-bottom:4px}.tip-set-h img.pic{width:18px;height:18px}.tip-set-h b{margin-left:auto;font-family:var(--f-mono)}
+.tip-set-r{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;line-height:1.25;padding:2px 0;opacity:.45}.tip-set-r.on{opacity:1;color:#efe3ff}
+.tip-set-r i{flex:none;font-style:normal;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;font:700 10px/1 var(--f-mono);border:1px solid #8a4dff}.tip-set-r.on i{background:#8a4dff;color:#fff}
+.ff-ov{display:grid;place-items:center}
+.ejf-ready{animation:pbPulse 1.4s ease-in-out infinite;box-shadow:0 0 16px rgba(170,90,255,.6)}
+.ff-box{width:min(340px,92vw);padding:20px 18px;border-radius:18px;text-align:center;background:radial-gradient(circle at 50% 30%,rgba(110,40,200,.55),rgba(14,8,30,.97) 70%);border:2px solid rgba(170,110,255,.7);box-shadow:0 0 40px rgba(140,60,255,.45);animation:pop .3s ease-out both}
+.ff-stage{position:relative;height:190px;margin-bottom:6px}
+.ff-sh{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;opacity:0;animation:ffIn 1.1s cubic-bezier(.5,0,.6,1) var(--d) forwards}
+@keyframes ffIn{0%{opacity:0;transform:rotate(var(--a)) translateX(95px) rotate(calc(-1*var(--a))) scale(.6)}15%{opacity:1}75%{opacity:1;transform:rotate(calc(var(--a) + 200deg)) translateX(10px) rotate(calc(-1*var(--a))) scale(.9)}100%{opacity:0;transform:rotate(calc(var(--a) + 240deg)) translateX(0) scale(.3)}}
+.ff-flash{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(200,150,255,.8) 40%,transparent 70%);opacity:0;animation:ffFlash .7s ease-out 1.25s forwards}
+@keyframes ffFlash{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(14)}}
+.ff-stone{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0;animation:ffStone .8s cubic-bezier(.2,1.4,.4,1) 1.35s forwards,ffGlow 2.4s ease-in-out 2.2s infinite}
+@keyframes ffStone{0%{opacity:0;transform:scale(.2) rotate(-30deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes ffGlow{50%{filter:drop-shadow(0 0 22px rgba(180,100,255,.95))}}
+.ff-t{margin:0;font-size:22px;color:#e2c9ff;opacity:0;animation:fadeIn .4s ease-out 1.8s forwards}.ff-p{opacity:0;animation:fadeIn .4s ease-out 2s forwards}.ff-b{width:100%;margin-top:10px;opacity:0;animation:fadeIn .4s ease-out 2.2s forwards}
+@keyframes fadeIn{to{opacity:1}}
 .ejf-test{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px dashed #ffd23f;border-radius:10px;background:rgba(255,210,63,.08)}.ejf-test b{color:#ffd23f;font-size:11px;letter-spacing:.1em}
 .ejf-stock{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ejf-stock .btn{margin-left:auto}
 .mat-ejko.sz{border-color:rgba(150,80,255,.45)!important}
@@ -3683,6 +3700,7 @@ function tipStats(it){
   if(it.slot==='fegyver') o+=r(ic('sword','ic-crit'),'Sebzés',`${it.min}–${it.max}`);
   if(it.armor) o+=r(ic('shield','ic-armor'),'Páncél',it.armor);
   STATS.forEach(([k,n])=>{ if(it.bonus[k]) o+=r(ic(k,'ic-'+k),n,'+'+it.bonus[k]); });
+  if(it.ejf&&typeof ejfSetTip==='function') o+=ejfSetTip();
   return o||'<div class="note">Nincs extra bónusza.</div>';
 }
 function tipHtml(it,src){
@@ -3718,7 +3736,7 @@ function wornTipHtml(it){
   if(it.armor) rows+=r(ic('shield','ic-armor'),'Páncél',it.armor);
   STATS.forEach(([k,n])=>{ if(it.bonus[k]) rows+=r(ic(k,'ic-'+k),n,'+'+it.bonus[k]); });
   return `<div class="tip-head">${itemTile(it)}<div><div class="item-name r${it.rar}">${esc(it.name)}</div><div class="note">${RAR_NAME[it.rar]} · ${SLOT_NAME[it.slot]} · ${it.lvl}. szint</div></div></div>
-    <div class="tip-sec"><div class="label">Amit ad</div>${rows||'<div class="note">Nincs extra bónusza.</div>'}</div>
+    <div class="tip-sec"><div class="label">Amit ad</div>${rows||'<div class="note">Nincs extra bónusza.</div>'}${it.ejf&&typeof ejfSetTip==='function'?ejfSetTip():''}</div>
     <div class="tip-sec tip-foot">${TIP_STICKY?`<div class="tip-act"><span>Leveheted, ekkor a hátizsákba kerül.</span><button class="btn small primary" data-act="unequip" data-k="${it.slot}">${ic('bag')}Leveszem</button></div>`:'Rajtad van. Kattints rá, ha le szeretnéd venni.'}</div>`;
 }
 function hideTip(){ tipEl?.remove(); tipEl=null; tipKey=null; TIP_STICKY=false; }
@@ -5178,14 +5196,19 @@ function ejfCard(){ if((state.level||1)<EJF_LVL) return `<section class="card ej
     <p class="note" style="margin:4px 0 10px">Egy meglévő tárgyadat 1 Éjfélkővel Éjfél-darabbá alakíthatod: megtartja a statjait, új kinézetet kap, és beleszámít az Éjfél-szettbe. Minél több darabot hordasz, annál erősebb a szett.</p>
     <div class="ejf-stock"><button class="mat mat-ejko" data-act="ejkoinfo"><span class="mat-ic"><img src="ic/mat_ejfelko.webp" alt=""></span><b class="mono">${ek}</b><span>${EJKO_N}</span></button>
       <div class="mat mat-ejko sz"><span class="mat-ic"><img src="ic/mat_ejfszilank.webp" alt=""></span><b class="mono">${sz}/${EJKS_N}</b><span>Éjfélkő-szilánk</span></div>
-      <button class="btn small primary" data-act="ejfforge" ${sz<EJKS_N?'disabled':''}>${EJKS_N} szilánk → 1 ${EJKO_N}</button></div>
+      <button class="btn small primary ${sz>=EJKS_N?'ejf-ready':''}" data-act="ejfforge" ${sz<EJKS_N?'disabled':''}>Összerakom: ${EJKS_N} szilánk → 1 ${EJKO_N}</button></div>
     <p class="note" style="margin:6px 0 10px">Az Éjfélkő-szilánk ritka lelet: kis eséllyel bármelyik győzelem után ráakadhatsz, legtöbbször a Mélységben és a kazamatákban, ritkábban az arénában, a főgonosznál és a küldetéseken. Nagyon ritkán egy egész Éjfélkő is előkerül. Egész Éjfélkő jár a prémium bérlet 29. megállóján is.</p>
     ${ejfSetHtml(n)}
     ${ek?`<div class="ejf-step"><b>1. Melyik tárgyadat alakítod át?</b></div><div class="ejf-cands">${cands.length?cands.map(({it,where})=>`<button class="ejf-cand ${sel&&sel.id===it.id?'on':''}" data-act="ejfpick" data-id="${it.id}" title="${esc(it.name)}">${itemTile(it)}<span>${esc(SLOT_NAME[it.slot])}${where==='eq'?' · rajtad':''}</span></button>`).join(''):'<p class="note">Nincs átalakítható tárgyad.</p>'}</div>
       ${sel?`<div class="ejf-step"><b>2. Válassz kinézetet:</b> <span class="note">${esc(sel.name)}</span></div><div class="ejf-vars">${ejfImgs(sel).map((im,v)=>`<button class="ejf-var ${EJF_VAR===v?'on':''}" data-act="ejfvar" data-v="${v}"><img src="items/${im}.webp" alt=""><span>${EJF_NAMES[sel.slot==='fegyver'?state.cls:sel.slot][v]}</span></button>`).join('')}</div>
       <button class="btn primary ejf-go" data-act="ejfdo">${pic('mat_ejfelko')}Átalakítom · 1 ${EJKO_N}</button>`:''}`:''}
   </section>`; }
-function ejfForge(){ if((state.ejks||0)<EJKS_N) return; state.ejks-=EJKS_N; state.ejko=(state.ejko||0)+1; save(); sfx('levelup'); toast(`${EJKS_N} szilánkból összeállt egy ${EJKO_N}!`); render(); }
+function ejfSetTip(){ const n=ejfCount(state.equip); return `<div class="tip-set"><div class="tip-set-h">${pic('mat_ejfelko')}Éjfél-szett <b>${n}/9</b></div>${EJF_TIERS.map(([c,t])=>`<div class="tip-set-r ${n>=c?'on':''}"><i>${c}</i><span>${t}</span></div>`).join('')}</div>`; }
+// 5 szilánk → 1 Éjfélkő, animációval
+function ejfForge(){ if((state.ejks||0)<EJKS_N) return; state.ejks-=EJKS_N; state.ejko=(state.ejko||0)+1; save(); render(); sfx('special');
+  const sh=Array.from({length:EJKS_N},(_,i)=>{ const a=-90+i*360/EJKS_N; return `<img class="ff-sh" src="ic/mat_ejfszilank.webp" alt="" style="--a:${a}deg;--d:${i*.08}s">`; }).join('');
+  $('#overlay-root').innerHTML=`<div class="overlay ff-ov" data-act="closemg"><div class="ff-box" data-act="noop"><div class="ff-stage">${sh}<i class="ff-flash"></i><img class="ff-stone" src="ic/mat_ejfelko.webp" alt=""></div>
+    <h3 class="ff-t">Összeállt egy ${EJKO_N}!</h3><p class="note ff-p">${EJKS_N} szilánkból egy egész kő lett. Nálad: ${state.ejko} db.</p><button class="btn primary ff-b" data-act="closemg">Szuper!</button></div></div>`; }
 function ejfDo(){ const it=EJF_SEL&&ejfFind(EJF_SEL); if(!it||it.ejf||(state.ejko||0)<1) return; const v=EJF_VAR||0, key=it.slot==='fegyver'?state.cls:it.slot;
   state.ejko--; it.ejf=ejfImgs(it)[v]; it.name=EJF_NAMES[key][v]; EJF_SEL=null; EJF_VAR=0; save(); sfx('levelup');
   const n=ejfCount(state.equip), tier=EJF_TIERS.filter(([c])=>c<=n).pop();
