@@ -1855,6 +1855,7 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 .ejf-chip{border-color:rgba(170,80,255,.7)!important;background:rgba(120,50,220,.18)!important}.ejf-chip img.pic{width:18px;height:18px;vertical-align:-4px;margin-right:3px}
 .ejf-card{border-color:rgba(150,80,255,.6)!important;background:linear-gradient(160deg,rgba(40,20,70,.95),rgba(16,12,32,.95))!important}
 .ejf-card .label img.ejf-lab{width:20px;height:20px;margin-right:4px}
+.ejf-test{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px dashed #ffd23f;border-radius:10px;background:rgba(255,210,63,.08)}.ejf-test b{color:#ffd23f;font-size:11px;letter-spacing:.1em}
 .ejf-stock{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ejf-stock .btn{margin-left:auto}
 .mat-ejko.sz{border-color:rgba(150,80,255,.45)!important}
 .ejf-tiers{display:grid;gap:4px;margin:4px 0 12px}.ejf-tier{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.04);font-size:12.5px;opacity:.55}
@@ -5162,15 +5163,18 @@ const ejfCount=eq=>Object.values(eq||{}).filter(it=>it&&it.ejf).length;
 const ejfStatMul=n=>n>=9?1.12:n>=1?1.05:1;
 function ejfApply(s,eq){ const m=ejfStatMul(ejfCount(eq)); if(m>1) for(const k of Object.keys(s)) if(typeof s[k]==='number') s[k]=Math.round(s[k]*m); return s; }
 const itemArt=it=>it&&it.ejf?`<image href="items/${it.ejf}.webp" x="0" y="0" width="64" height="64"/>`:(ITEM_ART[it&&it.base]||ITEM_DEFAULT);
+// tesztgombok: csak a tesztoldalon és csak vendég (nem a közös szerverre mentett) hősön, hogy az éles mentésbe ne kerüljön
+const ejfTestOk=()=>typeof window!=='undefined'&&!!window.EJ_TEST&&!(typeof ONLINE!=='undefined'&&ONLINE.user&&!ONLINE.guest);
 let EJF_SEL=null, EJF_VAR=0;
 function ejfImgs(it){ const k=it.slot==='fegyver'?state.cls:it.slot; return [1,2,3].map(v=>`ejf_${k}_${v}`); }
 function ejfCands(){ const out=[]; for(const [k,it] of Object.entries(state.equip)) if(it&&!it.ejf) out.push({it,where:'eq'}); for(const it of state.inv) if(it&&!it.ejf&&it.slot&&(it.slot!=='fegyver'||(WEAPONS[state.cls]||[]).includes(it.base))) out.push({it,where:'inv'}); return out; }
 function ejfFind(id){ for(const it of Object.values(state.equip)) if(it&&it.id===id) return it; return state.inv.find(x=>x&&x.id===id); }
 function ejfSetHtml(n){ return `<div class="ejf-tiers">${EJF_TIERS.map(([c,t])=>`<div class="ejf-tier ${n>=c?'on':''}"><b>${c}</b><span>${t}</span></div>`).join('')}</div>`; }
-function ejfCard(){ if((state.level||1)<EJF_LVL) return `<section class="card ejf-card ejf-locked"><span class="label">${pic('mat_ejfelko','ejf-lab')}Éjfél-átalakítás</span><p class="note" style="margin:6px 0 0">A ${EJF_LVL}. szinttől nyílik meg. Utána ritka Éjfélkő-szilánkokra bukkanhatsz a harcok után, és belőlük különleges Éjfél-szettet készíthetsz.</p></section>`;
+function ejfCard(){ if((state.level||1)<EJF_LVL) return `<section class="card ejf-card ejf-locked"><span class="label">${pic('mat_ejfelko','ejf-lab')}Éjfél-átalakítás</span><p class="note" style="margin:6px 0 0">A ${EJF_LVL}. szinttől nyílik meg. Utána ritka Éjfélkő-szilánkokra bukkanhatsz a harcok után, és belőlük különleges Éjfél-szettet készíthetsz.</p>${ejfTestOk()?`<div class="ejf-test"><b>TESZT</b><button class="btn small" data-act="ejftest" data-k="give">+100 szilánk, +100 Éjfélkő</button>${(state.level||1)<EJF_LVL?`<button class="btn small" data-act="ejftest" data-k="lvl">Szint ${EJF_LVL}-re</button>`:''}<button class="btn small" data-act="ejftest" data-k="reset">Éjfél-tárgyak vissza</button></div>`:''}</section>`;
   const ek=state.ejko||0, sz=state.ejks||0, n=ejfCount(state.equip), sel=EJF_SEL&&ejfFind(EJF_SEL);
   const cands=ejfCands();
   return `<section class="card ejf-card"><div class="row between"><span class="label">${pic('mat_ejfelko','ejf-lab')}Éjfél-átalakítás</span><span class="note">Éjfél-szett: <b>${n}/9</b></span></div>
+    ${ejfTestOk()?`<div class="ejf-test"><b>TESZT</b><button class="btn small" data-act="ejftest" data-k="give">+100 szilánk, +100 Éjfélkő</button>${(state.level||1)<EJF_LVL?`<button class="btn small" data-act="ejftest" data-k="lvl">Szint ${EJF_LVL}-re</button>`:''}<button class="btn small" data-act="ejftest" data-k="reset">Éjfél-tárgyak vissza</button></div>`:''}
     <p class="note" style="margin:4px 0 10px">Egy meglévő tárgyadat 1 Éjfélkővel Éjfél-darabbá alakíthatod: megtartja a statjait, új kinézetet kap, és beleszámít az Éjfél-szettbe. Minél több darabot hordasz, annál erősebb a szett.</p>
     <div class="ejf-stock"><button class="mat mat-ejko" data-act="ejkoinfo"><span class="mat-ic"><img src="ic/mat_ejfelko.webp" alt=""></span><b class="mono">${ek}</b><span>${EJKO_N}</span></button>
       <div class="mat mat-ejko sz"><span class="mat-ic"><img src="ic/mat_ejfszilank.webp" alt=""></span><b class="mono">${sz}/${EJKS_N}</b><span>Éjfélkő-szilánk</span></div>
@@ -7151,6 +7155,11 @@ document.addEventListener('click',e=>{
     case 'ejfvar': EJF_VAR=+el.dataset.v; render(); return;
     case 'ejfdo': ejfDo(); return;
     case 'ejfforge': ejfForge(); return;
+    case 'ejftest': { if(!ejfTestOk()) return; const k=el.dataset.k;   // csak a tesztoldalon
+      if(k==='give'){ state.ejks=(state.ejks||0)+100; state.ejko=(state.ejko||0)+100; toast('Teszt: +100 szilánk, +100 Éjfélkő'); }
+      else if(k==='lvl'){ state.level=Math.max(state.level,EJF_LVL); state.xp=0; toast('Teszt: szint '+EJF_LVL); }
+      else if(k==='reset'){ for(const it of [...Object.values(state.equip),...state.inv]) if(it&&it.ejf){ delete it.ejf; it.name=it.base; } toast('Teszt: Éjfél-tárgyak visszaalakítva'); }
+      save(); render(); return; }
     case 'passpop': passPop(+el.dataset.i,el.dataset.p==='1'); return;
     case 'passpopx': { const pp=$('#passpop'); if(pp) pp.innerHTML=''; return; }
     case 'passclaim': passClaimOne(+el.dataset.i,el.dataset.p==='1'); return;
