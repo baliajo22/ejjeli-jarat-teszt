@@ -1860,6 +1860,10 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 .pass-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.pass-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sodium),#ffd678);border-radius:6px}
 .pass-buy{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;border:1px solid rgba(232,184,74,.45);background:rgba(232,184,74,.08);margin-bottom:10px}
 .pass-buy .btn{flex:none;white-space:nowrap}
+.pass-buy{position:relative;overflow:hidden;isolation:isolate}.pass-buy>div:not(.pass-buy-art),.pass-buy>.btn{position:relative;z-index:1}
+.pass-buy-art{position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:150px;opacity:.38;z-index:0;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 45%);mask:linear-gradient(90deg,transparent,#000 45%)}
+.pass-buy-art .port{width:150px;height:150px}
+@media(max-width:480px){.pass-buy-art{width:120px;right:-10px;top:38%}.pass-buy-art .port{width:120px;height:120px}}
 .pass-all{width:100%;justify-content:center;margin-bottom:10px}
 .pass-head{display:grid;grid-template-columns:34px 1fr 1fr 1fr;gap:6px;padding:0 2px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 .pass-line{list-style:none;margin:0;padding:0;position:relative}
@@ -5000,6 +5004,9 @@ function passClaimAll(){ const P=passSt(), got=[]; for(let i=0;i<passStop(P);i++
   if(got.length){ save(); sfx('levelup'); toast(got.length===1?`Megkaptad: ${passRwTxt(got[0])}`:`${got.length} jutalmat vettél át a bérletről!`); }
   openPass(); }
 function passBuy(){ const P=passSt(); if(P.prem) return; if(!spendPog(PASS.prem)) return; P.prem=true; save(); sfx('levelup'); toast('Megvan a prémium Éjszakai bérlet! A már elért megállók prémium jutalma is átvehető.'); openPass(); }
+// a prémium kártya hátterében a havi skin és keret (ha már megvan a rajzuk)
+function passBuyArt(){ const sk=SKINS[PASS_SKIN], fr=FRAME_BY[PASS_FRAME]; if(!sk&&!fr) return ''; const sx=String(state.sex||'m')[0];
+  return `<div class="pass-buy-art" aria-hidden="true">${portrait(artOf(state.cls,sk?sx+'#'+PASS_SKIN:sx),frc(fr?{frame:PASS_FRAME}:null,''))}</div>`; }
 function passChip(){ if(!passOn()) return ''; const P=passSt(), s=passStop(P);
   return `<button class="mg-chip mg-wide pass-chip" data-act="openpass"><span class="mg-ic">${ic('moon')}</span>Éjszakai bérlet <span class="pass-mini mono">${s}/${PASS.stops}</span>${passClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button>`; }
 function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(P), inStep=s>=PASS.stops?((P.pts-PASS.stops*PASS.step)%PASS.extra):(P.pts%PASS.step), need=s>=PASS.stops?PASS.extra:PASS.step;
@@ -5012,7 +5019,7 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
     <div class="pass-ticket"><div><span class="label">${ic('moon')}Éjszakai bérlet</span><h2>${mo[0].toUpperCase()+mo.slice(1)}i bérlet</h2><div class="note">még ${passDaysLeft()} napig érvényes · ${P.prem?'<b class="pass-pr">PRÉMIUM</b>':'ingyenes sáv'}</div></div><div class="pass-big mono">${s}<small>/${PASS.stops}</small></div></div>
     <div class="pass-bar"><i style="width:${Math.round(100*inStep/need)}%"></i></div>
     <div class="row between note" style="margin:4px 0 10px"><span>${s>=PASS.stops?'Végállomás! Ráadás-láda':'Következő megálló'}: <b>${fmt(inStep)}/${fmt(need)}</b> pont</span><span>Össz.: ${fmt(P.pts)} pont</span></div>
-    ${P.prem?'':`<div class="pass-buy"><div><b>Prémium bérlet</b><div class="note">Az árát visszakapod: a két sávon együtt 50 pogácsa jár, egyre nagyobb adagokban, a végén a legtöbb (a 29. megállóra visszajön mind). Mellé tárgyak, ládák, kávé, a 15. megállón kizárólagos keret, a végállomáson kizárólagos skin. Visszamenőleg is jár.</div></div><button class="btn primary pog-btn" data-act="passbuy" ${(state.pog||0)<PASS.prem?'disabled':''}>${PASS.prem} ${pogIc()}</button></div>`}
+    ${P.prem?'':`<div class="pass-buy">${passBuyArt()}<div><b>Prémium bérlet</b><div class="note">Az árát visszakapod: a prémium sávon összesen 50 pogácsa jár. Mellé tárgyak, ládák, kávé, a 15. megállón kizárólagos keret, a végállomáson kizárólagos skin. Visszamenőleg is jár.</div></div><button class="btn primary pog-btn" data-act="passbuy" ${(state.pog||0)<PASS.prem?'disabled':''}>${PASS.prem} ${pogIc()}</button></div>`}
     ${cl?`<button class="btn primary pass-all" data-act="passall">${ic('chest')}Minden elért jutalom átvétele</button>`:''}
     <div class="pass-head note"><span></span><span>Megálló</span><span>Ingyenes</span><span>Prémium</span></div>
     <ol class="pass-line">${rows}</ol>
