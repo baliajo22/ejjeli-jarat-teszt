@@ -2973,10 +2973,10 @@ function nameSex(n){ const w=String(n||'').trim().split(/\s+/); return w.some(x=
 const LOOKS={};
 const LOOK_POG=1;
 function lookCount(cls,sex){ return 1+((LOOKS[cls+':'+(sex||'m')]||[]).length); }
-const SKINS={hoember:{n:'A Hókirály Testőre',d:'A befagyott Vidámpark főgonoszától'},krampusz:{n:'Krampusz Hírnöke',d:'Krampusz-éj főgonoszától'},jeg:{n:'A Jégpalota Örököse',d:'A Jégpalota főgonoszától'},csoda:{n:'A Szent Éj Hőse',d:'Ha mind a 3 téli skined megvan',fx:1}};
+const SKINS={hoember:{n:'A Hókirály Testőre',d:'A befagyott Vidámpark főgonoszától'},krampusz:{n:'Krampusz Hírnöke',d:'Krampusz-éj főgonoszától'},jeg:{n:'A Jégpalota Örököse',d:'A Jégpalota főgonoszától'},csoda:{n:'A Szent Éj Hőse',d:'Ha mind a 3 téli skined megvan',fx:1},berlet:{n:'Az Éjszakai Kalauz',d:'A prémium Éjszakai bérlet végállomásán'}};
 const sexLook0=s=>!s||!s.sex?undefined:s.look?String(s.sex)[0]+(s.look<lookCount(s.cls,String(s.sex)[0])?s.look:''):String(s.sex);
 const sexLook=s=>{ const b=sexLook0(s); return b&&s.skin&&SKINS[s.skin]&&(s.skins||[]).includes(s.skin)?b+'#'+s.skin:b; };
-const SKINEN={hoember:'Snow King\'s Guard',krampusz:'Herald of Krampus',jeg:'Heir of the Ice Palace',csoda:'Hero of the Holy Night'};
+const SKINEN={hoember:'Snow King\'s Guard',krampusz:'Herald of Krampus',jeg:'Heir of the Ice Palace',csoda:'Hero of the Holy Night',berlet:'The Night Conductor'};
 const SKIN_FX=`<g class="skin-fx" pointer-events="none">${[[12,14,0],[52,10,.7],[56,40,1.3],[8,44,1.9],[32,6,2.5]].map(([x,y,dl])=>`<path d="M${x} ${y-3}l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" style="fill:#fff6c8;stroke:none;filter:drop-shadow(0 0 1.5px #ffd36b)" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="2.6s" begin="${dl}s" repeatCount="indefinite"/></path>`).join('')}</g>`;
 function artOf(cls,sex,name){ cls=String(cls||'kidobo'); if(cls.includes(':')){ const [c,x]=cls.split(':'); cls=c; sex=sex||x; }
   sex=sex?String(sex):''; if(sex.includes('#')){ const [b,sk]=sex.split('#'); if(SKINS[sk]&&CLASSES[cls]){ const sx=b[0]==='f'?'f':'m'; return `<image href="skin/${sk}_${cls}_${sx}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`+(SKINS[sk].fx?SKIN_FX:''); } sex=b; } const look=+sex.slice(1)||0, sx=sex[0]||(name?nameSex(name):'m');
@@ -4268,7 +4268,7 @@ function skinPreview(k){ const S=SKINS[k]; if(!S||!state) return; const own=(sta
 function showSkinWin(k){ const S=SKINS[k]; if(!S) return; sfx('levelup'); const both=k!=='csoda'&&(state.skins||[]).includes('csoda');
   $('#overlay-root').innerHTML=`<div class="overlay lv-overlay" role="dialog" aria-label="Új skin"><div class="lv-card skin-win">
     <div class="lv-burst"><div class="lv-rays"></div><div class="skin-win-port">${portrait(artOf(state.cls,(sexLook0(state)||'m')+'#'+k),'')}</div></div>
-    <h2 class="lv-title">${HT('Új skin: '+S.n+'!','New skin: '+SKINEN[k]+'!')}</h2><p class="lv-sub muted">Ritka zsákmány a téli kazamatából. Mostantól felveheted, és mindenki látja.</p>
+    <h2 class="lv-title">${HT('Új skin: '+S.n+'!','New skin: '+SKINEN[k]+'!')}</h2><p class="lv-sub muted">${k==='berlet'?HT('Az Éjszakai bérlet végállomásának jutalma. Mostantól felveheted, és mindenki látja.','The reward for reaching the end of the Night Pass. You can wear it now, and everyone sees it.'):'Ritka zsákmány a téli kazamatából. Mostantól felveheted, és mindenki látja.'}</p>
     ${both?`<div class="lv-unlock">${portrait(artOf(state.cls,(sexLook0(state)||'m')+'#csoda'),'')}<div><div class="label">✨ Mind a 3 megvan</div><div class="lv-unlock-name">A Szent Éj Hőse</div><div class="note">A ragyogó, csillogó különleges skin is a tiéd.</div></div></div>`:''}
     <div class="row" style="gap:8px;margin-top:12px"><button class="btn primary lv-btn" data-act="skinwear" data-k="${both?'csoda':k}" style="flex:1">Felveszem most</button><button class="btn lv-btn" data-act="closelvl" style="flex:1">Később</button></div></div></div>`;
   if(!RM) setTimeout(()=>{ const card=$('.skin-win'), p=$('.skin-win-port'); if(!card||!p) return; const cr=card.getBoundingClientRect(), pr=p.getBoundingClientRect(); const cx=pr.left-cr.left+pr.width/2-9, cy=pr.top-cr.top+pr.height/2-9;
@@ -4995,7 +4995,7 @@ function passGive(r){ if(r.k==='gold') state.gold+=r.n; else if(r.k==='xp') gain
   else if(r.k==='chest') state.chests=(state.chests||0)+r.n;
   else if(r.k==='item'){ const it=genItem(state.level,null,state.cls,Math.min(3,r.n)); if(!addItem(it)) toast('Tele a táskád, a tárgy árát kaptad meg.'); }
   else if(r.k==='frame'){ if(!(state.frames||[]).includes(r.f)) state.frames=[...(state.frames||[]),r.f]; }
-  else if(r.k==='skin'){ if(!(state.skins||[]).includes(r.s)) state.skins=[...(state.skins||[]),r.s]; } }
+  else if(r.k==='skin'){ if(!(state.skins||[]).includes(r.s)){ state.skins=[...(state.skins||[]),r.s]; setTimeout(()=>showSkinWin(r.s),700); } } }
 function passCan(P,i,prem){ return i<passStop(P)&&!(prem?P.cp:P.cf).includes(i)&&(!prem||P.prem); }
 function passClaimable(){ if(!state||!passOn()) return false; const P=passSt(); for(let i=0;i<passStop(P);i++) if(passCan(P,i,false)||passCan(P,i,true)) return true; return passExtra(P)>(P.ex||0); }
 function passClaim(i,prem){ const P=passSt(); if(!passCan(P,i,prem)) return; const r=passRw((prem?PASS_PREMR:PASS_FREE)[i]); (prem?P.cp:P.cf).push(i); passGive(r); return r; }
