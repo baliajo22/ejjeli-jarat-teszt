@@ -5283,7 +5283,7 @@ function ejfSetTip(){ const n=ejfCount(state.equip); return `<div class="tip-set
 function ejfForge(){ if((state.ejks||0)<EJKS_N) return; state.ejks-=EJKS_N; state.ejko=(state.ejko||0)+1; save(); render(); sfx('special');
   const sh=Array.from({length:EJKS_N},(_,i)=>{ const a=-90+i*360/EJKS_N; return `<img class="ff-sh" src="ic/mat_ejfszilank.webp" alt="" style="--a:${a}deg;--d:${i*.08}s">`; }).join('');
   $('#overlay-root').innerHTML=`<div class="overlay ff-ov" data-act="closemg"><div class="ff-box" data-act="noop"><div class="ff-stage">${sh}<i class="ff-flash"></i><img class="ff-stone" src="ic/mat_ejfelko.webp" alt=""></div>
-    <h3 class="ff-t">Összeállt egy ${EJKO_N}!</h3><p class="note ff-p">${EJKS_N} szilánkból egy egész kő lett. Nálad: ${state.ejko} db.</p><button class="btn primary ff-b" data-act="closemg">Szuper!</button></div></div>`; }
+    <h3 class="ff-t">Összeállt egy ${EJKO_N}!</h3><p class="note ff-p">${EJKS_N} szilánkból egy egész kő lett. Nálad: ${state.ejko} db.</p><button class="ejf-btn ff-b" data-act="closemg">Szuper!</button></div></div>`; }
 function ejfDo(){ const it=EJF_SEL&&ejfFind(EJF_SEL); if(!it||it.ejf||(state.ejko||0)<1) return; const v=EJF_VAR||0, key=it.slot==='fegyver'?state.cls:it.slot;
   const oldTile=itemTile(it), n0=ejfCount(state.equip), worn=Object.values(state.equip).includes(it);
   state.ejko--; it.ejfOrig=it.name; it.ejf=ejfImgs(it)[v]; it.name=EJF_NAMES[key][v]; EJF_SEL=null; EJF_VAR=0; save(); render();
@@ -5300,7 +5300,7 @@ function ejfAnim(it,oldTile,worn,n,newT,nextT,mv){
       <div class="ea-new"><img src="items/${it.ejf}.webp" alt=""></div>${sparks}</div>
     <div class="ea-txt"><div class="ea-k">${mv?'ÁTÜLTETVE':'ÉJFÉL-TÁRGY'}</div><h2 class="ea-n">${esc(it.name)}</h2><div class="note ea-m">${RAR_NAME[it.rar]} · ${SLOT_NAME[it.slot]} · ${mv?`${it.lvl}. szint · az új tárgy statjaival`:'a statjai megmaradtak'}</div>
       ${worn?`<div class="ea-set">${pic('mat_ejfelko')}Éjfél-szett <b>${n}/9</b></div>${newT?`<div class="ea-new-t">Új szettbónusz: ${esc(newT[1])}</div>`:nextT?`<div class="note ea-nx">Következő: ${nextT[0]} darabnál · ${esc(nextT[1])}</div>`:''}`:'<div class="note ea-nx">Vedd fel, hogy beleszámítson az Éjfél-szettbe.</div>'}
-      <button class="btn primary ea-b" data-act="closemg">Csodás!</button></div></div></div>`;
+      <button class="ejf-btn ea-b" data-act="closemg">Csodás!</button></div></div></div>`;
   const ov=$('.ea-ov'); setTimeout(()=>sfx('down'),300); setTimeout(()=>sfx('crit'),1150); setTimeout(()=>{ sfx('special'); ov&&ov.classList.add('shake'); },2050); setTimeout(()=>sfx('levelup'),2500); }
 const kShort=n=>n>=1e6?(Math.round(n/1e5)/10+'M').replace('.',','):n>=1e4?Math.round(n/1e3)+'e':fmt(n);
 function passBig(r){ return r.k==='frame'||r.k==='skin'||r.k==='item'||r.k==='ejko'||(r.k==='pog'&&r.n>=6); }
