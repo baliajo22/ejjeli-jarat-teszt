@@ -1849,6 +1849,18 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
   .foe-c .ins-verdict{font-size:12.5px}
 }
 /* Éjszakai bérlet */
+.pass-ban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px 8px 8px;border-radius:14px;cursor:pointer;color:inherit;font:inherit;background:linear-gradient(110deg,rgba(60,28,110,.95),rgba(40,22,80,.95) 60%,rgba(90,20,40,.9));border:1px solid rgba(170,120,255,.55);box-shadow:0 4px 18px rgba(80,30,160,.35);position:relative;overflow:hidden}
+.pass-ban::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.08) 45%,transparent 60%);transform:translateX(-100%);animation:passShine 4s ease-in-out infinite}
+@keyframes passShine{60%,100%{transform:translateX(100%)}}
+.pass-ban.rdy{border-color:var(--ok);box-shadow:0 0 0 2px rgba(110,220,140,.35),0 4px 18px rgba(110,220,140,.25)}
+.pass-ban-art{flex:none;width:58px;height:58px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 40%,rgba(170,120,255,.45),rgba(30,20,60,.9));border:1px solid rgba(255,214,120,.5)}
+.pass-ban-art .port{width:58px;height:58px;border:0;background:none}
+.pass-ban-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.pass-ban-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.pass-ban-top b{display:flex;align-items:center;gap:5px;font-size:15px}.pass-ban-top .ic{width:16px;height:16px}.pass-ban-top .mono{font-weight:700;color:#ffb3a8}
+.pass-ban-bar{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}.pass-ban-bar i{display:block;height:100%;background:linear-gradient(90deg,#b3121f,#ff4b3a 70%,#ff9a6a);box-shadow:0 0 8px rgba(255,70,50,.6)}
+.pass-ban-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pass-ban-sub b{color:#ff8a7a}.pass-ban-sub .ic.szk{width:15px;height:15px}
+.pass-ban-go{color:var(--ok)!important;animation:pbPulse 1.4s ease-in-out infinite;display:inline-block}
+.pass-ban-arr{flex:none;font-size:26px;line-height:1;color:var(--sodium)}
 /* bérlet: vízszintes megállósor, buborékos jutalmak */
 .pt-wrap{display:flex;gap:6px;align-items:stretch;margin:4px 0 4px}
 .pt-side{display:flex;flex-direction:column;justify-content:space-between;padding:22px 0 30px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg)}
@@ -5091,6 +5103,12 @@ function passBuy(){ const P=passSt(); if(P.prem) return; if(!spendPog(PASS.prem)
 // a prémium kártya hátterében a havi skin és keret (ha már megvan a rajzuk)
 function passBuyArt(){ const sk=SKINS[PASS_SKIN], fr=FRAME_BY[PASS_FRAME]; if(!sk&&!fr) return ''; const sx=String(state.sex||'m')[0];
   return `<div class="pass-buy-art" aria-hidden="true">${portrait(artOf(state.cls,sk?sx+'#'+PASS_SKIN:sx),frc(fr?{frame:PASS_FRAME}:null,''))}</div>`; }
+// a Kocsmában a küldetések fölött: a saját hős a Kalauz-skinben, haladás, következő jutalom
+function passBanner(){ if(!state||!passOn()) return ''; const P=passSt(), s=passStop(P), end=s>=PASS.stops, inStep=end?((P.pts-PASS.stops*PASS.step)%PASS.extra):(P.pts%PASS.step), need=end?PASS.extra:PASS.step, cl=passClaimable();
+  const sx=String(state.sex||'m')[0], art=artOf(state.cls,SKINS[PASS_SKIN]?sx+'#'+PASS_SKIN:sexLook(state)), nx=end?null:passRw(PASS_FREE[s]);
+  return `<button class="pass-ban ${cl?'rdy':''}" data-act="openpass"><span class="pass-ban-art">${portrait(art,'')}</span><span class="pass-ban-body"><span class="pass-ban-top"><b>${ic('moon')}Éjszakai bérlet</b><span class="mono">${s}/${PASS.stops}</span></span>
+    <span class="pass-ban-bar"><i style="width:${Math.round(100*inStep/need)}%"></i></span>
+    <span class="pass-ban-sub">${cl?'<b class="pass-ban-go">Jutalom vár, vedd át!</b>':`${szIc()}<b>${fmt(inStep)}/${fmt(need)}</b> · minden küldetés +10`}${nx&&!cl?` · köv.: ${passRwShort(nx)}`:''}</span></span><span class="pass-ban-arr">›</span></button>`; }
 function passChip(){ if(!passOn()) return ''; const P=passSt(), s=passStop(P);
   return `<button class="mg-chip mg-wide pass-chip" data-act="openpass"><span class="mg-ic">${ic('moon')}</span>Éjszakai bérlet <span class="pass-mini mono">${s}/${PASS.stops}</span>${passClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button>`; }
 const kShort=n=>n>=1e6?(Math.round(n/1e5)/10+'M').replace('.',','):n>=1e4?Math.round(n/1e3)+'e':fmt(n);
@@ -5268,7 +5286,7 @@ function maybeShowLogin(){ if(!state||battle||$('#overlay-root').firstElementChi
 
 function minigameBar(){
   dayReset();
-  return `<div class="mg-group"><div class="mg-bar"><button class="mg-chip mg-wide" data-act="opentasks"><span class="mg-ic">${pic('chest','mg-pic')}</span>Feladatok${tasksClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button></div>${passOn()?`<div class="mg-bar">${passChip()}</div>`:''}
+  return `<div class="mg-group"><div class="mg-bar"><button class="mg-chip mg-wide" data-act="opentasks"><span class="mg-ic">${pic('chest','mg-pic')}</span>Feladatok${tasksClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button></div>
     <div class="mg-bar"><button class="mg-chip" data-act="openwheel"><span class="mg-ic">${pic('wheel','mg-pic')}</span>Szerencsekerék${state.wheelFree?'<span class="mg-dot" aria-label="ingyen pörgetés"></span>':''}</button>
     <button class="mg-chip" data-act="openpoker"><span class="mg-ic">${pic('dice','mg-pic')}</span>Kockapóker</button></div></div>`;
 }
@@ -5331,7 +5349,7 @@ function renderKocsma(){
   if(state.quests&&state.quests.some(q=>q.tc||(!q.cf&&q.dur>60&&state.level<QUEST_CAP_LVL)||q.dur>Math.round(questMaxDur(Math.max(QUEST_CAP_LVL,state.level))*1.06))){ state.quests=genQuests(); save(); }   // old 10-20 minute offers -> the new curve
   if(state.active) return renderJourney();
   let html=`${nhCard()}${minigameBar()}${advCard()}${typeof bfCard==='function'?bfCard():''}${typeof seasonNotice==='function'?seasonNotice():''}${banner('kocsma')}<section class="scene"><span class="label">${ic('pin')}Romkocsma · VII. kerület · 23:47</span><h2>Ica a pult mögül int</h2><p>„Megint gyűlnek a bejelentések, drágám. Válassz egyet, de előtte igyál egy kávét.”</p></section>${typeof seasonNotice==='function'&&SB?'':evCard()}${vehicleCard()}`;
-  html+=`<section class="stack"><div class="row between"><span class="label">${ic('box')}Bejelentések</span><span class="note with-ic">${ic('coffee','ic-coffee')}Éjfélkor újratöltődik</span></div>`;
+  html+=`<section class="stack"><div class="row between"><span class="label">${ic('box')}Bejelentések</span><span class="note with-ic">${ic('coffee','ic-coffee')}Éjfélkor újratöltődik</span></div>${passBanner()}`;
   if(selQuest&&!state.quests.some(q=>q.id===selQuest)) selQuest=null;
   for(const q of state.quests){
     const busy=!!state.active, fr=qFrac(q), poor=fr<=0, part=fr>0&&fr<1, sel=selQuest===q.id;
