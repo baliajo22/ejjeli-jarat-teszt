@@ -1857,7 +1857,24 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 .dollframe.fr.fr-dimg.fr-berlet::after{display:none}
 
 .pass-chip .pass-mini{margin-left:6px;font-size:12px;opacity:.8}
-.pass-card{max-width:620px}
+html body .mg-card.pass-card{max-width:620px;background:linear-gradient(180deg,rgba(16,17,34,.55) 0,rgba(16,17,34,.86) 220px,rgba(16,17,34,.94) 100%),url(ui/berlet_bg.webp) center top/cover no-repeat,var(--concrete)}
+.pass-head.pass-head2{display:none}
+@media(min-width:900px){
+  .overlay:has(>.pass-card){padding:2vh 2vw}
+  html body .mg-card.pass-card{width:min(1120px,96vw);max-width:none;max-height:96vh;padding:26px 30px 24px;background:linear-gradient(180deg,rgba(16,17,34,.30) 0,rgba(16,17,34,.72) 260px,rgba(16,17,34,.9) 520px,rgba(16,17,34,.94) 100%),url(ui/berlet_bg.webp) center top/100% auto no-repeat,#12132a}
+  html body .mg-card.pass-card .pass-ticket{margin-top:215px;background:linear-gradient(120deg,rgba(43,31,85,.92),rgba(61,35,112,.92) 55%,rgba(90,42,110,.92))}
+  .pass-card .pass-ticket h2{font-size:34px}.pass-big{font-size:48px}.pass-big small{font-size:20px}
+  .pass-bar{height:14px}
+  .pass-buy{padding:14px 18px;background:rgba(40,30,20,.7)}.pass-buy .note{font-size:14px;max-width:720px}.pass-buy b{font-size:18px}
+  .pass-buy .btn{font-size:18px;padding:12px 28px}
+  .pass-heads{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}.pass-head.pass-head2{display:grid}.pass-buy-art{display:none}
+  .pass-line{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(15,auto);grid-auto-flow:column;column-gap:28px}
+  .pass-line::before{display:none}
+  .pass-stop{padding:6px 2px}.pass-nm{font-size:14px}.pass-rw{font-size:13px;padding:8px 10px}.pass-rw .ic,.pass-rw img{width:18px;height:18px}
+  .pass-dot b{width:30px;height:30px;font-size:12px}
+  .pass-stop:not(:nth-child(15)):not(:nth-child(30)) .pass-dot::after{content:'';position:absolute;left:50%;top:100%;width:4px;height:22px;margin-left:-2px;background:rgba(255,255,255,.12);z-index:-1}
+  .pass-stop.done .pass-dot::after{background:var(--sodium)!important}
+}
 .pass-ticket{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin:4px 0 10px;border-radius:12px;background:linear-gradient(120deg,#2b1f55,#3d2370 55%,#5a2a6e);border:1px dashed rgba(255,214,120,.55);position:relative;overflow:hidden}
 .pass-ticket::before,.pass-ticket::after{content:'';position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg,#0e0f1f)}
 .pass-ticket::before{left:-9px}.pass-ticket::after{right:-9px}
@@ -5030,7 +5047,7 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
     <div class="row between note" style="margin:4px 0 10px"><span>${s>=PASS.stops?'Végállomás! Ráadás-láda':'Következő megálló'}: <b>${fmt(inStep)}/${fmt(need)}</b> pont</span><span>Össz.: ${fmt(P.pts)} pont</span></div>
     ${P.prem?'':`<div class="pass-buy">${passBuyArt()}<div><b>Prémium bérlet</b><div class="note">Az árát visszakapod: a prémium sávon összesen 50 pogácsa jár. Mellé tárgyak, ládák, kávé, a 15. megállón kizárólagos keret, a végállomáson kizárólagos skin. Visszamenőleg is jár.</div></div><button class="btn primary pog-btn" data-act="passbuy" ${(state.pog||0)<PASS.prem?'disabled':''}>${PASS.prem} ${pogIc()}</button></div>`}
     ${cl?`<button class="btn primary pass-all" data-act="passall">${ic('chest')}Minden elért jutalom átvétele</button>`:''}
-    <div class="pass-head note"><span></span><span>Megálló</span><span>Ingyenes</span><span>Prémium</span></div>
+    <div class="pass-heads"><div class="pass-head note"><span></span><span>Megálló</span><span>Ingyenes</span><span>Prémium</span></div><div class="pass-head note pass-head2"><span></span><span>Megálló</span><span>Ingyenes</span><span>Prémium</span></div></div>
     <ol class="pass-line">${rows}</ol>
     <p class="note" style="margin-top:10px">Pontot kapsz a küldetésekért (10), napi feladatokért (80), a heti kihívásért (300), arénáért (5–15), kazamatáért és Mélységért (20), főgonosz-ütésért (15), céhharcért (20). Minden ${PASS.step} pont egy megálló. A végállomás után minden ${PASS.extra} pontért ráadás-láda jár (prémiummal forint is). A bérlet a hónap végén lejár, az át nem vett jutalmak elvesznek.</p>
   </div></div>`; }
