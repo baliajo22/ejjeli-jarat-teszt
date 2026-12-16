@@ -4963,7 +4963,7 @@ const PASS_FROM='2027-1';   // élesben ettől a hónaptól indul (a tesztoldalo
 const PASS_PTS={quest:10,arena:5,arena_win:10,dungeon:20,boss:15,raid:15,guild_war:20,daily:80,poker:3,advent:20};
 const PASS_STOP=['Széll Kálmán tér','Margit híd','Jászai Mari tér','Nyugati pályaudvar','Oktogon','Király utca','Deák Ferenc tér','Astoria','Blaha Lujza tér','Keleti pályaudvar','Rákóczi tér','Corvin-negyed','Boráros tér','Petőfi híd','Móricz Zsigmond körtér','Gellért tér','Fővám tér','Kálvin tér','Ferenciek tere','Vörösmarty tér','Kossuth Lajos tér','Batthyány tér','Clark Ádám tér','Várkert Bazár','Döbrentei tér','Szabadság híd','Örs vezér tere','Kőbánya-Kispest','Újpest-központ','Az Éjszaka Végállomása'];
 const PASS_FREE='g1 x1 c20 g1 ch1 x1 p2 g1 c30 ch1 x2 g2 p3 c30 it2 g2 x2 c40 p3 ch1 g3 x3 c40 p5 ch1 g3 x3 c50 p5 ch2'.split(' ');
-const PASS_PREMR='p5 g2 it1 c50 p5 x2 ch2 p5 c50 it2 p5 x3 g3 p5 fr it2 p5 c60 x3 p5 ch2 g4 p5 it3 p5 c60 p5 x4 p5 sk'.split(' ');   // 11×5 = 55 pogácsa: a 27. megállóig visszajön az ára
+const PASS_PREMR='p3 g2 it1 c50 p3 x2 ch2 p4 c50 it2 p4 x3 g3 p5 fr it2 p5 c60 x3 p6 ch2 g4 p6 it3 p7 c60 p7 x4 p8 sk'.split(' ');   // növekvő: 3→8, összesen 58 pogácsa, a 27. megállóig visszajön az ára
 const PASS_SKIN='berlet', PASS_FRAME='berlet';   // a havi kizárólagos skin és keret (ha még nincs meg a rajza, pogácsát ad helyette)
 const PASS_MONTHS=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
 function passKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1); }
@@ -5012,7 +5012,7 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
     <div class="pass-ticket"><div><span class="label">${ic('moon')}Éjszakai bérlet</span><h2>${mo[0].toUpperCase()+mo.slice(1)}i bérlet</h2><div class="note">még ${passDaysLeft()} napig érvényes · ${P.prem?'<b class="pass-pr">PRÉMIUM</b>':'ingyenes sáv'}</div></div><div class="pass-big mono">${s}<small>/${PASS.stops}</small></div></div>
     <div class="pass-bar"><i style="width:${Math.round(100*inStep/need)}%"></i></div>
     <div class="row between note" style="margin:4px 0 10px"><span>${s>=PASS.stops?'Végállomás! Ráadás-láda':'Következő megálló'}: <b>${fmt(inStep)}/${fmt(need)}</b> pont</span><span>Össz.: ${fmt(P.pts)} pont</span></div>
-    ${P.prem?'':`<div class="pass-buy"><div><b>Prémium bérlet</b><div class="note">Az árát visszakapod: a prémium sávon összesen 55 pogácsa jár (a 27. megállóig már 50). Mellé tárgyak, ládák, kávé, a 15. megállón kizárólagos keret, a végállomáson kizárólagos skin. Visszamenőleg is jár.</div></div><button class="btn primary pog-btn" data-act="passbuy" ${(state.pog||0)<PASS.prem?'disabled':''}>${PASS.prem} ${pogIc()}</button></div>`}
+    ${P.prem?'':`<div class="pass-buy"><div><b>Prémium bérlet</b><div class="note">Az árát visszakapod: a prémium sávon összesen 58 pogácsa jár, egyre többet ad: az elején 3, a végén 8 (a 27. megállóig már 50). Mellé tárgyak, ládák, kávé, a 15. megállón kizárólagos keret, a végállomáson kizárólagos skin. Visszamenőleg is jár.</div></div><button class="btn primary pog-btn" data-act="passbuy" ${(state.pog||0)<PASS.prem?'disabled':''}>${PASS.prem} ${pogIc()}</button></div>`}
     ${cl?`<button class="btn primary pass-all" data-act="passall">${ic('chest')}Minden elért jutalom átvétele</button>`:''}
     <div class="pass-head note"><span></span><span>Megálló</span><span>Ingyenes</span><span>Prémium</span></div>
     <ol class="pass-line">${rows}</ol>
