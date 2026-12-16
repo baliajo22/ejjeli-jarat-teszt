@@ -1931,6 +1931,7 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 .ejf-tier b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2a1a4a;border:1px solid #8a4dff;font:700 11px/1 var(--f-mono)}
 .ejf-tier.on{opacity:1;background:rgba(138,77,255,.18)}.ejf-tier.on b{background:#8a4dff;color:#fff}
 .ejf-step{margin:10px 0 6px}
+.ejf-move{margin-top:16px;padding-top:12px;border-top:1px solid rgba(150,80,255,.35)}.ejf-move .ejf-step .note{display:block;margin-top:2px}
 .ejf-cands{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.ejf-cand{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;padding:5px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;font:inherit;font-size:10.5px;cursor:pointer}
 .ejf-cand.on{border-color:#a874ff;box-shadow:0 0 0 2px rgba(168,116,255,.35)}.ejf-cand .itile{width:52px;height:52px}
 .ejf-vars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ejf-var{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:radial-gradient(circle at 50% 35%,rgba(120,50,220,.35),rgba(14,8,28,.8));color:inherit;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
@@ -5241,7 +5242,14 @@ function ejfApply(s,eq){ const m=ejfStatMul(ejfCount(eq)); if(m>1) for(const k o
 const itemArt=it=>it&&it.ejf?`<image href="items/${it.ejf}.webp" x="0" y="0" width="64" height="64"/>`:(ITEM_ART[it&&it.base]||ITEM_DEFAULT);
 // tesztgombok: csak a tesztoldalon és csak vendég (nem a közös szerverre mentett) hősön, hogy az éles mentésbe ne kerüljön
 const ejfTestOk=()=>typeof window!=='undefined'&&!!window.EJ_TEST&&!(typeof ONLINE!=='undefined'&&ONLINE.user&&!ONLINE.guest);
-let EJF_SEL=null, EJF_VAR=0;
+let EJF_SEL=null, EJF_VAR=0, EJF_MV=null, EJF_MT=null;
+// átültetés: az Éjfél-varázs átkerül egy jobb, ugyanolyan helyre való tárgyra; ára 5 nehéz küldetésnyi forint
+function ejfMoveCost(){ const lvl=state.level||1, g0=(5+lvl*7.5)*1.6, k=Math.max(...QUEST_FR)*questCoffee(lvl)/4.3; return Math.max(50,Math.round(5*g0*k*goldMult()/10)*10); }
+function ejfOwned(){ return [...Object.values(state.equip),...state.inv].filter(it=>it&&it.ejf); }
+function ejfTargets(src){ return [...Object.values(state.equip),...state.inv].filter(it=>it&&!it.ejf&&it.slot===src.slot&&it.id!==src.id&&(it.slot!=='fegyver'||(WEAPONS[state.cls]||[]).includes(it.base))); }
+function ejfMove(){ const src=EJF_MV&&ejfFind(EJF_MV), dst=EJF_MT&&ejfFind(EJF_MT), c=ejfMoveCost(); if(!src||!dst||!src.ejf||dst.ejf||src.slot!==dst.slot) return; if(state.gold<c){ toast(`Ehhez ${fmt(c)} Ft kell.`); return; }
+  state.gold-=c; dst.ejfOrig=dst.name; dst.ejf=src.ejf; dst.name=src.name; delete src.ejf; src.name=src.ejfOrig||src.base; delete src.ejfOrig; EJF_MV=null; EJF_MT=null; save(); sfx('special');
+  toast(`Átültetve: ${dst.name} mostantól a jobb tárgyad statjaival dolgozik.`); render(); }
 function ejfImgs(it){ const k=it.slot==='fegyver'?state.cls:it.slot; return [1,2,3].map(v=>`ejf_${k}_${v}`); }
 function ejfCands(){ const out=[]; for(const [k,it] of Object.entries(state.equip)) if(it&&!it.ejf) out.push({it,where:'eq'}); for(const it of state.inv) if(it&&!it.ejf&&it.slot&&(it.slot!=='fegyver'||(WEAPONS[state.cls]||[]).includes(it.base))) out.push({it,where:'inv'}); return out; }
 function ejfFind(id){ for(const it of Object.values(state.equip)) if(it&&it.id===id) return it; return state.inv.find(x=>x&&x.id===id); }
@@ -5261,7 +5269,14 @@ function ejfCard(){ if((state.level||1)<EJF_LVL) return `<section class="card ej
     ${ek?`<div class="ejf-step"><b>1. Melyik tárgyadat alakítod át?</b></div><div class="ejf-cands">${cands.length?cands.map(({it,where})=>`<button class="ejf-cand ${sel&&sel.id===it.id?'on':''}" data-act="ejfpick" data-id="${it.id}" title="${esc(it.name)}">${itemTile(it)}<span>${esc(SLOT_NAME[it.slot])}${where==='eq'?' · rajtad':''}</span></button>`).join(''):'<p class="note">Nincs átalakítható tárgyad.</p>'}</div>
       ${sel?`<div class="ejf-step"><b>2. Válassz kinézetet:</b> <span class="note">${esc(sel.name)}</span></div><div class="ejf-vars">${ejfImgs(sel).map((im,v)=>`<button class="ejf-var ${EJF_VAR===v?'on':''}" data-act="ejfvar" data-v="${v}"><img src="items/${im}.webp" alt=""><span>${EJF_NAMES[sel.slot==='fegyver'?state.cls:sel.slot][v]}</span></button>`).join('')}</div>
       <button class="ejf-btn" data-act="ejfdo">${pic('mat_ejfelko')}Átalakítom · 1 ${EJKO_N}</button>`:''}`:''}
+    ${ejfMoveHtml()}
   </section>`; }
+function ejfMoveHtml(){ const own=ejfOwned(); if(!own.length) return ''; const src=EJF_MV&&ejfFind(EJF_MV), dst=EJF_MT&&ejfFind(EJF_MT), c=ejfMoveCost(), tg=src?ejfTargets(src):[];
+  const tile=(it,act,on)=>`<button class="ejf-cand ${on?'on':''}" data-act="${act}" data-id="${it.id}" title="${esc(it.name)}">${itemTile(it)}<span>${esc(SLOT_NAME[it.slot])} · ${it.lvl}. sz.${Object.values(state.equip).includes(it)?' · rajtad':''}</span></button>`;
+  return `<div class="ejf-move"><div class="ejf-step"><b>Átültetés jobb tárgyra</b> <span class="note">Szintet léptél, és jobb tárgyat találtál? Az Éjfél-varázs (kinézet és szettbónusz) átköltözik rá, a régi tárgy visszakapja eredeti formáját. Ára: ${fmt(c)} Ft, Éjfélkő nem kell.</span></div>
+    <div class="ejf-step"><b>1. Melyik Éjfél-tárgyadat?</b></div><div class="ejf-cands">${own.map(it=>tile(it,'ejfmv',src&&src.id===it.id)).join('')}</div>
+    ${src?`<div class="ejf-step"><b>2. Melyik tárgyra kerüljön?</b> <span class="note">(${esc(SLOT_NAME[src.slot])})</span></div><div class="ejf-cands">${tg.length?tg.map(it=>tile(it,'ejfmt',dst&&dst.id===it.id)).join(''):'<p class="note">Nincs másik ilyen tárgyad. Szerezz egyet, és gyere vissza.</p>'}</div>`:''}
+    ${src&&dst?`<button class="ejf-btn" data-act="ejfmove" ${state.gold<c?'disabled':''}>${pic('mat_ejfelko')}Átültetem · ${fmt(c)} Ft</button>`:''}</div>`; }
 function ejfSetTip(){ const n=ejfCount(state.equip); return `<div class="tip-set"><div class="tip-set-h">${pic('mat_ejfelko')}Éjfél-szett <b>${n}/9</b></div>${EJF_TIERS.map(([c,t])=>`<div class="tip-set-r ${n>=c?'on':''}"><i>${c}</i><span>${t}</span></div>`).join('')}</div>`; }
 // 5 szilánk → 1 Éjfélkő, animációval
 function ejfForge(){ if((state.ejks||0)<EJKS_N) return; state.ejks-=EJKS_N; state.ejko=(state.ejko||0)+1; save(); render(); sfx('special');
@@ -5270,7 +5285,7 @@ function ejfForge(){ if((state.ejks||0)<EJKS_N) return; state.ejks-=EJKS_N; stat
     <h3 class="ff-t">Összeállt egy ${EJKO_N}!</h3><p class="note ff-p">${EJKS_N} szilánkból egy egész kő lett. Nálad: ${state.ejko} db.</p><button class="btn primary ff-b" data-act="closemg">Szuper!</button></div></div>`; }
 function ejfDo(){ const it=EJF_SEL&&ejfFind(EJF_SEL); if(!it||it.ejf||(state.ejko||0)<1) return; const v=EJF_VAR||0, key=it.slot==='fegyver'?state.cls:it.slot;
   const oldTile=itemTile(it), n0=ejfCount(state.equip), worn=Object.values(state.equip).includes(it);
-  state.ejko--; it.ejf=ejfImgs(it)[v]; it.name=EJF_NAMES[key][v]; EJF_SEL=null; EJF_VAR=0; save(); render();
+  state.ejko--; it.ejfOrig=it.name; it.ejf=ejfImgs(it)[v]; it.name=EJF_NAMES[key][v]; EJF_SEL=null; EJF_VAR=0; save(); render();
   const n=ejfCount(state.equip), newT=EJF_TIERS.find(([c])=>c>n0&&c<=n), nextT=EJF_TIERS.find(([c])=>c>n);
   ejfAnim(it,oldTile,worn,n,newT,nextT); }
 // az átalakítás nagy pillanata: kő érkezik, megreped, örvény, villanás, kirajzolódik az új tárgy
@@ -7253,13 +7268,16 @@ document.addEventListener('click',e=>{
     case 'ejfvar': EJF_VAR=+el.dataset.v; render(); return;
     case 'ejfdo': ejfDo(); return;
     case 'ejfforge': ejfForge(); return;
+    case 'ejfmv': EJF_MV=el.dataset.id; EJF_MT=null; render(); return;
+    case 'ejfmt': EJF_MT=el.dataset.id; render(); return;
+    case 'ejfmove': ejfMove(); return;
     case 'passtest': { if(!ejfTestOk()) return; const P=passSt(), k=el.dataset.k;   // csak a tesztoldalon, vendéghősön
       if(k==='all') P.pts=Math.max(P.pts||0,PASS.stops*PASS.step); else if(k==='prem') P.prem=true; else if(k==='reset') state.pass={m:passKey(),pts:0,prem:false,cf:[],cp:[],ex:0};
       save(); openPass(true); return; }
     case 'ejftest': { if(!ejfTestOk()) return; const k=el.dataset.k;   // csak a tesztoldalon
       if(k==='give'){ state.ejks=(state.ejks||0)+100; state.ejko=(state.ejko||0)+100; toast('Teszt: +100 szilánk, +100 Éjfélkő'); }
       else if(k==='lvl'){ state.level=Math.max(state.level,EJF_LVL); state.xp=0; toast('Teszt: szint '+EJF_LVL); }
-      else if(k==='reset'){ for(const it of [...Object.values(state.equip),...state.inv]) if(it&&it.ejf){ delete it.ejf; it.name=it.base; } toast('Teszt: Éjfél-tárgyak visszaalakítva'); }
+      else if(k==='reset'){ for(const it of [...Object.values(state.equip),...state.inv]) if(it&&it.ejf){ delete it.ejf; it.name=it.ejfOrig||it.base; delete it.ejfOrig; } toast('Teszt: Éjfél-tárgyak visszaalakítva'); }
       save(); render(); return; }
     case 'passpop': passPop(+el.dataset.i,el.dataset.p==='1'); return;
     case 'passpopx': { const pp=$('#passpop'); if(pp) pp.innerHTML=''; return; }
