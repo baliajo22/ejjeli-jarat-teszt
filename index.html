@@ -2038,6 +2038,11 @@ html body .mg-card.pass-card{max-width:620px;background:linear-gradient(180deg,r
 .pass-ticket::before,.pass-ticket::after{content:'';position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg,#0e0f1f)}
 .pass-ticket::before{left:-9px}.pass-ticket::after{right:-9px}
 .pass-ticket h2{margin:2px 0 2px}
+.pass-ticket>div{position:relative;z-index:1}
+.pass-tk-stone{position:absolute;right:13%;top:50%;width:150px;height:150px;margin-top:-75px;opacity:.32;transform:rotate(14deg);filter:drop-shadow(0 0 14px rgba(170,90,255,.8));pointer-events:none;animation:tkStone 5s ease-in-out infinite}
+.pass-tk-stone.s2{right:auto;left:42%;width:90px;height:90px;margin-top:-20px;opacity:.18;transform:rotate(-22deg);animation-delay:-2.5s}
+@keyframes tkStone{50%{opacity:.45;filter:drop-shadow(0 0 22px rgba(190,110,255,1))}}
+@media(max-width:480px){.pass-tk-stone{width:100px;height:100px;margin-top:-50px;right:22%}.pass-tk-stone.s2{display:none}}
 .pass-big{font:700 34px/1 var(--f-mono);color:var(--sodium);text-align:right}.pass-big small{font-size:15px;opacity:.7}
 .pass-pr{color:var(--sodium)}
 .pass-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.pass-bar i{display:block;height:100%;background:linear-gradient(90deg,#b3121f,#ff4b3a 70%,#ff9a6a);border-radius:6px;box-shadow:0 0 10px rgba(255,70,50,.55)}
@@ -5307,11 +5312,11 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
   const cols=PASS_STOP.map((n,i)=>`<div class="pt-col ${i<s-1?'lit':''} ${i<s?'done':''} ${i===s?'next':''}">${bub(i,false)}<div class="pt-node" title="${esc(n)}"><b>${i+1}</b></div>${bub(i,true)}</div>`).join('');
   $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card pass-card" data-act="noop" role="dialog" aria-label="Éjszakai bérlet">
     <button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button>
-    <div class="pass-ticket"><div><span class="label">${ic('moon')}Éjszakai bérlet</span><h2>${esc(passName())}</h2><div class="note">${passRange()} · még ${passDaysLeft()} napig érvényes · ${P.prem?'<b class="pass-pr">PRÉMIUM</b>':'ingyenes sáv'}</div></div><div class="pass-big mono">${s}<small>/${PASS.stops}</small></div></div>
+    <div class="pass-ticket"><img class="pass-tk-stone" src="ic/mat_ejfelko.webp" alt="" aria-hidden="true"><img class="pass-tk-stone s2" src="ic/mat_ejfelko.webp" alt="" aria-hidden="true"><div><span class="label">${ic('moon')}Éjszakai bérlet</span><h2>${esc(passName())}</h2><div class="note">${passRange()} · még ${passDaysLeft()} napig érvényes · ${P.prem?'<b class="pass-pr">PRÉMIUM</b>':'ingyenes sáv'}</div></div><div class="pass-big mono">${s}<small>/${PASS.stops}</small></div></div>
     <div class="pass-bar"><i style="width:${Math.round(100*inStep/need)}%"></i></div>
     <div class="row between note pass-prog" style="margin:4px 0 6px"><span>${s>=PASS.stops?'Végállomás! Következő ráadás-láda':'Következő megálló'}: ${szIc()}<b>${fmt(inStep)}/${fmt(need)}</b></span><span>Összegyűjtve: ${szIc()}<b>${fmt(P.pts)}</b></span></div>
     <div class="pass-how"><span class="pass-how-t">${szIc()}Éjféli parázs jár:</span><span>Küldetés <b>+10</b></span><span>Napi feladat <b>+80</b></span><span>Heti kihívás <b>+300</b></span><span>Aréna <b>+5–15</b></span><span>Kazamata, Mélység <b>+20</b></span><span>Főgonosz <b>+15</b></span><span>Céhharc <b>+20</b></span><span class="pass-how-r">${PASS.step} parázs = 1 megálló</span></div>
-    ${P.prem?'':`<div class="pass-buy">${passBuyArt()}<div><b>Prémium bérlet</b><div class="note">Az árát visszakapod: a prémium sávon összesen 50 pogácsa jár. Mellé tárgyak, ládák, kávé, a 15. megállón kizárólagos keret, a végállomáson kizárólagos skin. Visszamenőleg is jár.</div></div><button class="ejf-btn pass-buy-btn" data-act="passbuy" ${(state.pog||0)<PASS.prem?'disabled':''}>${PASS.prem} ${pogIc()}</button></div>`}
+    ${P.prem?'':`<div class="pass-buy">${passBuyArt()}<div><b>Prémium bérlet</b><div class="note">Az árát visszakapod: a prémium sávon összesen 50 pogácsa jár. Mellé tárgyak, ládák, kávé, a 15. megállón kizárólagos keret, a 29. megállón egy ritka Éjfélkő, a végállomáson kizárólagos skin. Visszamenőleg is jár.</div></div><button class="ejf-btn pass-buy-btn" data-act="passbuy" ${(state.pog||0)<PASS.prem?'disabled':''}>${PASS.prem} ${pogIc()}</button></div>`}
     ${cl?`<button class="btn primary pass-all" data-act="passall">${ic('chest')}Minden elért jutalom átvétele</button>`:''}
     <div class="pt-lab">▲ Ingyenes sáv</div><div class="pt-wrap"><div class="pt-track" id="ptrack">${cols}<div class="pt-end">${ic('moon')}<span>Végállomás</span></div></div></div><div class="pt-lab prem">▼ Prémium sáv${P.prem?'':' '+ic('lock')}</div>
     <p class="note pt-tip">Koppints bármelyik jutalomra, hogy megnézd. A zölden villogókat már át is veheted.</p>
