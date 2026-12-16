@@ -5316,6 +5316,7 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
     <div class="pass-bar"><i style="width:${Math.round(100*inStep/need)}%"></i></div>
     <div class="row between note pass-prog" style="margin:4px 0 6px"><span>${s>=PASS.stops?'Végállomás! Következő ráadás-láda':'Következő megálló'}: ${szIc()}<b>${fmt(inStep)}/${fmt(need)}</b></span><span>Összegyűjtve: ${szIc()}<b>${fmt(P.pts)}</b></span></div>
     <div class="pass-how"><span class="pass-how-t">${szIc()}Éjféli parázs jár:</span><span>Küldetés <b>+10</b></span><span>Napi feladat <b>+80</b></span><span>Heti kihívás <b>+300</b></span><span>Aréna <b>+5–15</b></span><span>Kazamata, Mélység <b>+20</b></span><span>Főgonosz <b>+15</b></span><span>Céhharc <b>+20</b></span><span class="pass-how-r">${PASS.step} parázs = 1 megálló</span></div>
+    ${ejfTestOk()?`<div class="ejf-test"><b>TESZT</b><button class="btn small" data-act="passtest" data-k="all">Minden megálló elérve</button>${P.prem?'':`<button class="btn small" data-act="passtest" data-k="prem">Prémium ingyen</button>`}<button class="btn small" data-act="passtest" data-k="reset">Bérlet nullázása</button></div>`:''}
     ${P.prem?'':`<div class="pass-buy">${passBuyArt()}<div><b>Prémium bérlet</b><div class="note">Az árát visszakapod: a prémium sávon összesen 50 pogácsa jár. Mellé tárgyak, ládák, kávé, a 15. megállón kizárólagos keret, a 29. megállón egy második Éjfélkő, a végállomáson kizárólagos skin. Visszamenőleg is jár.</div></div><button class="ejf-btn pass-buy-btn" data-act="passbuy" ${(state.pog||0)<PASS.prem?'disabled':''}>${PASS.prem} ${pogIc()}</button></div>`}
     ${cl?`<button class="btn primary pass-all" data-act="passall">${ic('chest')}Minden elért jutalom átvétele</button>`:''}
     <div class="pt-lab">▲ Ingyenes sáv</div><div class="pt-wrap"><div class="pt-track" id="ptrack">${cols}<div class="pt-end">${ic('moon')}<span>Végállomás</span></div></div></div><div class="pt-lab prem">▼ Prémium sáv${P.prem?'':' '+ic('lock')}</div>
@@ -7250,6 +7251,9 @@ document.addEventListener('click',e=>{
     case 'ejfvar': EJF_VAR=+el.dataset.v; render(); return;
     case 'ejfdo': ejfDo(); return;
     case 'ejfforge': ejfForge(); return;
+    case 'passtest': { if(!ejfTestOk()) return; const P=passSt(), k=el.dataset.k;   // csak a tesztoldalon, vendéghősön
+      if(k==='all') P.pts=Math.max(P.pts||0,PASS.stops*PASS.step); else if(k==='prem') P.prem=true; else if(k==='reset') state.pass={m:passKey(),pts:0,prem:false,cf:[],cp:[],ex:0};
+      save(); openPass(); return; }
     case 'ejftest': { if(!ejfTestOk()) return; const k=el.dataset.k;   // csak a tesztoldalon
       if(k==='give'){ state.ejks=(state.ejks||0)+100; state.ejko=(state.ejko||0)+100; toast('Teszt: +100 szilánk, +100 Éjfélkő'); }
       else if(k==='lvl'){ state.level=Math.max(state.level,EJF_LVL); state.xp=0; toast('Teszt: szint '+EJF_LVL); }
