@@ -5233,9 +5233,9 @@ function ejkoInfo(){ $('#overlay-root').innerHTML=`<div class="overlay" data-act
 /* ===== Éjfél-szett: Éjfélkővel átalakított tárgyak, darabszám szerint erősödő bónusz ===== */
 const EJF_NAMES={fej:['Éjfél-csuklya','Éjfél-sisak','Éjféli kalauzsapka'],nyaklanc:['Holdsarló-medál','Éjfél-lánc','Éjfél-nyakpánt'],test:['Éjfél-kabát','Éjfél-vért','Éjfél-köpeny'],gyuru:['Holdsarló-gyűrű','Éjfél-pecsétgyűrű','Éjfél-hurok'],kesztyu:['Éjfél-kesztyű','Éjfél-karmok','Rúnás éjfélkesztyű'],ov:['Holdcsatos öv','Éjfél-táskás öv','Éjfél-zsinór'],cipo:['Éjfél-bakancs','Éjfél-lábvért','Lidércfutó cipő'],kabala:['Holdérme','Éjfekete macska','Éjféli zsebóra'],
   kidobo:['Éjfél-ütő','Éjfél-bokszer','Éjfél-buzogány'],magus:['Éjfél-tévébot','Éjfél-grimoár','Antennapálca'],zsebmetszo:['Éjfél-tőrpár','Éjfél-rugóskés','Éjfél-dobókések'],futar:['Éjfél-csúzli','Éjfél-számszeríj','Holdsarló-íj']};
-const EJF_TIERS=[[1,'+5% minden alapstat'],[2,'+5% XP és forint mindenből'],[3,'Holdfény-kávé: minden 5. küldetés nem fogyaszt kávét'],[5,'Éjféli visszhang: 10% esély dupla küldetésjutalomra'],[9,'Az Éjszaka Ura: Lidércpajzs (harconként egyszer túléled a halálos ütést 1 életerővel), +12% minden alapstat és lila izzás a portrédon']];
+const EJF_TIERS=[[1,'+5% minden alapstat'],[2,'+5% XP és forint mindenből'],[3,'Holdfény-kávé: minden 5. küldetés nem fogyaszt kávét'],[5,'Éjféli visszhang: 10% esély dupla küldetésjutalomra'],[7,'+12% minden alapstat (az 1. darab +5%-a helyett)'],[9,'Az Éjszaka Ura: Lidércpajzs (harconként egyszer túléled a halálos ütést 1 életerővel) és lila izzás a portrédon']];
 const ejfCount=eq=>Object.values(eq||{}).filter(it=>it&&it.ejf).length;
-const ejfStatMul=n=>n>=9?1.12:n>=1?1.05:1;
+const ejfStatMul=n=>n>=7?1.12:n>=1?1.05:1;
 function ejfApply(s,eq){ const m=ejfStatMul(ejfCount(eq)); if(m>1) for(const k of Object.keys(s)) if(typeof s[k]==='number') s[k]=Math.round(s[k]*m); return s; }
 const itemArt=it=>it&&it.ejf?`<image href="items/${it.ejf}.webp" x="0" y="0" width="64" height="64"/>`:(ITEM_ART[it&&it.base]||ITEM_DEFAULT);
 // tesztgombok: csak a tesztoldalon és csak vendég (nem a közös szerverre mentett) hősön, hogy az éles mentésbe ne kerüljön
