@@ -1939,6 +1939,7 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 .ejf-lord .port{animation:ejfLord 2.6s ease-in-out infinite}.doll.ejf-lord .doll-port{animation:ejfLord 2.6s ease-in-out infinite}
 @keyframes ejfLord{0%,100%{filter:drop-shadow(0 0 6px rgba(150,70,255,.6))}50%{filter:drop-shadow(0 0 18px rgba(170,90,255,.95))}}
 /* Éjszakai bérlet */
+.mg-card.pass-card.no-anim{animation:none!important}
 .pass-ban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px 8px 8px;border-radius:14px;cursor:pointer;color:inherit;font:inherit;background:linear-gradient(110deg,rgba(60,28,110,.95),rgba(40,22,80,.95) 60%,rgba(90,20,40,.9));border:1px solid rgba(170,120,255,.55);box-shadow:0 4px 18px rgba(80,30,160,.35);position:relative;overflow:hidden}
 .pass-ban::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.08) 45%,transparent 60%);transform:translateX(-100%);animation:passShine 4s ease-in-out infinite}
 @keyframes passShine{60%,100%{transform:translateX(100%)}}
@@ -5207,7 +5208,7 @@ function passClaim(i,prem){ const P=passSt(); if(!passCan(P,i,prem)) return; con
 function passClaimAll(){ const P=passSt(), got=[]; for(let i=0;i<passStop(P);i++){ for(const pr of [false,true]) if(passCan(P,i,pr)){ const r=passClaim(i,pr); if(r) got.push(r); } }
   while(passExtra(P)>(P.ex||0)){ P.ex=(P.ex||0)+1; state.chests=(state.chests||0)+1; got.push({k:'chest',n:1}); if(Math.random()<.2){ state.ejks=(state.ejks||0)+1; got.push({k:'ejks',n:1}); } if(P.prem){ const g=Math.round((200+(state.level||1)*80)*2); state.gold+=g; got.push({k:'gold',n:g}); } }
   if(got.length){ save(); sfx('levelup'); }
-  openPass(); passShowGot(got); }
+  openPass(true); passShowGot(got); }
 function passBuy(){ const P=passSt(); if(P.prem) return; if(!spendPog(PASS.prem)) return; P.prem=true; save(); sfx('levelup'); toast('Megvan a prémium Éjszakai bérlet! A már elért megállók prémium jutalma is átvehető.'); openPass(); }
 // a prémium kártya hátterében a havi skin és keret (ha már megvan a rajzuk)
 function passBuyArt(){ const sk=SKINS[PASS_SKIN], fr=FRAME_BY[PASS_FRAME]; if(!sk&&!fr) return ''; const sx=String(state.sex||'m')[0];
@@ -5304,13 +5305,13 @@ function passShowGot(got){ const el=$('#passpop'); if(!el||!got.length) return; 
   el.innerHTML=`<div class="pp-back" data-act="passpopx"><div class="pp-card pp-got ${one&&passBig(got[0])?'big':''}" data-act="noop"><button class="ins-x" data-act="passpopx" aria-label="Bezárás">×</button>
     <span class="label">${ic('chest')}Megkaptad</span>${one?`<div class="pp-art">${passRwArt(got[0])}</div><h3>${esc(passRwTxt(got[0]))}</h3>`:`<div class="pp-grid">${got.map(r=>`<div class="pb ${passBig(r)?'big':''} got-new"><span class="pb-in">${passRwArt(r)}</span><span class="pb-l">${passRwShort(r)}</span></div>`).join('')}</div>`}
     <button class="btn primary" data-act="passpopx" style="width:100%">Szuper!</button></div></div>`; }
-function passClaimOne(i,prem){ const r=passClaim(i,prem); if(!r) return; save(); sfx('levelup'); openPass(); passShowGot([r]); }
-function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(P), inStep=s>=PASS.stops?((P.pts-PASS.stops*PASS.step)%PASS.extra):(P.pts%PASS.step), need=s>=PASS.stops?PASS.extra:PASS.step;
+function passClaimOne(i,prem){ const r=passClaim(i,prem); if(!r) return; save(); sfx('levelup'); openPass(true); passShowGot([r]); }
+function openPass(keep){ if(!state||!passOn()) return; const oc=keep&&$('.pass-card'), oT=oc?oc.scrollTop:0, oL=oc&&$('#ptrack')?$('#ptrack').scrollLeft:null; const P=passSt(), s=passStop(P), inStep=s>=PASS.stops?((P.pts-PASS.stops*PASS.step)%PASS.extra):(P.pts%PASS.step), need=s>=PASS.stops?PASS.extra:PASS.step;
   const mo=PASS_MONTHS[(+P.m.split('-')[1]||1)-1], cl=passClaimable();
   const bub=(i,prem)=>{ const r=passRw((prem?PASS_PREMR:PASS_FREE)[i]), got=(prem?P.cp:P.cf).includes(i), can=passCan(P,i,prem), lock=prem&&!P.prem;
     return `<button class="pb ${prem?'prem':'free'} ${passBig(r)?'big':''} ${got?'got':can?'can':''} ${lock?'lock':''}" data-act="passpop" data-i="${i}" data-p="${prem?1:0}" title="${esc(passRwTxt(r))}"><span class="pb-in">${passRwArt(r)}</span><span class="pb-l">${passRwShort(r)}</span>${got?'<i class="pb-ok">✓</i>':lock?'<i class="pb-lk">'+ic('lock')+'</i>':''}</button>`; };
   const cols=PASS_STOP.map((n,i)=>`<div class="pt-col ${i<s-1?'lit':''} ${i<s?'done':''} ${i===s?'next':''}">${bub(i,false)}<div class="pt-node" title="${esc(n)}"><b>${i+1}</b></div>${bub(i,true)}</div>`).join('');
-  $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card pass-card" data-act="noop" role="dialog" aria-label="Éjszakai bérlet">
+  $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card pass-card${oc?' no-anim':''}" data-act="noop" role="dialog" aria-label="Éjszakai bérlet">
     <button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button>
     <div class="pass-ticket"><img class="pass-tk-stone" src="ic/mat_ejfelko.webp" alt="" aria-hidden="true"><img class="pass-tk-stone s2" src="ic/mat_ejfelko.webp" alt="" aria-hidden="true"><div><span class="label">${ic('moon')}Éjszakai bérlet</span><h2>${esc(passName())}</h2><div class="note">${passRange()} · még ${passDaysLeft()} napig érvényes · ${P.prem?'<b class="pass-pr">PRÉMIUM</b>':'ingyenes sáv'}</div></div><div class="pass-big mono">${s}<small>/${PASS.stops}</small></div></div>
     <div class="pass-bar"><i style="width:${Math.round(100*inStep/need)}%"></i></div>
@@ -5323,6 +5324,7 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
     <p class="note pt-tip">Koppints bármelyik jutalomra, hogy megnézd. A zölden villogókat már át is veheted.</p>
     <div id="passpop"></div>
   </div></div>`;
+  if(oc){ const c=$('.pass-card'), t=$('#ptrack'); if(c) c.scrollTop=oT; if(t&&oL!=null){ t.style.scrollBehavior='auto'; t.scrollLeft=oL; t.style.scrollBehavior=''; } return; }   // átvétel után: marad, ahol voltál
   requestAnimationFrame(()=>{ const t=$('#ptrack'), c=t&&t.children[1+Math.max(0,Math.min(PASS.stops-1,s-1))]; if(t&&c) t.scrollLeft=Math.max(0,c.offsetLeft-t.clientWidth/2+c.offsetWidth/2); }); }
 function taskReward(t){ const L=state.level; return {gold:Math.round((25+L*10)*(t.d===2?1.8:1)*goldMult()*petGold()), xp:Math.round(Math.max(t.d===2?25:15,Math.round(xpNeed(L)*(t.d===2?.1:.06)))*petXp())}; }
 function tasksClaimable(){ if(!state) return false; if(nhClaimable()) return true; tasksReset(); return !loginInfo().claimed||state.daily.tasks.some(t=>t.done&&!t.claimed)||(state.weekly.task.done&&!state.weekly.task.claimed)||(state.chests||0)>0||(!state.daily.bonus&&state.daily.tasks.every(t=>t.claimed)); }
@@ -7253,7 +7255,7 @@ document.addEventListener('click',e=>{
     case 'ejfforge': ejfForge(); return;
     case 'passtest': { if(!ejfTestOk()) return; const P=passSt(), k=el.dataset.k;   // csak a tesztoldalon, vendéghősön
       if(k==='all') P.pts=Math.max(P.pts||0,PASS.stops*PASS.step); else if(k==='prem') P.prem=true; else if(k==='reset') state.pass={m:passKey(),pts:0,prem:false,cf:[],cp:[],ex:0};
-      save(); openPass(); return; }
+      save(); openPass(true); return; }
     case 'ejftest': { if(!ejfTestOk()) return; const k=el.dataset.k;   // csak a tesztoldalon
       if(k==='give'){ state.ejks=(state.ejks||0)+100; state.ejko=(state.ejko||0)+100; toast('Teszt: +100 szilánk, +100 Éjfélkő'); }
       else if(k==='lvl'){ state.level=Math.max(state.level,EJF_LVL); state.xp=0; toast('Teszt: szint '+EJF_LVL); }
