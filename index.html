@@ -1892,13 +1892,16 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 @keyframes pbPulse{50%{transform:scale(1.08)}}
 .pb-ok,.pb-lk{position:absolute;top:-2px;right:6px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-style:normal;font-size:11px;font-weight:800}
 .pb-ok{background:var(--ok);color:#06210f}.pb-lk{background:#2a2350;border:1px solid rgba(170,120,255,.6)}.pb-lk .ic{width:10px;height:10px}
-.pb-rar{display:grid;place-items:center;width:100%;height:100%;border-radius:50%}.pb-rar.r1{box-shadow:inset 0 0 0 2px #5aa0ff}.pb-rar.r2{box-shadow:inset 0 0 0 2px #b36bff}.pb-rar.r3{box-shadow:inset 0 0 0 2px #ffae3a}
+.pb-rar{display:grid;place-items:center;width:100%;height:100%;border-radius:50%}.pb-rar.r1{box-shadow:inset 0 0 0 2px #7ad07a}.pb-rar.r2{box-shadow:inset 0 0 0 2px #5aa0ff}.pb-rar.r3{box-shadow:inset 0 0 0 2px #b36bff}.pb-rar.r4{box-shadow:inset 0 0 0 2px #ffae3a,0 0 10px rgba(255,174,58,.5)}
+.ic.ejko-ic,img.ejko-ic{filter:drop-shadow(0 0 6px rgba(170,80,255,.8))}
+.mat-ejko{border:1px solid rgba(170,80,255,.7)!important;background:radial-gradient(circle at 50% 30%,rgba(140,60,230,.35),rgba(20,10,40,.6))!important;cursor:pointer;color:inherit;font:inherit;box-shadow:0 0 12px rgba(150,70,255,.35)}
+.ejko-card{max-width:340px;text-align:center;align-items:center}.ejko-card h3{margin:0;font-size:22px;color:#d9b8ff}.ejko-big img{width:130px;height:130px}
 .pt-tip{margin:0 0 4px;text-align:center}
 #passpop:empty{display:none}
 .pp-back{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(6,6,16,.6);backdrop-filter:blur(3px)}
 .pp-card{position:relative;width:min(340px,100%);max-height:90vh;overflow:auto;padding:18px 18px 16px;border-radius:16px;background:linear-gradient(180deg,#2a1f4d,#171836);border:2px solid rgba(170,120,255,.6);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;animation:pop .25s ease-out both}
 .pp-card.big{border-color:var(--sodium);box-shadow:0 0 30px rgba(242,163,58,.35)}
-.pp-card h3{margin:0;font-size:19px}.pp-card .label{justify-content:center}
+.pp-card h3{margin:0;font-size:19px}.pp-card .label{justify-content:center;padding:0 34px;text-align:center;line-height:1.35}
 .pp-art{display:grid;place-items:center;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%)}
 .pp-art .ic,.pp-art img.pic{width:72px;height:72px}.pp-art .port.pb-port{width:110px;height:110px;border-radius:14px}
 .pp-card.big .pp-art{width:160px;height:160px}.pp-card.big .pp-art .port.pb-port{width:140px;height:140px}
@@ -5060,8 +5063,8 @@ const PASS_BASE=[2026,11,18];   // az első szezon kezdete (dec. 18.); utána mi
 const PASS_NAMES={'2026-12-18':'Évváltó bérlet 2026/27'};
 const PASS_PTS={quest:10,arena:5,arena_win:10,dungeon:20,boss:15,raid:15,guild_war:20,daily:80,poker:3,advent:20};
 const PASS_STOP=['Széll Kálmán tér','Margit híd','Jászai Mari tér','Nyugati pályaudvar','Oktogon','Király utca','Deák Ferenc tér','Astoria','Blaha Lujza tér','Keleti pályaudvar','Rákóczi tér','Corvin-negyed','Boráros tér','Petőfi híd','Móricz Zsigmond körtér','Gellért tér','Fővám tér','Kálvin tér','Ferenciek tere','Vörösmarty tér','Kossuth Lajos tér','Batthyány tér','Clark Ádám tér','Várkert Bazár','Döbrentei tér','Szabadság híd','Örs vezér tere','Kőbánya-Kispest','Újpest-központ','Az Éjszaka Végállomása'];
-const PASS_FREE='g1 x1 c20 g1 ch1 x1 p2 g1 c30 ch1 x2 g2 p3 c30 it2 g2 x2 c40 p3 ch1 g3 x3 c40 p5 ch1 g3 x3 c50 p5 ch2'.split(' ');
-const PASS_PREMR='g2 x2 it1 c50 p2 x2 ch2 g3 c50 it2 p3 x3 g3 ch2 fr it2 p4 c60 x3 g4 ch2 p5 x4 it3 g4 p8 c60 ch3 p10 sk'.split(' ');   // a prémiummal együtt (ingyenes 18 + prémium 32) összesen 50 pogácsa, egyre nagyobb adagokban
+const PASS_FREE='g1 x1 c20 g1 ch1 x1 p2 g1 c30 ch1 x2 g2 p3 c30 it4 g2 x2 c40 p3 ch1 g3 x3 c40 p5 ch1 g3 x3 p5 c50 ch2'.split(' ');
+const PASS_PREMR='g2 x2 it3 c50 p2 x2 ch2 g3 c50 it4 p3 x3 g3 ch2 fr it4 p4 c60 x3 g4 ch2 p5 x4 it4 g4 p8 c60 p10 ek1 sk'.split(' ');   // a prémiummal együtt (ingyenes 18 + prémium 32) összesen 50 pogácsa, egyre nagyobb adagokban
 const PASS_SKIN='berlet', PASS_FRAME='berlet';   // a havi kizárólagos skin és keret (ha még nincs meg a rajza, pogácsát ad helyette)
 const PASS_MONTHS=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
 function passWin(d=new Date()){ let st=new Date(PASS_BASE[0],PASS_BASE[1],PASS_BASE[2]); if(d<st) return {st,en:new Date(st.getFullYear(),st.getMonth()+1,PASS_BASE[2]),pre:true};
@@ -5087,15 +5090,17 @@ function passRw(code){ const L=state.level||1, m=/^([a-z]+)(\d*)$/.exec(code)||[
   if(k==='c') return {k:'cof',n:v};
   if(k==='p') return {k:'pog',n:v};
   if(k==='ch') return {k:'chest',n:v};
-  if(k==='it') return {k:'item',n:v};
+  if(k==='it') return {k:'item',n:Math.min(4,v)};
+  if(k==='ek') return {k:'ejko',n:v};
   if(k==='fr') return FRAME_BY[PASS_FRAME]?{k:'frame',f:PASS_FRAME}:{k:'pog',n:15};
   if(k==='sk') return SKINS[PASS_SKIN]?{k:'skin',s:PASS_SKIN}:{k:'pog',n:30};
   return {k:'pog',n:1}; }
-function passRwTxt(r){ return r.k==='gold'?`${fmt(r.n)} Ft`:r.k==='xp'?`${fmt(r.n)} XP`:r.k==='cof'?`+${r.n} kávé`:r.k==='pog'?`${r.n} pogácsa`:r.k==='chest'?`${r.n} Heti láda`:r.k==='item'?['','Ritka tárgy','Epikus tárgy','Legendás tárgy'][r.n]:r.k==='frame'?`Keret: ${FRAME_BY[r.f].n}`:r.k==='skin'?`Skin: ${SKINS[r.s].n}`:''; }
+function passRwTxt(r){ return r.k==='gold'?`${fmt(r.n)} Ft`:r.k==='xp'?`${fmt(r.n)} XP`:r.k==='cof'?`+${r.n} kávé`:r.k==='pog'?`${r.n} pogácsa`:r.k==='chest'?`${r.n} Heti láda`:r.k==='item'?RAR_NAME[r.n]+' tárgy':r.k==='ejko'?EJKO_N:r.k==='frame'?`Keret: ${FRAME_BY[r.f].n}`:r.k==='skin'?`Skin: ${SKINS[r.s].n}`:''; }
 function passRwIc(r){ return r.k==='gold'?ic('coin','ic-gold'):r.k==='xp'?ic('xp'):r.k==='cof'?ic('coffee'):r.k==='pog'?pogIc():r.k==='chest'?chestIc('sm'):r.k==='item'?ic('equip'):r.k==='frame'?ic('frame'):ic('hero'); }
 function passGive(r){ if(r.k==='gold') state.gold+=r.n; else if(r.k==='xp') gainXp(r.n); else if(r.k==='cof') state.energy=(state.energy||0)+r.n; else if(r.k==='pog') state.pog=(state.pog||0)+r.n;
   else if(r.k==='chest') state.chests=(state.chests||0)+r.n;
-  else if(r.k==='item'){ const it=genItem(state.level,null,state.cls,Math.min(3,r.n)); if(!addItem(it)) toast('Tele a táskád, a tárgy árát kaptad meg.'); }
+  else if(r.k==='ejko') state.ejko=(state.ejko||0)+r.n;
+  else if(r.k==='item'){ const it=genItem(state.level,null,state.cls,Math.min(4,r.n)); if(!addItem(it)) toast('Tele a táskád, a tárgy árát kaptad meg.'); }
   else if(r.k==='frame'){ if(!(state.frames||[]).includes(r.f)) state.frames=[...(state.frames||[]),r.f]; }
   else if(r.k==='skin'){ if(!(state.skins||[]).includes(r.s)){ state.skins=[...(state.skins||[]),r.s];  } } }
 function passCan(P,i,prem){ return i<passStop(P)&&!(prem?P.cp:P.cf).includes(i)&&(!prem||P.prem); }
@@ -5117,14 +5122,16 @@ function passBanner(){ if(!state||!passOn()) return ''; const P=passSt(), s=pass
     <span class="pass-ban-sub">${cl?'<b class="pass-ban-go">Jutalom vár, vedd át!</b>':`${szIc()}<b>${fmt(inStep)}/${fmt(need)}</b> · minden küldetés +10`}${nx&&!cl?` · köv.: ${passRwShort(nx)}`:''}</span></span><span class="pass-ban-arr">›</span></button>`; }
 function passChip(){ if(!passOn()) return ''; const P=passSt(), s=passStop(P);
   return `<button class="mg-chip mg-wide pass-chip" data-act="openpass"><span class="mg-ic">${ic('moon')}</span>Éjszakai bérlet <span class="pass-mini mono">${s}/${PASS.stops}</span>${passClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button>`; }
+const EJKO_N='Éjfélkő', EJKO_D='A város legritkább kincse. Csak a legmélyebb éjszakában szilárdul meg, és sosem alszik ki benne a lila tűz.';
+function ejkoInfo(){ $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card ejko-card" data-act="noop" role="dialog" aria-label="${EJKO_N}"><button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button><div class="ejko-big">${pic('mat_ejfelko','ejko-ic')}</div><h3>${EJKO_N}</h3><p class="note">${EJKO_D}</p><span class="chip">Nálad: ${state.ejko||0} db</span></div></div>`; }
 const kShort=n=>n>=1e6?(Math.round(n/1e5)/10+'M').replace('.',','):n>=1e4?Math.round(n/1e3)+'e':fmt(n);
-function passBig(r){ return r.k==='frame'||r.k==='skin'||r.k==='item'||(r.k==='pog'&&r.n>=6); }
-function passRwShort(r){ return r.k==='gold'?kShort(r.n)+' Ft':r.k==='xp'?kShort(r.n)+' XP':r.k==='cof'?'+'+r.n+' kávé':r.k==='pog'?r.n+' pogácsa':r.k==='chest'?r.n+' láda':r.k==='item'?['','Ritka','Epikus','Legendás'][r.n]:r.k==='frame'?'Keret':r.k==='skin'?'Skin':''; }
+function passBig(r){ return r.k==='frame'||r.k==='skin'||r.k==='item'||r.k==='ejko'||(r.k==='pog'&&r.n>=6); }
+function passRwShort(r){ return r.k==='gold'?kShort(r.n)+' Ft':r.k==='xp'?kShort(r.n)+' XP':r.k==='cof'?'+'+r.n+' kávé':r.k==='pog'?r.n+' pogácsa':r.k==='chest'?r.n+' láda':r.k==='item'?RAR_NAME[r.n]:r.k==='ejko'?EJKO_N:r.k==='frame'?'Keret':r.k==='skin'?'Skin':''; }
 function passRwArt(r){ const sx=String(state.sex||'m')[0];
   if(r.k==='skin') return portrait(artOf(state.cls,sx+'#'+r.s),'pb-port');
   if(r.k==='frame') return portrait(artOf(state.cls,sexLook(state)),frc({frame:r.f},'pb-port'));
-  if(r.k==='gold') return pic('moneybag'); if(r.k==='xp') return ic('xp'); if(r.k==='cof') return pic('coffee'); if(r.k==='pog') return pic('pog'); if(r.k==='chest') return pic('chest_closed'); if(r.k==='item') return `<span class="pb-rar r${r.n}">${pic('equip')}</span>`; return ''; }
-function passRwDesc(r){ return r.k==='gold'?'Forint a szintedhez igazítva.':r.k==='xp'?'Tapasztalati pont a szintedhez igazítva.':r.k==='cof'?'Kávé (energia). A 100 fölé is felmehet.':r.k==='pog'?'Pogácsa, a játék prémium pénze.':r.k==='chest'?'Heti láda: a Kocsmában nyithatod ki.':r.k==='item'?`${['','Ritka','Epikus','Legendás'][r.n]} felszerelés a szintedhez, véletlen helyre.`:r.k==='frame'?`${FRAME_BY[r.f].n}: kizárólagos portrékeret, csak a prémium bérletből. Mindenki látja.`:r.k==='skin'?`${SKINS[r.s].n}: kizárólagos skin, csak a prémium bérlet végállomásán. Mindenki látja.`:''; }
+  if(r.k==='gold') return pic('moneybag'); if(r.k==='xp') return ic('xp'); if(r.k==='cof') return pic('coffee'); if(r.k==='pog') return pic('pog'); if(r.k==='chest') return pic('chest_closed'); if(r.k==='item') return `<span class="pb-rar r${r.n}">${pic('equip')}</span>`; if(r.k==='ejko') return pic('mat_ejfelko','ejko-ic'); return ''; }
+function passRwDesc(r){ return r.k==='gold'?'Forint a szintedhez igazítva.':r.k==='xp'?'Tapasztalati pont a szintedhez igazítva.':r.k==='cof'?'Kávé (energia). A 100 fölé is felmehet.':r.k==='pog'?'Pogácsa, a játék prémium pénze.':r.k==='chest'?'Heti láda: a Kocsmában nyithatod ki.':r.k==='item'?`${RAR_NAME[r.n]} felszerelés a szintedhez, véletlen helyre.`:r.k==='ejko'?EJKO_D:r.k==='frame'?`${FRAME_BY[r.f].n}: kizárólagos portrékeret, csak a prémium bérletből. Mindenki látja.`:r.k==='skin'?`${SKINS[r.s].n}: kizárólagos skin, csak a prémium bérlet végállomásán. Mindenki látja.`:''; }
 function passPop(i,prem){ const P=passSt(), r=passRw((prem?PASS_PREMR:PASS_FREE)[i]), got=(prem?P.cp:P.cf).includes(i), can=passCan(P,i,prem), lock=prem&&!P.prem, reached=i<passStop(P);
   const st=got?'<span class="chip pp-st ok">✓ Átvetted</span>':can?'':lock?`<span class="chip pp-st">${ic('lock')} Prémium bérlet kell hozzá</span>`:!reached?`<span class="chip pp-st">Még ${fmt((i+1)*PASS.step-(P.pts||0))} parázs kell</span>`:'';
   const el=$('#passpop'); if(!el) return;
@@ -5571,7 +5578,7 @@ function renderMuhely(){
   const m=mats(), n=craftStatN(), r=CRAFT.rar, cost=craftCost(), fee=craftFee(r);
   CRAFT.stats=CRAFT.stats.slice(0,n);
   let html=`${boltTabs()}${banner('muhely')}<section class="scene"><span class="label">${ic('workshop')}Műhely · Gyuri bácsi satupadja</span><h2>Amit nem használsz, abból lesz az új</h2><p>Szedd szét a felesleges cuccaidat nyersanyagra, aztán készíts belőlük saját tárgyat, olyan tulajdonságokkal, amilyeneket te választasz.</p></section>`;
-  html+=`<section class="card"><div class="row between" style="margin-bottom:8px"><span class="label">${ic('box')}Nyersanyagaid</span></div><div class="mat-row">${MATS.map((x,i)=>`<div class="mat r${i}">${matIc(i)}<b class="mono">${m[x.id]||0}</b><span>${x.name}</span></div>`).join('')}</div>
+  html+=`<section class="card"><div class="row between" style="margin-bottom:8px"><span class="label">${ic('box')}Nyersanyagaid</span></div><div class="mat-row">${MATS.map((x,i)=>`<div class="mat r${i}">${matIc(i)}<b class="mono">${m[x.id]||0}</b><span>${x.name}</span></div>`).join('')}${state.ejko?`<button class="mat mat-ejko" data-act="ejkoinfo"><span class="mat-ic"><img src="ic/mat_ejfelko.webp" alt="" aria-hidden="true"></span><b class="mono">${state.ejko}</b><span>${EJKO_N}</span></button>`:''}</div>
     <details class="mat-conv"><summary class="note">Átváltás: ${CONVERT_N} alacsonyabb → 1 magasabb</summary>${MATS.slice(0,4).map((x,i)=>`<div class="row between conv-row"><span class="row" style="gap:6px">${matIc(i,'sm')}${CONVERT_N} → ${matIc(i+1,'sm')}1</span><button class="btn small" data-act="matconv" data-r="${i}" ${(m[x.id]||0)<CONVERT_N||state.gold<craftFee(i)?'disabled':''}>${fmt(craftFee(i))} Ft</button></div>`).join('')}</details></section>`;
   // crafting
   html+=`<section class="card stack"><span class="label">${ic('refresh')}Saját tárgy készítése</span>
@@ -7074,6 +7081,7 @@ document.addEventListener('click',e=>{
     case 'opentasks': openTasks(); return;
     case 'openpass': openPass(); return;
     case 'passall': passClaimAll(); return;
+    case 'ejkoinfo': ejkoInfo(); return;
     case 'passpop': passPop(+el.dataset.i,el.dataset.p==='1'); return;
     case 'passpopx': { const pp=$('#passpop'); if(pp) pp.innerHTML=''; return; }
     case 'passclaim': passClaimOne(+el.dataset.i,el.dataset.p==='1'); return;
