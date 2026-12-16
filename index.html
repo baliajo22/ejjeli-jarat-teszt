@@ -5012,7 +5012,7 @@ function passExtra(p){ return Math.max(0,Math.floor(((p.pts||0)-PASS.stops*PASS.
 function passDaysLeft(){ const d=new Date(), e=new Date(d.getFullYear(),d.getMonth()+1,1); return Math.max(1,Math.ceil((e-d)/864e5)); }
 let PASS_GAIN=0, PASS_GAIN_AT=0;   // a harc végén kiírt friss szikra
 const szIc=(c='')=>pic('szikra_piros','szk '+c);
-const szChip=n=>`<span class="chip szk-chip">${szIc()}+${fmt(n)} piros lidércszikra</span>`;
+const szChip=n=>`<span class="chip szk-chip">${szIc()}+${fmt(n)} éjféli parázs</span>`;
 function passAdd(n){ if(!state||!n||!passOn()) return; const P=passSt(), b=passStop(P), bx=passExtra(P); P.pts=(P.pts||0)+Math.round(n); if(now()-PASS_GAIN_AT>4000) PASS_GAIN=0; PASS_GAIN+=Math.round(n); PASS_GAIN_AT=now(); const a=passStop(P);
   if(a>b) setTimeout(()=>toast(`Éjszakai bérlet: elérted a(z) ${PASS_STOP[a-1]} megállót! Vedd át a jutalmat a Kocsmában.`),1100);
   else if(a>=PASS.stops&&passExtra(P)>bx) setTimeout(()=>toast('Éjszakai bérlet: új ráadás-láda vár!'),1100); }
@@ -5056,7 +5056,7 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
     <div class="pass-ticket"><div><span class="label">${ic('moon')}Éjszakai bérlet</span><h2>${mo[0].toUpperCase()+mo.slice(1)}i bérlet</h2><div class="note">még ${passDaysLeft()} napig érvényes · ${P.prem?'<b class="pass-pr">PRÉMIUM</b>':'ingyenes sáv'}</div></div><div class="pass-big mono">${s}<small>/${PASS.stops}</small></div></div>
     <div class="pass-bar"><i style="width:${Math.round(100*inStep/need)}%"></i></div>
     <div class="row between note pass-prog" style="margin:4px 0 6px"><span>${s>=PASS.stops?'Végállomás! Következő ráadás-láda':'Következő megálló'}: ${szIc()}<b>${fmt(inStep)}/${fmt(need)}</b></span><span>Összegyűjtve: ${szIc()}<b>${fmt(P.pts)}</b></span></div>
-    <div class="pass-how"><span class="pass-how-t">${szIc()}Piros lidércszikra jár:</span><span>Küldetés <b>+10</b></span><span>Napi feladat <b>+80</b></span><span>Heti kihívás <b>+300</b></span><span>Aréna <b>+5–15</b></span><span>Kazamata, Mélység <b>+20</b></span><span>Főgonosz <b>+15</b></span><span>Céhharc <b>+20</b></span><span class="pass-how-r">${PASS.step} szikra = 1 megálló</span></div>
+    <div class="pass-how"><span class="pass-how-t">${szIc()}Éjféli parázs jár:</span><span>Küldetés <b>+10</b></span><span>Napi feladat <b>+80</b></span><span>Heti kihívás <b>+300</b></span><span>Aréna <b>+5–15</b></span><span>Kazamata, Mélység <b>+20</b></span><span>Főgonosz <b>+15</b></span><span>Céhharc <b>+20</b></span><span class="pass-how-r">${PASS.step} parázs = 1 megálló</span></div>
     ${P.prem?'':`<div class="pass-buy">${passBuyArt()}<div><b>Prémium bérlet</b><div class="note">Az árát visszakapod: a prémium sávon összesen 50 pogácsa jár. Mellé tárgyak, ládák, kávé, a 15. megállón kizárólagos keret, a végállomáson kizárólagos skin. Visszamenőleg is jár.</div></div><button class="btn primary pog-btn" data-act="passbuy" ${(state.pog||0)<PASS.prem?'disabled':''}>${PASS.prem} ${pogIc()}</button></div>`}
     ${cl?`<button class="btn primary pass-all" data-act="passall">${ic('chest')}Minden elért jutalom átvétele</button>`:''}
     <div class="pass-heads"><div class="pass-head note"><span></span><span>Megálló</span><span>Ingyenes</span><span>Prémium</span></div><div class="pass-head note pass-head2"><span></span><span>Megálló</span><span>Ingyenes</span><span>Prémium</span></div></div>
@@ -5065,7 +5065,7 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
 function taskReward(t){ const L=state.level; return {gold:Math.round((25+L*10)*(t.d===2?1.8:1)*goldMult()*petGold()), xp:Math.round(Math.max(t.d===2?25:15,Math.round(xpNeed(L)*(t.d===2?.1:.06)))*petXp())}; }
 function tasksClaimable(){ if(!state) return false; if(nhClaimable()) return true; tasksReset(); return !loginInfo().claimed||state.daily.tasks.some(t=>t.done&&!t.claimed)||(state.weekly.task.done&&!state.weekly.task.claimed)||(state.chests||0)>0||(!state.daily.bonus&&state.daily.tasks.every(t=>t.claimed)); }
 function claimTask(i){ const t=i==='w'?state.weekly.task:state.daily.tasks[+i]; if(!t||!t.done||t.claimed) return; t.claimed=true;
-  if(i==='w'){ passAdd(300); if(passOn()) setTimeout(()=>toast('+300 piros lidércszikra az Éjszakai bérletre!'),1600); PASS_GAIN=0; state.chests=(state.chests||0)+1; const g=Math.round((100+state.level*40)*goldMult()); state.gold+=g; toast(`Megkaptad a Heti ládát és ${fmt(g)} Ft-ot!`); sfx('levelup'); }
+  if(i==='w'){ passAdd(300); if(passOn()) setTimeout(()=>toast('+300 éjféli parázs az Éjszakai bérletre!'),1600); PASS_GAIN=0; state.chests=(state.chests||0)+1; const g=Math.round((100+state.level*40)*goldMult()); state.gold+=g; toast(`Megkaptad a Heti ládát és ${fmt(g)} Ft-ot!`); sfx('levelup'); }
   else { const r=taskReward(t); state.gold+=r.gold; gainXp(r.xp); sfx('coins'); toast(`+${fmt(r.gold)} Ft, +${fmt(r.xp)} XP`);
     if(state.daily.tasks.every(x=>x.claimed)&&!state.daily.bonus){ state.daily.bonus=true; state.pog=(state.pog||0)+1; setTimeout(()=>toast('Mindhárom napi feladat kész: +1 pogácsa!'),1200); } }
   save(); renderTasks(); }
