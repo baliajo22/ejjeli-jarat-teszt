@@ -3506,7 +3506,7 @@ function heroFighter(st){
   const s={...st.stats}; for(const it of Object.values(st.equip||{})) if(it) for(const [k,v] of Object.entries(it.bonus||{})) s[k]+=v; if(typeof homeStats==='function') homeStats(s,st); if(typeof ejfApply==='function') ejfApply(s,st.equip);
   const w=st.equip&&st.equip.fegyver, armor=Object.values(st.equip||{}).reduce((a,it)=>a+(it?it.armor||0:0),0);
   const fx=skillFx(st);
-  return {wpn:st.equip&&st.equip.fegyver&&st.equip.fegyver.base, name:st.name, cls:st.cls, level:st.level, stats:s, wMin:w?w.min:1, wMax:w?w.max:3, armor:Math.round(armor*(1+(fx.armor||0))), hp:Math.round(maxHp(s.con,st.level,st.cls)*(1+(fx.hp||0))), frame:st.frame||'', pet:st.pet||'', art:artOf(st.cls,sexLook(st)||'m'), sex:sexLook(st)||'m', real:true, cid:st.cid, fx, ward:ejfCount(st.equip)>=5, lord:ejfCount(st.equip)>=9, wImg:st.equip&&st.equip.fegyver&&st.equip.fegyver.ejf};
+  return {wpn:st.equip&&st.equip.fegyver&&st.equip.fegyver.base, name:st.name, cls:st.cls, level:st.level, stats:s, wMin:w?w.min:1, wMax:w?w.max:3, armor:Math.round(armor*(1+(fx.armor||0))), hp:Math.round(maxHp(s.con,st.level,st.cls)*(1+(fx.hp||0))), frame:st.frame||'', pet:st.pet||'', art:artOf(st.cls,sexLook(st)||'m'), sex:sexLook(st)||'m', real:true, cid:st.cid, fx, ward:ejfCount(st.equip)>=9, lord:ejfCount(st.equip)>=9, wImg:st.equip&&st.equip.fegyver&&st.equip.fegyver.ejf};
 }
 function writeOther(st){ try{ if(st&&st._pub){ const raw=localStorage.getItem(CHAR_PREFIX+st.cid); const full=raw&&JSON.parse(raw); if(!full||full._pub) return; const {_pub,...pub}=st; localStorage.setItem(CHAR_PREFIX+st.cid, JSON.stringify({...full,...pub})); return; } localStorage.setItem(CHAR_PREFIX+st.cid, JSON.stringify(st)); }catch(e){} }
 
@@ -3804,7 +3804,7 @@ function armorRed(f){return Math.min(armorCap(f), f.armor/Math.max(1,f.level*10)
 function playerFighter(){
   const s=effStats(), w=state.equip.fegyver;
   const fx=skillFx(state);
-  return {snd:w&&w.base, name:state.name, cls:state.cls, level:state.level, stats:s, wMin:w?w.min:1, wMax:w?w.max:3, armor:Math.round(totalArmor()*(1+(fx.armor||0))), hp:Math.round(maxHp(s.con,state.level,state.cls)*(1+(fx.hp||0))), art:artOf(state.cls,sexLook(state)), wpn:w&&w.base, fx, frame:state.frame||'', real:true, ward:ejfCount(state.equip)>=5, lord:ejfCount(state.equip)>=9, wImg:w&&w.ejf};
+  return {snd:w&&w.base, name:state.name, cls:state.cls, level:state.level, stats:s, wMin:w?w.min:1, wMax:w?w.max:3, armor:Math.round(totalArmor()*(1+(fx.armor||0))), hp:Math.round(maxHp(s.con,state.level,state.cls)*(1+(fx.hp||0))), art:artOf(state.cls,sexLook(state)), wpn:w&&w.base, fx, frame:state.frame||'', real:true, ward:ejfCount(state.equip)>=9, lord:ejfCount(state.equip)>=9, wImg:w&&w.ejf};
 }
 // enemies ramp up gently over the first levels, then catch up with the normal curve by level 9
 function enemyLvl(l){ return 1+(l-1)*ENEMY_GROW; }
@@ -3881,7 +3881,7 @@ function simulate(a,b){
   while(hA>0 && hB>0 && n<300){ const att=t?b:a, def=t?a:b, af=att.fx||{}, df=def.fx||{}, hits=(CLASSES[att.cls].hits||1)+(af.extra&&Math.random()<af.extra?1:0);
     for(let h=0;h<hits&&hA>0&&hB>0;h++){ const r=strike(att, def, h>0);
       if(t) hA=Math.max(0,hA-r.dmg); else hB=Math.max(0,hB-r.dmg);
-      if(t&&hA<=0&&wA){ hA=1; wA=0; r.ward=1; } else if(!t&&hB<=0&&wB){ hB=1; wB=0; r.ward=1; }   // Lidércpajzs (Éjfél-szett 5+)
+      if(t&&hA<=0&&wA){ hA=1; wA=0; r.ward=1; } else if(!t&&hB<=0&&wB){ hB=1; wB=0; r.ward=1; }   // Lidércpajzs (Éjfél-szett 9)
       // talents: life steal for the attacker, thorns back at them
       if(r.dmg>0&&af.leech){ const g=Math.round(r.dmg*af.leech); if(t) hB=Math.min(mB,hB+g); else hA=Math.min(mA,hA+g); r.heal=g; }
       if(r.dmg>0&&df.thorns&&(t?hA:hB)>0){ const th=Math.max(1,Math.round(r.dmg*df.thorns)); if(t) hB=Math.max(0,hB-th); else hA=Math.max(0,hA-th); r.thorns=th; }
@@ -5233,7 +5233,7 @@ function ejkoInfo(){ $('#overlay-root').innerHTML=`<div class="overlay" data-act
 /* ===== Éjfél-szett: Éjfélkővel átalakított tárgyak, darabszám szerint erősödő bónusz ===== */
 const EJF_NAMES={fej:['Éjfél-csuklya','Éjfél-sisak','Éjféli kalauzsapka'],nyaklanc:['Holdsarló-medál','Éjfél-lánc','Éjfél-nyakpánt'],test:['Éjfél-kabát','Éjfél-vért','Éjfél-köpeny'],gyuru:['Holdsarló-gyűrű','Éjfél-pecsétgyűrű','Éjfél-hurok'],kesztyu:['Éjfél-kesztyű','Éjfél-karmok','Rúnás éjfélkesztyű'],ov:['Holdcsatos öv','Éjfél-táskás öv','Éjfél-zsinór'],cipo:['Éjfél-bakancs','Éjfél-lábvért','Lidércfutó cipő'],kabala:['Holdérme','Éjfekete macska','Éjféli zsebóra'],
   kidobo:['Éjfél-ütő','Éjfél-bokszer','Éjfél-buzogány'],magus:['Éjfél-tévébot','Éjfél-grimoár','Antennapálca'],zsebmetszo:['Éjfél-tőrpár','Éjfél-rugóskés','Éjfél-dobókések'],futar:['Éjfél-csúzli','Éjfél-számszeríj','Holdsarló-íj']};
-const EJF_TIERS=[[1,'+5% minden alapstat'],[2,'+5% XP és forint mindenből'],[3,'Holdfény-kávé: minden 5. küldetés nem fogyaszt kávét'],[5,'Lidércpajzs: harconként egyszer túléled a halálos ütést 1 életerővel'],[7,'Éjféli visszhang: 10% esély dupla küldetésjutalomra'],[9,'Az Éjszaka Ura: +12% minden alapstat és lila izzás a portrédon']];
+const EJF_TIERS=[[1,'+5% minden alapstat'],[2,'+5% XP és forint mindenből'],[3,'Holdfény-kávé: minden 5. küldetés nem fogyaszt kávét'],[5,'Éjféli visszhang: 10% esély dupla küldetésjutalomra'],[9,'Az Éjszaka Ura: Lidércpajzs (harconként egyszer túléled a halálos ütést 1 életerővel), +12% minden alapstat és lila izzás a portrédon']];
 const ejfCount=eq=>Object.values(eq||{}).filter(it=>it&&it.ejf).length;
 const ejfStatMul=n=>n>=9?1.12:n>=1?1.05:1;
 function ejfApply(s,eq){ const m=ejfStatMul(ejfCount(eq)); if(m>1) for(const k of Object.keys(s)) if(typeof s[k]==='number') s[k]=Math.round(s[k]*m); return s; }
@@ -6834,7 +6834,7 @@ function doFight(){
   if(res.win){
     const fr=Math.min(1,state.active.frac||1), qg=Math.round(q.gold*goldMult()*petGold()*fr), qx=Math.round(q.xp*xpMult()*petXp()*homeXpq()*fr); petStat().q=(petStat().q||0)+1;
     state.gold+=qg; rw+=`<span class="chip">${ic('coin','ic-gold')}+${qg} Ft</span><span class="chip">${ic('xp','ic-xp')}+${qx} XP</span>`;
-    if(ejfCount(state.equip)>=7&&Math.random()<.1){ state.gold+=qg; gainXp(qx); rw+=`<span class="chip ejf-chip">${pic('mat_ejfelko')}Éjféli visszhang: még +${qg} Ft, +${qx} XP</span>`; }
+    if(ejfCount(state.equip)>=5&&Math.random()<.1){ state.gold+=qg; gainXp(qx); rw+=`<span class="chip ejf-chip">${pic('mat_ejfelko')}Éjféli visszhang: még +${qg} Ft, +${qx} XP</span>`; }
     if(state.guild&&state.guild.members.length){ const d=state.guild.members.length*3; state.guild.treasury+=d; rw+=`<span class="chip">${ic('user')}+${d} Ft a céhkasszába</span>`; }
     if(Math.random()<POG_RATE.quest[q.diff||0]*evPog()*petPog()*fr){ state.pog++; rw+=pogChip(1); }
     if(state.firstQuestDay!==todayKey()){ state.firstQuestDay=todayKey(); state.pog++; rw+=`<span class="chip pog-chip">${pogIc()}+1 · napi első küldetés</span>`; }
