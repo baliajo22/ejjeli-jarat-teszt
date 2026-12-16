@@ -2001,6 +2001,9 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 .pp-art .ic,.pp-art img.pic{width:72px;height:72px}.pp-art .port.pb-port{width:110px;height:110px;border-radius:14px}
 .pp-card.big .pp-art{width:160px;height:160px}.pp-card.big .pp-art .port.pb-port{width:140px;height:140px}
 .pp-st{margin:2px 0}
+html body .mg-chip .ejf-new{position:absolute;top:-9px;right:-4px;padding:2px 7px;border-radius:999px;font:800 10px/1.2 var(--f-body,inherit);letter-spacing:.08em;color:#fff;background:linear-gradient(160deg,#b98cff,#7a3cf0);box-shadow:0 0 0 2px rgba(18,19,33,.9),0 0 12px #a66bff;animation:ejfNewP 1.8s ease-in-out infinite}
+@keyframes ejfNewP{50%{box-shadow:0 0 0 2px rgba(18,19,33,.9),0 0 20px #c49bff,0 0 30px rgba(166,107,255,.6)}}
+html body .tab .dot.ejf-dot{width:10px;height:10px;animation:ejfNewP 1.8s ease-in-out infinite;background:#a66bff;box-shadow:0 0 0 2px rgba(18,19,33,.9),0 0 10px #a66bff,0 0 18px rgba(166,107,255,.6)}
 .pp-item{width:100%;text-align:left;padding:10px;border-radius:12px;background:rgba(10,6,24,.55);border:1px solid rgba(170,120,255,.35)}.pp-item .tip-list{margin-top:6px}
 .pp-card .ejf-btn{margin-top:6px}
 .pp-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 0}
@@ -4816,7 +4819,7 @@ const CHATB=()=>!!MB.unread&&state.level>=GUILD_UNLOCK&&!(view==='ceh'&&guildTab
 function renderTabs(){
   const t=[['karakter','Karakter'],...(HOME_ON?[['lakas','Albérlet']]:[]),['kocsma','Kocsma'],['bolt','Bolt'],['rang','Ranglétra'],['arena','Aréna'],['kazamata','Kazamata'],['ceh','Céh']];
   const ready = state.active && state.active.endsAt<=now();
-  return `<nav class="tabs"><div class="in">${t.map(([k,l])=>`<button class="tab" data-act="view" data-v="${k}" ${view===k||(k==='karakter'&&view==='ered')?'aria-current="page"':''}>${TAB_ICON[k]}${l}${k==='ceh'&&CHATB()?`<span class="chat-b" title="Új üzenet a céh chatben" aria-label="Új üzenet a céh chatben"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="8" cy="10.5" r="1.4"/><circle cx="12" cy="10.5" r="1.4"/><circle cx="16" cy="10.5" r="1.4"/></svg></span>`:''}${(k==='kocsma'&&(ready||wheelFreeReady()||tasksClaimable())&&view!=='kocsma')||(k==='karakter'&&view!=='karakter'&&skillOpen()>=0)||(k==='ceh'&&!CHATB()&&view!=='ceh'&&state.level>=GUILD_UNLOCK&&(raidReady()||gwAttention()))||(k==='kazamata'&&view!=='kazamata'&&bossReady())||(k==='bolt'&&state.freeReshop&&view!=='bolt')?'<span class="dot"></span>':''}${(k==='kazamata'&&state.level<DUNGEON_UNLOCK)||(k==='ceh'&&state.level<GUILD_UNLOCK)||(k==='lakas'&&state.level<HOME_LVL())?`<span class="lock-mini">${ic('lock')}</span>`:''}</button>`).join('')}</div></nav>`;
+  return `<nav class="tabs"><div class="in">${t.map(([k,l])=>`<button class="tab" data-act="view" data-v="${k}" ${view===k||(k==='karakter'&&view==='ered')?'aria-current="page"':''}>${TAB_ICON[k]}${l}${k==='ceh'&&CHATB()?`<span class="chat-b" title="Új üzenet a céh chatben" aria-label="Új üzenet a céh chatben"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="8" cy="10.5" r="1.4"/><circle cx="12" cy="10.5" r="1.4"/><circle cx="16" cy="10.5" r="1.4"/></svg></span>`:''}${(k==='kocsma'&&(ready||wheelFreeReady()||tasksClaimable())&&view!=='kocsma')||(k==='karakter'&&view!=='karakter'&&skillOpen()>=0)||(k==='ceh'&&!CHATB()&&view!=='ceh'&&state.level>=GUILD_UNLOCK&&(raidReady()||gwAttention()))||(k==='kazamata'&&view!=='kazamata'&&bossReady())||(k==='bolt'&&state.freeReshop&&view!=='bolt')?'<span class="dot"></span>':''}${k==='bolt'&&view!=='bolt'&&!state.freeReshop&&ejfNew()?'<span class="dot ejf-dot"></span>':''}${(k==='kazamata'&&state.level<DUNGEON_UNLOCK)||(k==='ceh'&&state.level<GUILD_UNLOCK)||(k==='lakas'&&state.level<HOME_LVL())?`<span class="lock-mini">${ic('lock')}</span>`:''}</button>`).join('')}</div></nav>`;
 }
 function questCost(q){
   return `<span class="with-ic">${ic('clock','ic-time')}${fmtDur(effDur(q))}${mountRed()?` <s class="muted">${fmtDur(q.dur)}</s>`:''}</span><span class="with-ic">${ic('coffee','ic-coffee')}−${qCost(q)} kávé</span>`;
@@ -5233,7 +5236,9 @@ function passBanner(){ if(!state||!passOn()) return ''; const P=passSt(), s=pass
     <span class="pass-ban-sub">${cl?'<b class="pass-ban-go">Jutalom vár, vedd át!</b>':`${szIc()}<b>${fmt(inStep)}/${fmt(need)}</b> · minden küldetés +10`}${nx&&!cl?` · köv.: ${passRwShort(nx)}`:''}</span></span><span class="pass-ban-arr">›</span></button>`; }
 function passChip(){ if(!passOn()) return ''; const P=passSt(), s=passStop(P);
   return `<button class="mg-chip mg-wide pass-chip" data-act="openpass"><span class="mg-ic">${ic('moon')}</span>Éjszakai bérlet <span class="pass-mini mono">${s}/${PASS.stops}</span>${passClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button>`; }
-const EJF_LVL=50;   // az Éjfél-szett és a szilánkok ettől a szinttől
+const EJF_LVL=50;
+// lila jelző a Bolt fülön és a Műhely gombon: 50 felett az első megnyitásig, utána ha össze lehet rakni egy követ
+function ejfNew(){ return !!state&&(state.level||1)>=EJF_LVL&&(!state.ejfSeen||(state.ejks||0)>=EJKS_N); }   // az Éjfél-szett és a szilánkok ettől a szinttől
 const EJF_RATE={quest_win:.006,arena_win:.01,deep:.035,dungeon:.02,boss:.015,raid:.015}, EJF_PITY=80, EJF_STONE=.0015;
 let EJF_DROP='';
 // ritka, véletlen lelet a győzelmek után; 80 üres harc után biztosan esik (rejtett szerencseszámláló)
@@ -5724,7 +5729,7 @@ function vehicleLine(){
   return `<button class="veh-line none" data-act="gogarage">${ic('wheel','ic-time')}Gyalog jársz. Jármű a Garázsban →</button>`;
 }
 function boltTabs(){ const ch=(k,l,icon,extra='')=>`<button class="mg-chip ${boltTab===k?'on':''}" role="tab" data-act="bolttab" data-t="${k}" aria-selected="${boltTab===k}"><span class="mg-ic">${icon}</span>${l}${extra}</button>`;
-  return `<div class="mg-bar" role="tablist">${ch('kisbolt','Kisbolt',pic('grocery'))}${ch('garazs','Garázs',pic('garage'),activeVeh()?'':'<span class="mg-dot" aria-label="nincs járműved"></span>')}${ch('muhely','Műhely',pic('workshop'))}</div>`; }
+  return `<div class="mg-bar" role="tablist">${ch('kisbolt','Kisbolt',pic('grocery'))}${ch('garazs','Garázs',pic('garage'),activeVeh()?'':'<span class="mg-dot" aria-label="nincs járműved"></span>')}${ch('muhely','Műhely',pic('workshop'),ejfNew()&&boltTab!=='muhely'?'<span class="ejf-new" aria-label="Újdonság: Éjfél-átalakítás">ÚJ</span>':'')}</div>`; }
 
 /* ================= workshop: take items apart for materials, build your own gear ================= */
 const MATS=[
@@ -5811,7 +5816,7 @@ function renderGarazs(){
 }
 function renderBolt(){
   if(boltTab==='garazs') return renderGarazs();
-  if(boltTab==='muhely') return renderMuhely();
+  if(boltTab==='muhely'){ if((state.level||1)>=EJF_LVL&&!state.ejfSeen){ state.ejfSeen=1; setTimeout(()=>{ try{ save(); }catch(e){} },0); } return renderMuhely(); }
   const refresh=5+state.level*2, coffee=8+state.level*2;
   let html=`${boltTabs()}${banner('bolt')}<section class="scene"><span class="label">${ic('grocery')}Kisbolt · non-stop</span><h2>Feri éjjel is nyitva tart</h2><p>Turis kabátok, átkozott sapkák és egy pult, ahol a kávé mindig forró. A kínálat minden éjfélkor megújul.</p></section>
   <section class="card"><div class="item" style="padding:0"><div class="itile" style="--rc:#d9a06b;display:grid;place-items:center;color:#d9a06b">${pic('espresso','tile-pic')}</div>
