@@ -1850,6 +1850,8 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 }
 /* Éjfél-szett */
 .itile.ejf{box-shadow:0 0 0 2px #8a4dff,0 0 12px rgba(150,70,255,.6)!important;background:radial-gradient(circle at 50% 40%,rgba(120,50,220,.45),rgba(14,8,28,.95))!important}
+.ejf-drop{border-color:#b27cff!important;background:linear-gradient(90deg,rgba(90,30,170,.55),rgba(30,10,60,.6))!important;color:#e9d8ff!important;font-weight:800;box-shadow:0 0 14px rgba(160,80,255,.55);animation:ejfDrop 1.6s ease-in-out infinite}.ejf-drop img.pic{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+@keyframes ejfDrop{50%{box-shadow:0 0 24px rgba(180,100,255,.9)}}
 .ejf-chip{border-color:rgba(170,80,255,.7)!important;background:rgba(120,50,220,.18)!important}.ejf-chip img.pic{width:18px;height:18px;vertical-align:-4px;margin-right:3px}
 .ejf-card{border-color:rgba(150,80,255,.6)!important;background:linear-gradient(160deg,rgba(40,20,70,.95),rgba(16,12,32,.95))!important}
 .ejf-card .label img.ejf-lab{width:20px;height:20px;margin-right:4px}
@@ -4626,8 +4628,6 @@ function doDeep(pay){
     rw=`<span class="chip">${ic('coin','ic-gold')}+${fmt(g)} Ft</span><span class="chip">${ic('xp','ic-xp')}+${fmt(xp)} XP</span>`;
     if(x.boss||Math.random()<FLOOR_DROP){ const sp=x.boss, it=plainLoot(()=>genItem(x.level,null,null,sp?SPECIAL_RAR:undefined)), ok=addItem(it); rw+=lootCard(it,ok); }
     if(x.boss){ state.pog=(state.pog||0)+1; rw+=pogChip(1); }
-    { const wk=weekKey(); if(!state.deepWk||state.deepWk.w!==wk) state.deepWk={w:wk,n:0,got:0}; const W=state.deepWk; W.n++;   // hetente 1 szilánk 10 megnyert Mélység-harcért, mélységtől függetlenül
-      if(W.n>=DEEP_WK_N&&!W.got){ W.got=1; state.ejks=(state.ejks||0)+1; rw+=`<span class="chip ejf-chip">${pic('mat_ejfszilank')}+1 Éjfélkő-szilánk · heti ${DEEP_WK_N} Mélység-győzelem</span>`; } }
     const t=DEEP_TITLES.find(t=>t[0]===f); if(t){ state.titles=Array.from(new Set([...(state.titles||[]),t[1]])); rw+=`<span class="chip r4" style="font-weight:700">${ic('trophy')}Új cím: ${t[1]}</span>`; }
     rw+=`<span class="chip">${ic('down')}Nyitva: ${f+1}. emelet</span>`;
     gainXp(xp);
@@ -5075,7 +5075,7 @@ function openMonDung(id,i){ const d=DUNGEONS.find(x=>x.id===id); if(!d) return; 
     <p class="note" style="text-align:center;margin:0">${cl>=10?HT(`Végigverve, a bónusz jár: +${fmtPct(MON_K_XP)}% XP`,`Cleared, bonus earned: +${fmtPct(MON_K_XP)}% XP`):HT(`${cl}/10 legyőzve. A +${fmtPct(MON_K_XP)}% XP bónusz akkor jár, ha a főgonoszt is legyőzöd.`,`${cl}/10 defeated. The +${fmtPct(MON_K_XP)}% XP bonus comes when the boss falls too.`)}</p></div></div>`;
   const st=$('.mdv-stage'); if(st){ let x0=0; st.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true}); st.addEventListener('touchend',e=>{ const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50) openMonDung(MDV.id,MDV.i+(dx<0?1:-1)); },{passive:true}); } }
 function track(ev,n=1,arg){
-  if(!state||!n) return; if(PASS_PTS[ev]) passAdd(PASS_PTS[ev]*(+n||1)); if(ev==='quest'||ev==='arena_win') nhMark(ev,n); { const L=state.life||(state.life={days:1}), k=ev==='dungeon'&&arg==='deep'?'deepwin':ev; L[k]=(L[k]||0)+(+n||0); achSoon(); } tasksReset();
+  if(!state||!n) return; if(PASS_PTS[ev]) passAdd(PASS_PTS[ev]*(+n||1)); if(EJF_RATE[ev]||(ev==='dungeon')) ejfRoll(ev,arg); if(ev==='quest'||ev==='arena_win') nhMark(ev,n); { const L=state.life||(state.life={days:1}), k=ev==='dungeon'&&arg==='deep'?'deepwin':ev; L[k]=(L[k]||0)+(+n||0); achSoon(); } tasksReset();
   const hit=t=>{ if(t.done||t.ev!==ev||(t.arg&&t.arg!==arg)) return; t.p=Math.min(t.n,t.p+n); if(t.p>=t.n){ t.done=true; setTimeout(()=>toast(`Feladat teljesítve: ${t.txt}! Vedd át a jutalmat a Kocsmában.`),900); if(t!==state.weekly.task) track('daily',1); } };
   state.daily.tasks.forEach(hit); hit(state.weekly.task);
 }
@@ -5144,7 +5144,14 @@ function passBanner(){ if(!state||!passOn()) return ''; const P=passSt(), s=pass
     <span class="pass-ban-sub">${cl?'<b class="pass-ban-go">Jutalom vár, vedd át!</b>':`${szIc()}<b>${fmt(inStep)}/${fmt(need)}</b> · minden küldetés +10`}${nx&&!cl?` · köv.: ${passRwShort(nx)}`:''}</span></span><span class="pass-ban-arr">›</span></button>`; }
 function passChip(){ if(!passOn()) return ''; const P=passSt(), s=passStop(P);
   return `<button class="mg-chip mg-wide pass-chip" data-act="openpass"><span class="mg-ic">${ic('moon')}</span>Éjszakai bérlet <span class="pass-mini mono">${s}/${PASS.stops}</span>${passClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button>`; }
-const DEEP_WK_N=10;
+const EJF_LVL=50;   // az Éjfél-szett és a szilánkok ettől a szinttől
+const EJF_RATE={quest_win:.006,arena_win:.01,deep:.035,dungeon:.02,boss:.015,raid:.015}, EJF_PITY=80, EJF_STONE=.0015;
+let EJF_DROP='';
+// ritka, véletlen lelet a győzelmek után; 80 üres harc után biztosan esik (rejtett szerencseszámláló)
+function ejfRoll(ev,arg){ if(!state||(state.level||1)<EJF_LVL) return; const k=ev==='dungeon'&&arg==='deep'?'deep':ev, p=EJF_RATE[k]; if(!p) return;
+  state.ejfPity=(state.ejfPity||0)+1;
+  if((k==='deep'||k==='dungeon')&&Math.random()<EJF_STONE){ state.ejko=(state.ejko||0)+1; state.ejfPity=0; EJF_DROP=`<span class="chip ejf-drop">${pic('mat_ejfelko')}RITKA LELET: egy egész Éjfélkő!</span>`; return; }
+  if(Math.random()<p||state.ejfPity>=EJF_PITY){ state.ejks=(state.ejks||0)+1; state.ejfPity=0; EJF_DROP=`<span class="chip ejf-drop">${pic('mat_ejfszilank')}Ritka lelet: Éjfélkő-szilánk!</span>`; } }
 const EJKO_N='Éjfélkő', EJKO_D='A város legritkább kincse. Csak a legmélyebb éjszakában szilárdul meg, és sosem alszik ki benne a lila tűz.', EJKS_N=5;
 function ejkoInfo(){ $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card ejko-card" data-act="noop" role="dialog" aria-label="${EJKO_N}"><button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button><div class="ejko-big">${pic('mat_ejfelko','ejko-ic')}</div><h3>${EJKO_N}</h3><p class="note">${EJKO_D}</p><span class="chip">Nálad: ${state.ejko||0} db</span></div></div>`; }
 /* ===== Éjfél-szett: Éjfélkővel átalakított tárgyak, darabszám szerint erősödő bónusz ===== */
@@ -5160,14 +5167,15 @@ function ejfImgs(it){ const k=it.slot==='fegyver'?state.cls:it.slot; return [1,2
 function ejfCands(){ const out=[]; for(const [k,it] of Object.entries(state.equip)) if(it&&!it.ejf) out.push({it,where:'eq'}); for(const it of state.inv) if(it&&!it.ejf&&it.slot&&(it.slot!=='fegyver'||(WEAPONS[state.cls]||[]).includes(it.base))) out.push({it,where:'inv'}); return out; }
 function ejfFind(id){ for(const it of Object.values(state.equip)) if(it&&it.id===id) return it; return state.inv.find(x=>x&&x.id===id); }
 function ejfSetHtml(n){ return `<div class="ejf-tiers">${EJF_TIERS.map(([c,t])=>`<div class="ejf-tier ${n>=c?'on':''}"><b>${c}</b><span>${t}</span></div>`).join('')}</div>`; }
-function ejfCard(){ const ek=state.ejko||0, sz=state.ejks||0, n=ejfCount(state.equip), sel=EJF_SEL&&ejfFind(EJF_SEL);
+function ejfCard(){ if((state.level||1)<EJF_LVL) return `<section class="card ejf-card ejf-locked"><span class="label">${pic('mat_ejfelko','ejf-lab')}Éjfél-átalakítás</span><p class="note" style="margin:6px 0 0">A ${EJF_LVL}. szinttől nyílik meg. Utána ritka Éjfélkő-szilánkokra bukkanhatsz a harcok után, és belőlük különleges Éjfél-szettet készíthetsz.</p></section>`;
+  const ek=state.ejko||0, sz=state.ejks||0, n=ejfCount(state.equip), sel=EJF_SEL&&ejfFind(EJF_SEL);
   const cands=ejfCands();
   return `<section class="card ejf-card"><div class="row between"><span class="label">${pic('mat_ejfelko','ejf-lab')}Éjfél-átalakítás</span><span class="note">Éjfél-szett: <b>${n}/9</b></span></div>
     <p class="note" style="margin:4px 0 10px">Egy meglévő tárgyadat 1 Éjfélkővel Éjfél-darabbá alakíthatod: megtartja a statjait, új kinézetet kap, és beleszámít az Éjfél-szettbe. Minél több darabot hordasz, annál erősebb a szett.</p>
     <div class="ejf-stock"><button class="mat mat-ejko" data-act="ejkoinfo"><span class="mat-ic"><img src="ic/mat_ejfelko.webp" alt=""></span><b class="mono">${ek}</b><span>${EJKO_N}</span></button>
       <div class="mat mat-ejko sz"><span class="mat-ic"><img src="ic/mat_ejfszilank.webp" alt=""></span><b class="mono">${sz}/${EJKS_N}</b><span>Éjfélkő-szilánk</span></div>
       <button class="btn small primary" data-act="ejfforge" ${sz<EJKS_N?'disabled':''}>${EJKS_N} szilánk → 1 ${EJKO_N}</button></div>
-    <p class="note" style="margin:6px 0 10px">Szilánkot kapsz hetente: a heti kihívásért 1-et, a heti ${DEEP_WK_N} Mélység-győzelemért 1-et (most: ${Math.min(DEEP_WK_N,(state.deepWk&&state.deepWk.w===weekKey()?state.deepWk.n:0))}/${DEEP_WK_N}), a városi főgonosz top 10-ében 1-et (top 3-ban 2-t), és néha az Éjszakai bérlet ráadás-ládáiból. Egész Éjfélkő jár a prémium bérlet 29. megállóján.</p>
+    <p class="note" style="margin:6px 0 10px">Az Éjfélkő-szilánk ritka lelet: kis eséllyel bármelyik győzelem után ráakadhatsz, legtöbbször a Mélységben és a kazamatákban, ritkábban az arénában, a főgonosznál és a küldetéseken. Nagyon ritkán egy egész Éjfélkő is előkerül. Egész Éjfélkő jár a prémium bérlet 29. megállóján is.</p>
     ${ejfSetHtml(n)}
     ${ek?`<div class="ejf-step"><b>1. Melyik tárgyadat alakítod át?</b></div><div class="ejf-cands">${cands.length?cands.map(({it,where})=>`<button class="ejf-cand ${sel&&sel.id===it.id?'on':''}" data-act="ejfpick" data-id="${it.id}" title="${esc(it.name)}">${itemTile(it)}<span>${esc(SLOT_NAME[it.slot])}${where==='eq'?' · rajtad':''}</span></button>`).join(''):'<p class="note">Nincs átalakítható tárgyad.</p>'}</div>
       ${sel?`<div class="ejf-step"><b>2. Válassz kinézetet:</b> <span class="note">${esc(sel.name)}</span></div><div class="ejf-vars">${ejfImgs(sel).map((im,v)=>`<button class="ejf-var ${EJF_VAR===v?'on':''}" data-act="ejfvar" data-v="${v}"><img src="items/${im}.webp" alt=""><span>${EJF_NAMES[sel.slot==='fegyver'?state.cls:sel.slot][v]}</span></button>`).join('')}</div>
@@ -5219,7 +5227,7 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
 function taskReward(t){ const L=state.level; return {gold:Math.round((25+L*10)*(t.d===2?1.8:1)*goldMult()*petGold()), xp:Math.round(Math.max(t.d===2?25:15,Math.round(xpNeed(L)*(t.d===2?.1:.06)))*petXp())}; }
 function tasksClaimable(){ if(!state) return false; if(nhClaimable()) return true; tasksReset(); return !loginInfo().claimed||state.daily.tasks.some(t=>t.done&&!t.claimed)||(state.weekly.task.done&&!state.weekly.task.claimed)||(state.chests||0)>0||(!state.daily.bonus&&state.daily.tasks.every(t=>t.claimed)); }
 function claimTask(i){ const t=i==='w'?state.weekly.task:state.daily.tasks[+i]; if(!t||!t.done||t.claimed) return; t.claimed=true;
-  if(i==='w'){ state.ejks=(state.ejks||0)+1; setTimeout(()=>toast('+1 Éjfélkő-szilánk a heti kihívásért!'),2600); passAdd(300); if(passOn()) setTimeout(()=>toast('+300 éjféli parázs az Éjszakai bérletre!'),1600); PASS_GAIN=0; state.chests=(state.chests||0)+1; const g=Math.round((100+state.level*40)*goldMult()); state.gold+=g; toast(`Megkaptad a Heti ládát és ${fmt(g)} Ft-ot!`); sfx('levelup'); }
+  if(i==='w'){ passAdd(300); if(passOn()) setTimeout(()=>toast('+300 éjféli parázs az Éjszakai bérletre!'),1600); PASS_GAIN=0; state.chests=(state.chests||0)+1; const g=Math.round((100+state.level*40)*goldMult()); state.gold+=g; toast(`Megkaptad a Heti ládát és ${fmt(g)} Ft-ot!`); sfx('levelup'); }
   else { const r=taskReward(t); state.gold+=r.gold; gainXp(r.xp); sfx('coins'); toast(`+${fmt(r.gold)} Ft, +${fmt(r.xp)} XP`);
     if(state.daily.tasks.every(x=>x.claimed)&&!state.daily.bonus){ state.daily.bonus=true; state.pog=(state.pog||0)+1; setTimeout(()=>toast('Mindhárom napi feladat kész: +1 pogácsa!'),1200); } }
   save(); renderTasks(); }
@@ -5819,8 +5827,8 @@ function bossAttack(pay){
 }
 function bossReward(rank){ return {pog:rank===0?10:rank<3?5:rank<10?3:1, gold:Math.round((200+state.level*50)*goldMult())}; }
 function claimBoss(){ const wk=weekKey(), board=bossBoard(); state.bossClaimed=state.bossClaimed||{}; if(!board.dead||board.meIdx<0||state.bossClaimed[wk]) return;
-  const r=bossReward(board.meIdx), ek=board.meIdx<3?2:board.meIdx<10?1:0; state.bossClaimed[wk]=true; state.chests=(state.chests||0)+1; state.pog=(state.pog||0)+r.pog; state.gold+=r.gold; if(ek) state.ejks=(state.ejks||0)+ek; save(); render(); sfx('levelup');
-  toast(`Jutalom: Heti láda, +${r.pog} pogácsa, +${fmt(r.gold)} Ft${ek?`, +${ek} Éjfélkő-szilánk`:''}! A ládát a Kocsmában, a Feladatoknál nyithatod ki.`); }
+  const r=bossReward(board.meIdx); state.bossClaimed[wk]=true; state.chests=(state.chests||0)+1; state.pog=(state.pog||0)+r.pog; state.gold+=r.gold; save(); render(); sfx('levelup');
+  toast(`Jutalom: Heti láda, +${r.pog} pogácsa, +${fmt(r.gold)} Ft! A ládát a Kocsmában, a Feladatoknál nyithatod ki.`); }
 function bossReady(){ if(!state||state.level<1) return false; const B=bossBoard(); return (!B.dead&&bossFreeLeft()>0)||(B.dead&&B.meIdx>=0&&!(state.bossClaimed||{})[weekKey()]); }
 function renderBoss(){
   const B=cityBoss(), board=bossBoard(), b=bossDay(), free=BOSS_FREE-b.used, paid=BOSS_PAID-b.paid, wk=weekKey(), claimed=(state.bossClaimed||{})[wk];
@@ -6494,6 +6502,7 @@ function stateSig(){ if(!state) return ''; return [state.gold,state.pog,state.en
 const lvTxt=f=>f&&f.level?` <span class="lv-p" title="${f.level}. szint">(${f.level})</span>`:'';
 function openBattle(a,b,res,rewardsHtml){
   if(res&&!res.replay&&PASS_GAIN>0&&now()-PASS_GAIN_AT<4000) rewardsHtml=(rewardsHtml||'')+szChip(PASS_GAIN); PASS_GAIN=0;
+  if(res&&!res.replay&&EJF_DROP){ rewardsHtml=EJF_DROP+(rewardsHtml||''); res.ejfDrop=1; } EJF_DROP='';
   if(state&&a&&a.name===state.name&&!res.replay){ let c=0,dg=0,bl=0; for(const e of res.log){ if(e.side===0&&e.crit) c++; if(e.side===1&&e.dodge) dg++; if(e.side===1&&e.block) bl++; } track('crit',c); track('dodge',dg); track('block',bl); save(); }
   battle={a,b,res,i:0,rewardsHtml,timer:null}; const bgk=BATTLE_BG; BATTLE_BG=null;
   $('#overlay-root').innerHTML=`<div class="overlay bf" role="dialog" aria-label="Harc"><div class="sheet wrap has-bg"><div class="bf-flash" aria-hidden="true"></div><div class="bf-banner" aria-hidden="true"></div><div class="b-bg" aria-hidden="true">${battleScene(bgk)}</div>
@@ -6699,7 +6708,7 @@ function endBattle(){
   loseEl.querySelector('.port').classList.add('ko');
   loseEl.querySelector('.pw').insertAdjacentHTML('beforeend','<span class="ko-stamp">K.O.</span>');
   winEl.querySelector('.port').classList.add('win');
-  sfx('ko'); setTimeout(()=>sfx(B.res.win?'win':'lose'),900); { const m=B.rewardsHtml.match(/loot-card lr(\d)/); if(m&&+m[1]>=2){ setTimeout(()=>sfx('special'),1700); if(+m[1]>=3) setTimeout(()=>bfFlash(+m[1]===4?'#ffd38a':'#e7b8ff'),650); } else if(m) setTimeout(()=>sfx('equip'),750); }
+  sfx('ko'); setTimeout(()=>sfx(B.res.win?'win':'lose'),900); if(B.res.ejfDrop) setTimeout(()=>sfx('special'),1500); { const m=B.rewardsHtml.match(/loot-card lr(\d)/); if(m&&+m[1]>=2){ setTimeout(()=>sfx('special'),1700); if(+m[1]>=3) setTimeout(()=>bfFlash(+m[1]===4?'#ffd38a':'#e7b8ff'),650); } else if(m) setTimeout(()=>sfx('equip'),750); }
   { const b=$('.bf-banner'); if(b&&!RM){ b.className='bf-banner end '+(B.res.win?'win':'lose'); bfPos(b); b.textContent=B.res.win?HT('GYŐZELEM!','VICTORY!'):HT('VERESÉG','DEFEAT'); b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(2.4) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}); if(B.res.win) bfFlash('#fff3c4'); } }
   $('#bend').innerHTML=`<div class="result ${B.res.win?'win':'lose'}">${B.res.win?'Győzelem!':'Vereség'}</div><div class="rewards">${B.rewardsHtml}</div><button class="btn primary" data-act="closebattle">Tovább</button>`;
   if(B.res.win) setTimeout(()=>coinBurst($('#bend .result')),120);
