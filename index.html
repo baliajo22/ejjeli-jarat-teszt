@@ -5248,8 +5248,9 @@ function ejfMoveCost(){ const lvl=state.level||1, g0=(5+lvl*7.5)*1.6, k=Math.max
 function ejfOwned(){ return [...Object.values(state.equip),...state.inv].filter(it=>it&&it.ejf); }
 function ejfTargets(src){ return [...Object.values(state.equip),...state.inv].filter(it=>it&&!it.ejf&&it.slot===src.slot&&it.id!==src.id&&(it.slot!=='fegyver'||(WEAPONS[state.cls]||[]).includes(it.base))); }
 function ejfMove(){ const src=EJF_MV&&ejfFind(EJF_MV), dst=EJF_MT&&ejfFind(EJF_MT), c=ejfMoveCost(); if(!src||!dst||!src.ejf||dst.ejf||src.slot!==dst.slot) return; if(state.gold<c){ toast(`Ehhez ${fmt(c)} Ft kell.`); return; }
-  state.gold-=c; dst.ejfOrig=dst.name; dst.ejf=src.ejf; dst.name=src.name; delete src.ejf; src.name=src.ejfOrig||src.base; delete src.ejfOrig; EJF_MV=null; EJF_MT=null; save(); sfx('special');
-  toast(`Átültetve: ${dst.name} mostantól a jobb tárgyad statjaival dolgozik.`); render(); }
+  const oldTile=itemTile(dst), n0=ejfCount(state.equip), worn=Object.values(state.equip).includes(dst);
+  state.gold-=c; dst.ejfOrig=dst.name; dst.ejf=src.ejf; dst.name=src.name; delete src.ejf; src.name=src.ejfOrig||src.base; delete src.ejfOrig; EJF_MV=null; EJF_MT=null; save(); render();
+  const n=ejfCount(state.equip), newT=EJF_TIERS.find(([c])=>c>n0&&c<=n), nextT=EJF_TIERS.find(([c])=>c>n); ejfAnim(dst,oldTile,worn,n,newT,nextT,true); }
 function ejfImgs(it){ const k=it.slot==='fegyver'?state.cls:it.slot; return [1,2,3].map(v=>`ejf_${k}_${v}`); }
 function ejfCands(){ const out=[]; for(const [k,it] of Object.entries(state.equip)) if(it&&!it.ejf) out.push({it,where:'eq'}); for(const it of state.inv) if(it&&!it.ejf&&it.slot&&(it.slot!=='fegyver'||(WEAPONS[state.cls]||[]).includes(it.base))) out.push({it,where:'inv'}); return out; }
 function ejfFind(id){ for(const it of Object.values(state.equip)) if(it&&it.id===id) return it; return state.inv.find(x=>x&&x.id===id); }
@@ -5289,7 +5290,7 @@ function ejfDo(){ const it=EJF_SEL&&ejfFind(EJF_SEL); if(!it||it.ejf||(state.ejk
   const n=ejfCount(state.equip), newT=EJF_TIERS.find(([c])=>c>n0&&c<=n), nextT=EJF_TIERS.find(([c])=>c>n);
   ejfAnim(it,oldTile,worn,n,newT,nextT); }
 // az átalakítás nagy pillanata: kő érkezik, megreped, örvény, villanás, kirajzolódik az új tárgy
-function ejfAnim(it,oldTile,worn,n,newT,nextT){
+function ejfAnim(it,oldTile,worn,n,newT,nextT,mv){
   const parts=Array.from({length:22},(_,i)=>{ const a=i*360/22+Math.random()*12, d=110+Math.random()*90; return `<i class="ea-p" style="--a:${a}deg;--d:${d}px;--t:${(Math.random()*.25).toFixed(2)}s"></i>`; }).join('');
   const bolts=[0,1,2,3,4].map(i=>`<svg class="ea-bolt" style="--r:${i*72+20}deg;--t:${(1.15+i*.09).toFixed(2)}s" viewBox="0 0 20 120"><path d="M10 0 L4 40 L13 44 L6 82 L15 86 L9 120" /></svg>`).join('');
   const sparks=Array.from({length:14},(_,i)=>`<b class="ea-s" style="left:${8+Math.random()*84}%;top:${8+Math.random()*80}%;--t:${(3.3+Math.random()*1.6).toFixed(2)}s"></b>`).join('');
@@ -5297,7 +5298,7 @@ function ejfAnim(it,oldTile,worn,n,newT,nextT){
     <div class="ea-stage"><div class="ea-rays"></div><div class="ea-ring"></div><div class="ea-ring r2"></div>
       <div class="ea-old">${oldTile}</div><img class="ea-stone" src="ic/mat_ejfelko.webp" alt="">${bolts}${parts}<i class="ea-flash"></i>
       <div class="ea-new"><img src="items/${it.ejf}.webp" alt=""></div>${sparks}</div>
-    <div class="ea-txt"><div class="ea-k">ÉJFÉL-TÁRGY</div><h2 class="ea-n">${esc(it.name)}</h2><div class="note ea-m">${RAR_NAME[it.rar]} · ${SLOT_NAME[it.slot]} · a statjai megmaradtak</div>
+    <div class="ea-txt"><div class="ea-k">${mv?'ÁTÜLTETVE':'ÉJFÉL-TÁRGY'}</div><h2 class="ea-n">${esc(it.name)}</h2><div class="note ea-m">${RAR_NAME[it.rar]} · ${SLOT_NAME[it.slot]} · ${mv?`${it.lvl}. szint · az új tárgy statjaival`:'a statjai megmaradtak'}</div>
       ${worn?`<div class="ea-set">${pic('mat_ejfelko')}Éjfél-szett <b>${n}/9</b></div>${newT?`<div class="ea-new-t">Új szettbónusz: ${esc(newT[1])}</div>`:nextT?`<div class="note ea-nx">Következő: ${nextT[0]} darabnál · ${esc(nextT[1])}</div>`:''}`:'<div class="note ea-nx">Vedd fel, hogy beleszámítson az Éjfél-szettbe.</div>'}
       <button class="btn primary ea-b" data-act="closemg">Csodás!</button></div></div></div>`;
   const ov=$('.ea-ov'); setTimeout(()=>sfx('down'),300); setTimeout(()=>sfx('crit'),1150); setTimeout(()=>{ sfx('special'); ov&&ov.classList.add('shake'); },2050); setTimeout(()=>sfx('levelup'),2500); }
