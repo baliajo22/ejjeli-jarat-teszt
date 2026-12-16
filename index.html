@@ -5056,19 +5056,25 @@ function track(ev,n=1,arg){
 }
 /* ===== Éjszakai bérlet: havi, 30 megállós jutalomsor (ingyenes + pogácsás prémium sáv) ===== */
 const PASS={stops:30, step:350, prem:50, extra:700};
-const PASS_FROM='2027-1';   // élesben ettől a hónaptól indul (a tesztoldalon mindig megy)
+const PASS_BASE=[2026,11,18];   // az első szezon kezdete (dec. 18.); utána minden hónap 18-án új szezon indul (a tesztoldalon mindig megy)
+const PASS_NAMES={'2026-12-18':'Évváltó bérlet 2026/27'};
 const PASS_PTS={quest:10,arena:5,arena_win:10,dungeon:20,boss:15,raid:15,guild_war:20,daily:80,poker:3,advent:20};
 const PASS_STOP=['Széll Kálmán tér','Margit híd','Jászai Mari tér','Nyugati pályaudvar','Oktogon','Király utca','Deák Ferenc tér','Astoria','Blaha Lujza tér','Keleti pályaudvar','Rákóczi tér','Corvin-negyed','Boráros tér','Petőfi híd','Móricz Zsigmond körtér','Gellért tér','Fővám tér','Kálvin tér','Ferenciek tere','Vörösmarty tér','Kossuth Lajos tér','Batthyány tér','Clark Ádám tér','Várkert Bazár','Döbrentei tér','Szabadság híd','Örs vezér tere','Kőbánya-Kispest','Újpest-központ','Az Éjszaka Végállomása'];
 const PASS_FREE='g1 x1 c20 g1 ch1 x1 p2 g1 c30 ch1 x2 g2 p3 c30 it2 g2 x2 c40 p3 ch1 g3 x3 c40 p5 ch1 g3 x3 c50 p5 ch2'.split(' ');
 const PASS_PREMR='g2 x2 it1 c50 p2 x2 ch2 g3 c50 it2 p3 x3 g3 ch2 fr it2 p4 c60 x3 g4 ch2 p5 x4 it3 g4 p8 c60 ch3 p10 sk'.split(' ');   // a prémiummal együtt (ingyenes 18 + prémium 32) összesen 50 pogácsa, egyre nagyobb adagokban
 const PASS_SKIN='berlet', PASS_FRAME='berlet';   // a havi kizárólagos skin és keret (ha még nincs meg a rajza, pogácsát ad helyette)
 const PASS_MONTHS=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
-function passKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1); }
-function passOn(){ if(typeof window!=='undefined'&&window.EJ_TEST) return true; const [y,m]=passKey().split('-').map(Number), [fy,fm]=PASS_FROM.split('-').map(Number); return y*12+m>=fy*12+fm; }
+function passWin(d=new Date()){ let st=new Date(PASS_BASE[0],PASS_BASE[1],PASS_BASE[2]); if(d<st) return {st,en:new Date(st.getFullYear(),st.getMonth()+1,PASS_BASE[2]),pre:true};
+  for(;;){ const en=new Date(st.getFullYear(),st.getMonth()+1,PASS_BASE[2]); if(d<en) return {st,en}; st=en; } }
+function passKey(){ const w=passWin(); return w.st.getFullYear()+'-'+(w.st.getMonth()+1)+'-'+w.st.getDate(); }
+function passOn(){ if(typeof window!=='undefined'&&window.EJ_TEST) return true; return !passWin().pre; }
+const PASS_MON3=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'];
+function passName(){ const w=passWin(), k=passKey(); if(PASS_NAMES[k]) return PASS_NAMES[k]; const a=PASS_MONTHS[w.st.getMonth()], b=PASS_MONTHS[w.en.getMonth()]; return a[0].toUpperCase()+a.slice(1)+'–'+b+'i bérlet'; }
+function passRange(){ const w=passWin(), e=new Date(w.en-864e5); return `${PASS_MON3[w.st.getMonth()]} ${w.st.getDate()}. – ${PASS_MON3[e.getMonth()]} ${e.getDate()}.`; }
 function passSt(){ const k=passKey(); if(!state.pass||state.pass.m!==k) state.pass={m:k,pts:0,prem:false,cf:[],cp:[],ex:0}; return state.pass; }
 function passStop(p){ return Math.min(PASS.stops,Math.floor((p.pts||0)/PASS.step)); }
 function passExtra(p){ return Math.max(0,Math.floor(((p.pts||0)-PASS.stops*PASS.step)/PASS.extra)); }
-function passDaysLeft(){ const d=new Date(), e=new Date(d.getFullYear(),d.getMonth()+1,1); return Math.max(1,Math.ceil((e-d)/864e5)); }
+function passDaysLeft(){ const d=new Date(), w=passWin(d); return Math.max(1,Math.ceil((w.en-Math.max(d,w.st))/864e5)); }
 let PASS_GAIN=0, PASS_GAIN_AT=0;   // a harc végén kiírt friss szikra
 const szIc=(c='')=>pic('szikra_piros','szk '+c);
 const szChip=n=>`<span class="chip szk-chip">${szIc()}+${fmt(n)} éjféli parázs</span>`;
@@ -5138,7 +5144,7 @@ function openPass(){ if(!state||!passOn()) return; const P=passSt(), s=passStop(
   const cols=PASS_STOP.map((n,i)=>`<div class="pt-col ${i<s-1?'lit':''} ${i<s?'done':''} ${i===s?'next':''}">${bub(i,false)}<div class="pt-node" title="${esc(n)}"><b>${i+1}</b></div>${bub(i,true)}</div>`).join('');
   $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card pass-card" data-act="noop" role="dialog" aria-label="Éjszakai bérlet">
     <button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button>
-    <div class="pass-ticket"><div><span class="label">${ic('moon')}Éjszakai bérlet</span><h2>${mo[0].toUpperCase()+mo.slice(1)}i bérlet</h2><div class="note">még ${passDaysLeft()} napig érvényes · ${P.prem?'<b class="pass-pr">PRÉMIUM</b>':'ingyenes sáv'}</div></div><div class="pass-big mono">${s}<small>/${PASS.stops}</small></div></div>
+    <div class="pass-ticket"><div><span class="label">${ic('moon')}Éjszakai bérlet</span><h2>${esc(passName())}</h2><div class="note">${passRange()} · még ${passDaysLeft()} napig érvényes · ${P.prem?'<b class="pass-pr">PRÉMIUM</b>':'ingyenes sáv'}</div></div><div class="pass-big mono">${s}<small>/${PASS.stops}</small></div></div>
     <div class="pass-bar"><i style="width:${Math.round(100*inStep/need)}%"></i></div>
     <div class="row between note pass-prog" style="margin:4px 0 6px"><span>${s>=PASS.stops?'Végállomás! Következő ráadás-láda':'Következő megálló'}: ${szIc()}<b>${fmt(inStep)}/${fmt(need)}</b></span><span>Összegyűjtve: ${szIc()}<b>${fmt(P.pts)}</b></span></div>
     <div class="pass-how"><span class="pass-how-t">${szIc()}Éjféli parázs jár:</span><span>Küldetés <b>+10</b></span><span>Napi feladat <b>+80</b></span><span>Heti kihívás <b>+300</b></span><span>Aréna <b>+5–15</b></span><span>Kazamata, Mélység <b>+20</b></span><span>Főgonosz <b>+15</b></span><span>Céhharc <b>+20</b></span><span class="pass-how-r">${PASS.step} parázs = 1 megálló</span></div>
