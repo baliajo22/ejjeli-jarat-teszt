@@ -5202,12 +5202,16 @@ function passRw(code){ const L=state.level||1, m=/^([a-z]+)(\d*)$/.exec(code)||[
   if(k==='fr') return FRAME_BY[PASS_FRAME]?{k:'frame',f:PASS_FRAME}:{k:'pog',n:15};
   if(k==='sk') return SKINS[PASS_SKIN]?{k:'skin',s:PASS_SKIN}:{k:'pog',n:30};
   return {k:'pog',n:1}; }
+/* bérlet-tárgy: garantáltan a kaszt fő statja + Kitartás, ékszeren (kabala/gyűrű/nyaklánc) harmadiknak Szerencse */
+function passItem(rar){ const it=genItem(state.level,null,state.cls,rar), main=(CLASSES[state.cls]||{}).main||'str';
+  const keys=[main,'con']; if(TRINKET.includes(it.slot)) keys.push('lck');
+  const v=()=>Math.round((1.6+state.level*.7)*RAR_SM[rar])+rand(0,1); it.bonus={}; keys.forEach(k=>it.bonus[k]=v()); return it; }
 function passRwTxt(r){ return r.k==='gold'?`${fmt(r.n)} Ft`:r.k==='xp'?`${fmt(r.n)} XP`:r.k==='cof'?`+${r.n} kávé`:r.k==='pog'?`${r.n} pogácsa`:r.k==='chest'?`${r.n} Heti láda`:r.k==='item'?RAR_NAME[r.n]+' tárgy':r.k==='ejko'?EJKO_N:r.k==='ejks'?r.n+' Éjfélkő-szilánk':r.k==='frame'?`Keret: ${FRAME_BY[r.f].n}`:r.k==='skin'?`Skin: ${SKINS[r.s].n}`:''; }
 function passRwIc(r){ return r.k==='gold'?ic('coin','ic-gold'):r.k==='xp'?ic('xp'):r.k==='cof'?ic('coffee'):r.k==='pog'?pogIc():r.k==='chest'?chestIc('sm'):r.k==='item'?ic('equip'):r.k==='frame'?ic('frame'):ic('hero'); }
 function passGive(r){ if(r.k==='gold') state.gold+=r.n; else if(r.k==='xp') gainXp(r.n); else if(r.k==='cof') state.energy=(state.energy||0)+r.n; else if(r.k==='pog') state.pog=(state.pog||0)+r.n;
   else if(r.k==='chest') state.chests=(state.chests||0)+r.n;
   else if(r.k==='ejko') state.ejko=(state.ejko||0)+r.n;
-  else if(r.k==='item'){ const it=genItem(state.level,null,state.cls,Math.min(4,r.n)); r.it=it; r.ok=addItem(it); if(!r.ok) toast('Tele a táskád, a tárgy árát kaptad meg.'); }
+  else if(r.k==='item'){ const it=passItem(Math.min(4,r.n)); r.it=it; r.ok=addItem(it); if(!r.ok) toast('Tele a táskád, a tárgy árát kaptad meg.'); }
   else if(r.k==='frame'){ if(!(state.frames||[]).includes(r.f)) state.frames=[...(state.frames||[]),r.f]; }
   else if(r.k==='skin'){ if(!(state.skins||[]).includes(r.s)){ state.skins=[...(state.skins||[]),r.s];  } } }
 function passCan(P,i,prem){ return i<passStop(P)&&!(prem?P.cp:P.cf).includes(i)&&(!prem||P.prem); }
