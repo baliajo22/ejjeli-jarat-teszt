@@ -1849,6 +1849,7 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
   .foe-c .ins-verdict{font-size:12.5px}
 }
 /* Éjfél-szett */
+.item-name.rejf,.rejf{color:#c792ff!important;text-shadow:0 0 8px rgba(170,90,255,.7)}
 .itile.ejf{box-shadow:0 0 0 2px #8a4dff,0 0 12px rgba(150,70,255,.6)!important;background:radial-gradient(circle at 50% 40%,rgba(120,50,220,.45),rgba(14,8,28,.95))!important}
 .ejf-drop{border-color:#b27cff!important;background:linear-gradient(90deg,rgba(90,30,170,.55),rgba(30,10,60,.6))!important;color:#e9d8ff!important;font-weight:800;box-shadow:0 0 14px rgba(160,80,255,.55);animation:ejfDrop 1.6s ease-in-out infinite}.ejf-drop img.pic{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
 @keyframes ejfDrop{50%{box-shadow:0 0 24px rgba(180,100,255,.9)}}
@@ -3323,6 +3324,8 @@ for(const [k,v] of Object.entries({"kidobo": ["Söröscsap-bunkó", "Láncos lak
 for(const [k,v] of Object.entries({"fej": ["Usanka", "Svájcisapka", "Alufólia-sapka", "Bukósisak", "Mikulássapka", "Bányászsisak", "Fülvédő", "Hegesztőpajzs"], "test": ["Pufidzseki", "Flanelling", "Szakácskabát", "Nagyi bundája", "Mentősmellény", "Focimez", "Esőkabát", "Kockás zakó"], "kesztyu": ["Szegecses kesztyű", "Kötött ujjatlan", "Kertészkesztyű", "Hegesztőkesztyű", "Latexkesztyű", "Sütőkesztyű", "Kapuskesztyű"], "kabala": ["Patkó", "Bűvös kocka", "Paprikafüzér", "Lánchidas hógömb", "Gyógynövénylikőr", "Cserepes kaktusz", "Kerti törpe", "Kulcstartós kisállat", "Matrjoska"], "cipo": ["Gumicsizma", "Tűsarkú cipő", "Hótaposó", "Stoplis cipő", "Fapapucs", "Világító tornacipő", "Mamusz", "Cowboycsizma"], "ov": ["Bajnoki öv", "Sörösdobozos öv", "Szegecses öv", "Pénzövtáska", "Kulcscsomós öv", "Fekete öv", "Súlyemelő öv"], "gyuru": ["Koponyás gyűrű", "Rubinköves gyűrű", "Nyalókagyűrű", "Csavaranya-gyűrű", "Boxer", "Smaragdos pecsétgyűrű", "Borostyángyűrű", "Kígyós gyűrű"], "nyaklanc": ["Rapperlánc", "Cápafog-nyaklánc", "Síp zsinóron", "Kulcs madzagon", "Kagylónyaklánc", "Lakatszív-medál", "Pogácsamedál"]})) GEAR[k].push(...v);
 const PREFIX = [['Kopott','Turis','Használt'],['Megbízható','Strapabíró','Edzett'],['Neonfényű','Szenteltvizes','Rúnás'],['Éjféli','Átkozott','Legendás'],['Ősi','Mélységi','Elfeledett']];
 const RAR_NAME = ['Közönséges','Jó minőségű','Ritka','Epikus','Különleges'];
+const rarName=it=>it&&it.ejf?'Éjfél':RAR_NAME[it?it.rar:0];   // az Éjfél-tárgy a legritkább, a különlegesnél is feljebb
+const rarCls=it=>it&&it.ejf?'rejf':'r'+(it?it.rar:0);
 const SPECIAL_RAR=4;
 // tavern loot by difficulty: easy grey/green, medium green/blue, hard green/blue/purple
 function questRarity(d){ const r=Math.random(); return d===0?(r<.6?0:1):d===1?(r<.7?1:2):(r<.4?1:r<.8?2:3); }
@@ -3666,7 +3669,7 @@ function genItem(lvl, slot, cls, force){
 function lootCard(it,ok){ LOOT[it.id]=it; const better=ok&&itemScore(it)>itemScore(state.equip[it.slot]);
   const rib=it.rar===4?HT('Különleges zsákmány!','Special loot!'):it.rar===3?HT('Epikus zsákmány!','Epic loot!'):it.rar===2?HT('Ritka zsákmány!','Rare loot!'):HT('Zsákmány','Loot');
   const foot=!ok?`<span class="lc-note">${HT('Tele a hátizsák, eladtam','Backpack full, sold it')} · +${fmt(Math.round(it.price*.4))} Ft</span>`:better?`<button class="btn small primary lc-eq" data-act="lootequip" data-id="${it.id}">${ic('equip')}${HT('Jobb a mostaninál! Felveszem','Better than yours! Equip')}</button>`:`<span class="lc-note">${HT('A hátizsákba került','Added to your backpack')}</span>`;
-  return `<div class="loot-card lr${it.rar}"><i class="lc-rays"></i><i class="lc-shine"></i><span class="lc-rib">${rib}</span><div class="lc-body" data-tip="loot:${it.id}">${itemTile(it)}<div class="lc-txt"><b class="r${it.rar}">${esc(it.name)}</b><span class="lc-type">${SLOT_NAME[it.slot]} · ${RAR_NAME[it.rar]}</span><div class="lc-stats item-stats">${itemStats(it)}</div></div></div>${foot}</div>`; }
+  return `<div class="loot-card lr${it.rar}"><i class="lc-rays"></i><i class="lc-shine"></i><span class="lc-rib">${rib}</span><div class="lc-body" data-tip="loot:${it.id}">${itemTile(it)}<div class="lc-txt"><b class="r${it.rar}">${esc(it.name)}</b><span class="lc-type">${SLOT_NAME[it.slot]} · ${rarName(it)}</span><div class="lc-stats item-stats">${itemStats(it)}</div></div></div>${foot}</div>`; }
 function itemStats(it){
   const p=[];
   if(it.slot==='fegyver') p.push(`<span class="with-ic">${ic('sword','ic-crit')}${it.min}–${it.max}</span>`);
@@ -3755,7 +3758,7 @@ function derive(equip){
 }
 function tipRow(icon,label,val,d){ const c=!d?'eq':d>0?'up':'down'; return `<div class="tip-row">${icon}<span>${label}</span><b>${val}</b><span class="d ${c}">${d?sgn(d):'='}</span></div>`; }
 function effRow(icon,label,a,b,d){ const c=Math.abs(d)<1e-9?'eq':d>0?'up':'down'; return `<div class="tip-row">${icon}<span>${label}</span><b>${a}</b><span class="d ${c}">${a===b?'=':'→ '+b}</span></div>`; }
-function tipHead(it){ return `<div class="tip-head">${itemTile(it)}<div><div class="item-name r${it.rar}">${esc(it.name)}</div><div class="note">${RAR_NAME[it.rar]} · ${SLOT_NAME[it.slot]} · ${it.lvl}. szint</div></div></div>`; }
+function tipHead(it){ return `<div class="tip-head">${itemTile(it)}<div><div class="item-name ${rarCls(it)}">${esc(it.name)}</div><div class="note">${rarName(it)} · ${SLOT_NAME[it.slot]} · ${it.lvl}. szint</div></div></div>`; }
 function tipStats(it){
   const r=(icon,label,val)=>`<div class="tip-row">${icon}<span>${label}</span><b>${val}</b></div>`; let o='';
   if(it.slot==='fegyver') o+=r(ic('sword','ic-crit'),'Sebzés',`${it.min}–${it.max}`);
@@ -3796,7 +3799,7 @@ function wornTipHtml(it){
   if(it.slot==='fegyver') rows+=r(ic('sword','ic-crit'),'Fegyversebzés',`${it.min}–${it.max}`);
   if(it.armor) rows+=r(ic('shield','ic-armor'),'Páncél',it.armor);
   STATS.forEach(([k,n])=>{ if(it.bonus[k]) rows+=r(ic(k,'ic-'+k),n,'+'+it.bonus[k]); });
-  return `<div class="tip-head">${itemTile(it)}<div><div class="item-name r${it.rar}">${esc(it.name)}</div><div class="note">${RAR_NAME[it.rar]} · ${SLOT_NAME[it.slot]} · ${it.lvl}. szint</div></div></div>
+  return `<div class="tip-head">${itemTile(it)}<div><div class="item-name ${rarCls(it)}">${esc(it.name)}</div><div class="note">${rarName(it)} · ${SLOT_NAME[it.slot]} · ${it.lvl}. szint</div></div></div>
     <div class="tip-sec"><div class="label">Amit ad</div>${rows||'<div class="note">Nincs extra bónusza.</div>'}${it.ejf&&typeof ejfSetTip==='function'?ejfSetTip():''}</div>
     <div class="tip-sec tip-foot">${TIP_STICKY?`<div class="tip-act"><span>Leveheted, ekkor a hátizsákba kerül.</span><button class="btn small primary" data-act="unequip" data-k="${it.slot}">${ic('bag')}Leveszem</button></div>`:'Rajtad van. Kattints rá, ha le szeretnéd venni.'}</div>`;
 }
@@ -4622,7 +4625,7 @@ function advOpen(d){ const st=advState(d); if(st==='open'||st==='lock') return;
     else if(x.k==='gold') state.gold+=x.n; else if(x.k==='chest') state.chests=(state.chests||0)+x.n; else if(x.k==='xp') gainXp(x.n);
     else if(x.k==='frame'){ state.frames=[...(state.frames||[]),x.f]; } }
   advOpened().push(d); save(); sfx('levelup'); track('advent',1);
-  const row=x=>x.k==='item'?`<div class="crw r${x.it.rar}" data-tip="loot:${x.it.id}">${itemTile(x.it)}<div><b class="item-name r${x.it.rar}">${esc(x.it.name)}</b><div class="note">${RAR_NAME[x.it.rar]}${x.ok?'':' · tele a hátizsák, eladva'}</div></div></div>`
+  const row=x=>x.k==='item'?`<div class="crw r${x.it.rar}" data-tip="loot:${x.it.id}">${itemTile(x.it)}<div><b class="item-name ${rarCls(x.it)}">${esc(x.it.name)}</b><div class="note">${rarName(x.it)}${x.ok?'':' · tele a hátizsák, eladva'}</div></div></div>`
     :x.k==='pog'?`<div class="crw">${pogIc()}<div><b>+${x.n} pogácsa</b></div></div>`
     :x.k==='mat'?`<div class="crw">${matIc(x.i)}<div><b>+${x.n} ${MATS[x.i].name}</b></div></div>`
     :x.k==='xp'?`<div class="crw">${ic('star')}<div><b>+${fmt(x.n)} XP</b></div></div>`
@@ -5300,7 +5303,7 @@ function ejfAnim(it,oldTile,worn,n,newT,nextT,mv){
     <div class="ea-stage"><div class="ea-rays"></div><div class="ea-ring"></div><div class="ea-ring r2"></div>
       <div class="ea-old">${oldTile}</div><img class="ea-stone" src="ic/mat_ejfelko.webp" alt="">${bolts}${parts}<i class="ea-flash"></i>
       <div class="ea-new"><img src="items/${it.ejf}.webp" alt=""></div>${sparks}</div>
-    <div class="ea-txt"><div class="ea-k">${mv?'ÁTÜLTETVE':'ÉJFÉL-TÁRGY'}</div><h2 class="ea-n">${esc(it.name)}</h2><div class="note ea-m">${RAR_NAME[it.rar]} · ${SLOT_NAME[it.slot]} · ${mv?`${it.lvl}. szint · az új tárgy statjaival`:'a statjai megmaradtak'}</div>
+    <div class="ea-txt"><div class="ea-k">${mv?'ÁTÜLTETVE':'ÉJFÉL-TÁRGY'}</div><h2 class="ea-n">${esc(it.name)}</h2><div class="note ea-m">${rarName(it)} · ${SLOT_NAME[it.slot]} · ${mv?`${it.lvl}. szint · az új tárgy statjaival`:'a statjai megmaradtak'}</div>
       ${worn?`<div class="ea-set">${pic('mat_ejfelko')}Éjfél-szett <b>${n}/9</b></div>${newT?`<div class="ea-new-t">Új szettbónusz: ${esc(newT[1])}</div>`:nextT?`<div class="note ea-nx">Következő: ${nextT[0]} darabnál · ${esc(nextT[1])}</div>`:''}`:'<div class="note ea-nx">Vedd fel, hogy beleszámítson az Éjfél-szettbe.</div>'}
       <button class="ejf-btn ea-b" data-act="closemg">Csodás!</button></div></div></div>`;
   const ov=$('.ea-ov'); setTimeout(()=>sfx('down'),300); setTimeout(()=>sfx('crit'),1150); setTimeout(()=>{ sfx('special'); ov&&ov.classList.add('shake'); },2050); setTimeout(()=>sfx('levelup'),2500); }
@@ -5389,7 +5392,7 @@ function openChest(){ if(!(state.chests>0)) return; state.chests--; const rw=CHE
   sfx('knock'); setTimeout(()=>sfx('knock'),500);
   setTimeout(()=>{ const c=$('#chestbig'); if(!c) return; c.classList.remove('shake'); c.innerHTML=pic('chest','chest-pic'); c.classList.add('opened'); $('#chestrays').classList.add('on'); sfx('levelup');
     rw.forEach((x,i)=>setTimeout(()=>{ const box=$('#chestrw'); if(!box) return;
-      const html=x.k==='item'?`<div class="crw r${x.it.rar}" data-tip="loot:${x.it.id}">${itemTile(x.it)}<div><b class="item-name r${x.it.rar}">${esc(x.it.name)}</b><div class="note">${RAR_NAME[x.it.rar]}${x.ok?'':' · tele a hátizsák, eladva'}</div></div></div>`
+      const html=x.k==='item'?`<div class="crw r${x.it.rar}" data-tip="loot:${x.it.id}">${itemTile(x.it)}<div><b class="item-name ${rarCls(x.it)}">${esc(x.it.name)}</b><div class="note">${rarName(x.it)}${x.ok?'':' · tele a hátizsák, eladva'}</div></div></div>`
         :x.k==='pog'?`<div class="crw">${pogIc()}<div><b>+${x.n} pogácsa</b></div></div>`
         :x.k==='mat'?`<div class="crw">${matIc(x.i)}<div><b>+${x.n} ${MATS[x.i].name}</b></div></div>`
         :`<div class="crw">${ic('coin','ic-gold')}<div><b>+${fmt(x.n)} Ft</b></div></div>`;
@@ -5636,7 +5639,7 @@ function renderKarakter(){
       <div class="doll-center">
         ${livePortrait()}
         <div><h2>${esc(state.name)}</h2>${founderBadge(state)}<div class="muted" style="font-size:13px">${state.level}. szintű ${c.name.toLowerCase()} · <span class="with-ic">${ic('fame','ic-fame')}${state.fame} hírnév</span></div>${curTitle(state)?`<div class="title-chip">${ic('trophy')}${esc(curTitle(state))}</div>`:''}</div>
-        <div class="wslot" data-drop="slot:fegyver" ${w?'data-tip="eq:fegyver"':''}><div class="drag-h" ${w?'data-drag="eq:fegyver"':''}>${w?itemTile(w):emptyTile('fegyver')}</div><div><div class="label">Fegyver</div>${w?`<div class="item-name r${w.rar}">${esc(w.name)}</div><div class="item-stats">${itemStats(w)}</div>`:'<div class="muted">Üres</div>'}</div></div>
+        <div class="wslot" data-drop="slot:fegyver" ${w?'data-tip="eq:fegyver"':''}><div class="drag-h" ${w?'data-drag="eq:fegyver"':''}>${w?itemTile(w):emptyTile('fegyver')}</div><div><div class="label">Fegyver</div>${w?`<div class="item-name ${rarCls(w)}">${esc(w.name)}</div><div class="item-stats">${itemStats(w)}</div>`:'<div class="muted">Üres</div>'}</div></div>
       </div>
       <div class="doll-col">${DOLL_RIGHT.map(dslot).join('')}</div>
     </div>
@@ -5778,7 +5781,7 @@ function renderMuhely(){
   html+=`<section class="card"><div class="row between" style="margin-bottom:4px"><span class="label">${ic('bag')}Szétszedés</span><span class="note mono">${state.inv.length}/${invMax()}</span></div><p class="note" style="margin:0 0 4px">Forint helyett 1 nyersanyagot kapsz érte, a tárgy színével megegyezőt. Egy saját tárgyhoz 3 kell a választott színből és 2 az eggyel gyengébből.</p>`;
   if(!state.inv.length) html+=`<p class="muted" style="margin:6px 0 0">Üres a hátizsák.</p>`;
   for(const it of state.inv){ const y=disenchantYield(it);
-    html+=`<div class="item" data-tip="inv:${it.id}">${itemTile(it)}<div><div class="item-name r${it.rar}">${esc(it.name)} ${cmpMark(it)}</div><div class="item-stats"><span>${SLOT_NAME[it.slot]}</span>${itemStats(it)}</div></div>
+    html+=`<div class="item" data-tip="inv:${it.id}">${itemTile(it)}<div><div class="item-name ${rarCls(it)}">${esc(it.name)} ${cmpMark(it)}</div><div class="item-stats"><span>${SLOT_NAME[it.slot]}</span>${itemStats(it)}</div></div>
       <button class="btn small dis-btn" data-act="disench" data-id="${it.id}" title="Szétszedés">${Object.entries(y).map(([k,v])=>`${matIc(MATS.findIndex(x=>x.id===k),'sm')}${v}`).join(' ')}</button></div>`; }
   return html+`</section>`;
 }
@@ -5811,7 +5814,7 @@ function renderBolt(){
   let si=0;
   for(const it of state.shop){
     const better=itemScore(it)>itemScore(state.equip[it.slot]);
-    html+=`<div class="item ${SHOP_FX?'shop-new':''}" style="${SHOP_FX?`animation-delay:${si++*60}ms`:''}" data-tip="shop:${it.id}">${itemTile(it)}<div><div class="item-name r${it.rar}">${esc(it.name)} ${cmpMark(it)}</div><div class="item-type">${SLOT_NAME[it.slot]} · ${RAR_NAME[it.rar]}${it.lucky?` <span class="lucky-tag">${ic('lck')}${HT('Szerencsés lelet','Lucky find')}</span>`:''}</div><div class="item-stats">${itemStats(it)}</div></div>
+    html+=`<div class="item ${SHOP_FX?'shop-new':''}" style="${SHOP_FX?`animation-delay:${si++*60}ms`:''}" data-tip="shop:${it.id}">${itemTile(it)}<div><div class="item-name ${rarCls(it)}">${esc(it.name)} ${cmpMark(it)}</div><div class="item-type">${SLOT_NAME[it.slot]} · ${rarName(it)}${it.lucky?` <span class="lucky-tag">${ic('lck')}${HT('Szerencsés lelet','Lucky find')}</span>`:''}</div><div class="item-stats">${itemStats(it)}</div></div>
       <button class="btn small ${better?'primary':''} ${it.pog?'buy-pog':''}" data-act="buy" data-id="${it.id}" ${state.gold<it.price||(state.pog||0)<(it.pog||0)||state.inv.length>=invMax()?'disabled':''}>${fmt(it.price)} Ft${it.pog?`<span class="pog-line">+ ${it.pog} ${pogIc()}</span>`:''}</button></div>`;
   }
   if(!state.shop.length) html+=`<p class="muted">Feri kifogyott. Kérj új kínálatot.</p>`;
@@ -5859,7 +5862,7 @@ function renderInspect(){
       <div class="doll-center"><div class="doll-pw">${portrait(artOf(x.cls,sexLook(x),x.name),'doll-port')}${petKeyOf(x)?`<div class="pet-sit">${petArt(petKeyOf(x))}</div>`:''}</div>
         <div><h2>${esc(x.name)}</h2>${founderBadge(x)}<div class="muted" style="font-size:13px">${x.level}. szintű ${c.name.toLowerCase()}</div>${curTitle(x)?`<div class="title-chip">${ic('trophy')}${esc(curTitle(x))}</div>`:''}
         <div class="ins-meta">${x.home?homeChip(x.home):''}${x.rating!=null?`<span class="with-ic">${ic('trophy','ic-fame')}${x.rating} rangpont</span>`:''}${x.fame!=null?`<span class="with-ic">${ic('fame','ic-fame')}${x.fame} hírnév</span>`:''}${x.wins!=null?`<span>${x.wins} gy · ${x.losses} v</span>`:''}</div></div>
-        <div class="wslot" ${w?'data-tip="ins:fegyver"':''}>${w?itemTile(w):emptyTile('fegyver')}<div><div class="label">Fegyver</div>${w?`<div class="item-name r${w.rar}">${esc(w.name)}</div>`:'<div class="muted">Üres</div>'}</div></div>
+        <div class="wslot" ${w?'data-tip="ins:fegyver"':''}>${w?itemTile(w):emptyTile('fegyver')}<div><div class="label">Fegyver</div>${w?`<div class="item-name ${rarCls(w)}">${esc(w.name)}</div>`:'<div class="muted">Üres</div>'}</div></div>
       </div>
       <div class="doll-col">${DOLL_RIGHT.map(slot).join('')}</div>
     </div>
