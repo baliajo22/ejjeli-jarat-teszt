@@ -573,6 +573,8 @@ small.up{color:var(--ok)} small.down{color:var(--bad)} small.eq{color:var(--mute
 .gw-t.cur .port{outline:2px solid var(--sodium);outline-offset:1px}
 .gw-t.dead .port{opacity:.3;filter:grayscale(1)}
 .gw-btns{gap:8px}
+/* céhharc: a Következő/Átugrás gombok mindig látszanak alul, nem kell legörgetni */
+.sheet #bend:has(>.gw-btns){position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));z-index:6;margin:0 -16px calc(-18px - env(safe-area-inset-bottom,0px));padding:14px 16px calc(32px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(14,17,32,0),rgba(14,17,32,.95) 28%,#0e1120 55%)}
 .gw-btns .btn{flex:1}
 .mat-ic{display:inline-block;width:32px;height:32px;flex:none;vertical-align:middle}
 .mat-ic.sm{width:20px;height:20px}
