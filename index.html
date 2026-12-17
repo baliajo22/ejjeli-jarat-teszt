@@ -2006,6 +2006,9 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 html body .mg-chip .ejf-new{position:absolute;top:-9px;right:-4px;padding:2px 7px;border-radius:999px;font:800 10px/1.2 var(--f-body,inherit);letter-spacing:.08em;color:#fff;background:linear-gradient(160deg,#b98cff,#7a3cf0);box-shadow:0 0 0 2px rgba(18,19,33,.9),0 0 12px #a66bff;animation:ejfNewP 1.8s ease-in-out infinite}
 @keyframes ejfNewP{50%{box-shadow:0 0 0 2px rgba(18,19,33,.9),0 0 20px #c49bff,0 0 30px rgba(166,107,255,.6)}}
 html body .tab .dot.ejf-dot{width:10px;height:10px;animation:ejfNewP 1.8s ease-in-out infinite;background:#a66bff;box-shadow:0 0 0 2px rgba(18,19,33,.9),0 0 10px #a66bff,0 0 18px rgba(166,107,255,.6)}
+.btn.lp-btn,html.winter .btn.lp-btn{background:linear-gradient(160deg,#2c5f78,#1d4257);color:#dff6ff;box-shadow:inset 0 0 0 1px rgba(120,214,255,.55),0 6px 16px -8px rgba(90,200,255,.6)}
+.btn.lp-btn .lp-n{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(120,214,255,.25);color:#fff;font:700 12px/22px var(--f-body,inherit);margin-left:6px;opacity:1}
+.chip.lp-chip{background:rgba(70,170,220,.16);color:#bfeaff;border-color:rgba(120,214,255,.45)}
 .pp-item{width:100%;text-align:left;padding:10px;border-radius:12px;background:rgba(10,6,24,.55);border:1px solid rgba(170,120,255,.35)}.pp-item .tip-list{margin-top:6px}
 .pp-card .ejf-btn{margin-top:6px}
 .pp-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 0}
@@ -3347,6 +3350,12 @@ const pogIc=(c='')=>pic('pog','pog-ic '+c);
 const pogIcSvg=(c='')=>`<svg class="ic pog-ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14.5" rx="9.5" ry="6.5" fill="#9a5a26" stroke="#10111b" stroke-width="1.4"/><ellipse cx="12" cy="12" rx="8.5" ry="5.8" fill="#d99a55" stroke="#10111b" stroke-width="1.4"/><path d="M6.5 10.5l3.5 3M9.5 8.6l5 4.4M13.5 8.2l4 3.4M7.5 13.5l3.5-4M11 14.6l4.5-5.4M14.6 14.4l3-3.4" stroke="#8a4d1e" stroke-width="1.1" fill="none"/><path class="spk" d="M19 1.2l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z" fill="#c4a6ff" stroke="#10111b" stroke-width=".9" stroke-linejoin="round"/></svg>`;
 const POG_RATE={quest:[.05,.05,.05], arena:.03, floor:.1}, POG_BOSS=1, RANK_POG=[[1,10],[3,5],[10,3]];
 const pogChip=n=>`<span class="chip pog-chip">${pogIc()}+${n} pogácsa</span>`;
+/* Lopott perc: ingyen gyűjthető, csak a küldetés gyorsítására és a Mélység várakozásának átugrására jó. Pénzért nem vehető. */
+const LP_N='Lopott perc', LP_QUEST=.15;
+function lpIc(c=''){ return pic('clock','lp-ic '+c); }
+function lpChip(n){ return `<span class="chip lp-chip">${lpIc()}+${n} ${LP_N}</span>`; }
+function lpGive(n){ const first=!(state.lpSeen); state.lp=(state.lp||0)+n; if(first){ state.lpSeen=1; setTimeout(()=>toast(`${LP_N}: ingyen gyűjthető idő. Küldetés közben az „Azonnal ott vagyok”, a Mélységben a „Lemerülök most” gombnál használhatod pogácsa helyett.`),1800); } }
+function lpUse(){ if((state.lp||0)<1) return false; state.lp--; return true; }
 function spendPog(n){ if((state.pog||0)<n){ toast(`Ehhez ${n} pogácsa kell, neked ${state.pog||0} van.`); return false; } state.pog-=n; return true; }
 
 /* vehicles = the stable: a faster ride shortens every quest (and its coffee cost) */
@@ -4705,13 +4714,13 @@ function renderDeep(){
     ${nextT?`<div class="note" style="text-align:center;margin-top:6px">${ic('trophy')}${nextT[0]}. emeletnél: „${nextT[1]}” cím</div>`:''}</section>`;
   html+=`</div><div class="deep-col"><section class="card dung deep ${x.boss?'deep-boss':''}"><div class="dung-next deep-big">${portrait(ENEMY_ART[x.art],'deep-port')}<div><div class="label">${f}. emelet${x.boss?' · főgonosz':''}</div><div class="item-name">${esc(x.name)}</div>
     <div class="item-stats"><span>${x.level}. szint · ${CLASSES[x.cls].name}</span></div></div></div><div class="q-rewards"><span class="rw rw-gold">${ic('coin')}<b>+${fmt(x.gold)}</b> Ft</span><span class="rw rw-xp">${ic('xp')}<b>+${fmt(x.xp)}</b> XP</span>${x.boss?`<span class="rw rw-spec">${ic('box')}<b>Különleges</b> tárgy</span><span class="rw rw-pog">${pogIc()}<b>+1</b></span>`:`<span class="rw rw-item">${ic('box')}<b>${Math.round(FLOOR_DROP*100)}%</b> tárgy</span>`}</div>
-    ${state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`<button class="btn dung-btn pog-btn" data-act="deepgo" data-pog="1" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Lemerülök most · 1 pogácsa</button>`:`<button class="btn primary dung-btn" data-act="deepgo">${ic('descend')}Lemerülök</button>`}</section>`;
+    ${state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`${(state.lp||0)>0?`<button class="btn dung-btn lp-btn" data-act="deepgo" data-lp="1">${lpIc()}Lemerülök most · 1 ${LP_N}<small class="lp-n" title="Ennyi Lopott perced van">${state.lp}</small></button>`:''}<button class="btn dung-btn pog-btn" data-act="deepgo" data-pog="1" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Lemerülök most · 1 pogácsa</button>`:`<button class="btn primary dung-btn" data-act="deepgo">${ic('descend')}Lemerülök</button>`}</section>`;
   html+=deepBoardHtml();
   return html; }
-function doDeep(pay){
+function doDeep(pay,lp){
   if(state.level<DEEP_LVL) return;
   if(state.active){ toast('Úton vagy egy küldetésen. Előbb fejezd be, utána mehetsz a Mélységbe.'); return; }
-  if((state.deepReadyAt||0)>now()&&!(pay&&spendPog(1))) return;
+  if((state.deepReadyAt||0)>now()&&!(lp?lpUse():(pay&&spendPog(1)))) return;
   sfx('down'); const D=deepSt(), f=D.f, x=deepFoe(f), foe=withSeed(700000+f,()=>genFighter(x.name,x.level,x.mult,x.cls)); foe.hp=Math.round(foe.hp*x.hp); foe.art=ENEMY_ART[x.art];
   const me=playerFighter(), res=simulate(me,foe); let rw='';
   if(res.win){
@@ -5367,8 +5376,8 @@ function openPass(keep){ if(!state||!passOn()) return; const oc=keep&&$('.pass-c
 function taskReward(t){ const L=state.level; return {gold:Math.round((25+L*10)*(t.d===2?1.8:1)*goldMult()*petGold()), xp:Math.round(Math.max(t.d===2?25:15,Math.round(xpNeed(L)*(t.d===2?.1:.06)))*petXp())}; }
 function tasksClaimable(){ if(!state) return false; if(nhClaimable()) return true; tasksReset(); return !loginInfo().claimed||state.daily.tasks.some(t=>t.done&&!t.claimed)||(state.weekly.task.done&&!state.weekly.task.claimed)||(state.chests||0)>0||(!state.daily.bonus&&state.daily.tasks.every(t=>t.claimed)); }
 function claimTask(i){ const t=i==='w'?state.weekly.task:state.daily.tasks[+i]; if(!t||!t.done||t.claimed) return; t.claimed=true;
-  if(i==='w'){ passAdd(300); if(passOn()) setTimeout(()=>toast('+300 éjféli parázs az Éjszakai bérletre!'),1600); PASS_GAIN=0; state.chests=(state.chests||0)+1; const g=Math.round((100+state.level*40)*goldMult()); state.gold+=g; toast(`Megkaptad a Heti ládát és ${fmt(g)} Ft-ot!`); sfx('levelup'); }
-  else { const r=taskReward(t); state.gold+=r.gold; gainXp(r.xp); sfx('coins'); toast(`+${fmt(r.gold)} Ft, +${fmt(r.xp)} XP`);
+  if(i==='w'){ passAdd(300); if(passOn()) setTimeout(()=>toast('+300 éjféli parázs az Éjszakai bérletre!'),1600); PASS_GAIN=0; state.chests=(state.chests||0)+1; const g=Math.round((100+state.level*40)*goldMult()); state.gold+=g; lpGive(5); toast(`Megkaptad a Heti ládát, ${fmt(g)} Ft-ot és 5 ${LP_N}et!`); sfx('levelup'); }
+  else { const r=taskReward(t); state.gold+=r.gold; gainXp(r.xp); lpGive(1); sfx('coins'); toast(`+${fmt(r.gold)} Ft, +${fmt(r.xp)} XP, +1 ${LP_N}`);
     if(state.daily.tasks.every(x=>x.claimed)&&!state.daily.bonus){ state.daily.bonus=true; state.pog=(state.pog||0)+1; setTimeout(()=>toast('Mindhárom napi feladat kész: +1 pogácsa!'),1200); } }
   save(); renderTasks(); }
 function taskRow(t,i){ const pct=Math.round(t.p/t.n*100), r=i==='w'?null:taskReward(t);
@@ -5533,7 +5542,7 @@ function renderJourney(){
       <p class="muted">${esc(q.desc)}</p>
       <div class="j-track"><div class="bigbar"><i id="qprog" style="width:${pct}%"></i></div><span class="j-me" id="qme" style="left:${pct}%">${portrait(artOf(state.cls,sexLook(state)))}</span><span class="j-flag">${ic('pin')}</span></div>
       <div class="row between"><span class="timer" id="qtime">${ready?'Megérkeztél':fmtTime(left)}</span><span class="note">${questRewards(q,state.active.frac)}</span></div>
-      <div class="stack">${ready?`<button class="btn primary pulse big" data-act="fight">${ic('fight')}Harc: ${esc(q.enemy)}</button>`:`<button class="btn pog-btn" data-act="rushquest" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Azonnal ott vagyok · 1</button><button class="btn small ghost" data-act="cancel">${ic('back')}Visszafordulok (kávé vissza)</button>`}</div>
+      <div class="stack">${ready?`<button class="btn primary pulse big" data-act="fight">${ic('fight')}Harc: ${esc(q.enemy)}</button>`:`${(state.lp||0)>0?`<button class="btn lp-btn" data-act="rushquest" data-lp="1">${lpIc()}Azonnal ott vagyok · 1 ${LP_N}<small class="lp-n" title="Ennyi Lopott perced van">${state.lp}</small></button>`:''}<button class="btn pog-btn" data-act="rushquest" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Azonnal ott vagyok · 1</button><button class="btn small ghost" data-act="cancel">${ic('back')}Visszafordulok (kávé vissza)</button>`}</div>
     </div>
   </section>`;
 }
@@ -6885,6 +6894,7 @@ function doFight(){
     if(ejfCount(state.equip)>=5&&Math.random()<.1){ state.gold+=qg; gainXp(qx); rw+=`<span class="chip ejf-chip">${pic('mat_ejfelko')}Éjféli visszhang: még +${qg} Ft, +${qx} XP</span>`; }
     if(state.guild&&state.guild.members.length){ const d=state.guild.members.length*3; state.guild.treasury+=d; rw+=`<span class="chip">${ic('user')}+${d} Ft a céhkasszába</span>`; }
     if(Math.random()<POG_RATE.quest[q.diff||0]*evPog()*petPog()*fr){ state.pog++; rw+=pogChip(1); }
+    if(Math.random()<LP_QUEST*fr){ lpGive(1); rw+=lpChip(1); }
     if(state.firstQuestDay!==todayKey()){ state.firstQuestDay=todayKey(); state.pog++; rw+=`<span class="chip pog-chip">${pogIc()}+1 · napi első küldetés</span>`; }
     if(q.drop&&Math.random()<fr){ const it=genItem(state.level,null,null,questRarity(q.diff)); const ok=addItem(it); rw+=lootCard(it,ok); }
     gainXp(qx);
@@ -7471,7 +7481,7 @@ document.addEventListener('click',e=>{
       state.inv.push(it); state.equip[k]=null; hideTip(); save(); render(); sfx('cloth'); toast(`${it.name} a hátizsákban.`); } break;
     case 'sell': { const i=state.inv.findIndex(x=>x.id===id); if(i<0) return; state.gold+=Math.round(state.inv[i].price*.4); state.inv.splice(i,1); save(); render(); } break;
     case 'buy': { const i=state.shop.findIndex(x=>x.id===id); if(i<0) return; const it=state.shop[i]; if(state.gold<it.price||(state.pog||0)<(it.pog||0)||state.inv.length>=invMax()) return; state.gold-=it.price; state.pog-=(it.pog||0); state.inv.push(it); state.shop.splice(i,1); nhMark('buy'); save(); render(); toast(`${it.name} a hátizsákban. Vedd fel a Karakter fülön.`); } break;
-    case 'rushquest': if(state.active&&state.active.endsAt>now()&&spendPog(1)){ state.active.endsAt=now(); save(); render(); } break;
+    case 'rushquest': if(state.active&&state.active.endsAt>now()&&(el.dataset.lp?lpUse():spendPog(1))){ state.active.endsAt=now(); save(); render(); } break;
     case 'reshoppog': if(spendPog(1)){ reshop(); toast('Feri kipakolt egy új adagot.'); } break;
     case 'reshop': { if(state.freeReshop){ state.freeReshop=false; reshop(); toast('Ingyenes új kínálat a szintlépésért!'); break; }
       } break;
@@ -7480,7 +7490,7 @@ document.addEventListener('click',e=>{
     case 'duel': doDuel(id,el.dataset.pog); break;
     case 'dungeon': doDungeon(id,el.dataset.pog); break;
     case 'xmasgo': doXmas(id,el.dataset.pog); break;
-    case 'deepgo': doDeep(el.dataset.pog); break;
+    case 'deepgo': doDeep(el.dataset.pog,el.dataset.lp); break;
     case 'bolttab': boltTab=el.dataset.t; render(); break;
     case 'gogarage': view='bolt'; boltTab='garazs'; render(); window.scrollTo(0,0); break;
     case 'buyveh': { const v=VEHICLES.find(x=>x.id===id), cur=activeVeh(); if(!v) return;
