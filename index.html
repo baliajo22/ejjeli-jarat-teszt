@@ -2038,6 +2038,11 @@ html body .tab .dot.ejf-dot{width:10px;height:10px;animation:ejfNewP 1.8s ease-i
 .btn.lp-btn,html.winter .btn.lp-btn{background:linear-gradient(160deg,#2c5f78,#1d4257);color:#dff6ff;box-shadow:inset 0 0 0 1px rgba(120,214,255,.55),0 6px 16px -8px rgba(90,200,255,.6)}
 .btn.lp-btn .lp-n{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(120,214,255,.25);color:#fff;font:700 12px/22px var(--f-body,inherit);margin-left:6px;opacity:1}
 @media (max-width:430px){header .chips .chip-row:last-child{gap:4px}header .chips .chip-row:last-child>.chip{padding-left:6px;padding-right:6px}header .chips .chip-row:last-child .en-max{display:none}}
+.lp-pop{max-width:380px;display:flex;flex-direction:column;gap:12px}
+.lp-pop-head{display:flex;align-items:center;gap:12px;padding-right:44px}.lp-pop-head h3{margin:2px 0 0;font-size:22px}
+.lp-pop-ic,.lp-pop-ic img{width:48px;height:48px}.lp-pop-n{margin-left:auto;font-size:26px;color:#bfeaff;background:rgba(70,170,220,.16);border:1px solid rgba(120,214,255,.45);border-radius:12px;padding:4px 12px}
+.lp-pop-sec{background:rgba(70,170,220,.08);border:1px solid rgba(120,214,255,.2);border-radius:12px;padding:10px 12px}.lp-pop-sec p{margin:4px 0 0;font-size:14px}
+.lp-pop-sec ul{margin:6px 0 0;padding-left:18px;font-size:14px}.lp-pop-sec li{margin:2px 0}
 .chip.lp-hchip{border:0;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:#bfeaff;background:rgba(70,170,220,.14);box-shadow:inset 0 0 0 1px rgba(120,214,255,.4)}.lp-hchip .lp-ic img,.lp-hchip img{width:18px;height:18px}
 .chip.lp-chip{background:rgba(70,170,220,.16);color:#bfeaff;border-color:rgba(120,214,255,.45)}
 .pp-item{width:100%;text-align:left;padding:10px;border-radius:12px;background:rgba(10,6,24,.55);border:1px solid rgba(170,120,255,.35)}.pp-item .tip-list{margin-top:6px}
@@ -3389,6 +3394,13 @@ const LP_N='Lopott perc', LP_QUEST=.15;
 function lpIc(c=''){ return pic('clock','lp-ic '+c); }
 function lpChip(n){ return `<span class="chip lp-chip">${lpIc()}+${n} ${LP_N}</span>`; }
 function lpGive(n){ const first=!(state.lpSeen); state.lp=(state.lp||0)+n; if(first){ state.lpSeen=1; setTimeout(()=>toast(`${LP_N}: ingyen gyűjthető idő. Küldetés közben az „Azonnal ott vagyok”, a Mélységben a „Lemerülök most” gombnál használhatod pogácsa helyett.`),1800); } }
+function openLpInfo(){ const n=state.lp||0;
+  $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card lp-pop" data-act="noop" role="dialog" aria-label="${LP_N}"><button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button>
+    <div class="lp-pop-head">${lpIc('lp-pop-ic')}<div><span class="label">Ingyen gyűjthető gyorsítás</span><h3>${LP_N}</h3></div><b class="lp-pop-n mono">${n}</b></div>
+    <div class="lp-pop-sec"><b>Mire jó?</b><p>Pogácsa helyett használhatod: küldetés közben az <i>Azonnal ott vagyok</i>, a Mélységben a <i>Lemerülök most</i> gombnál.</p></div>
+    <div class="lp-pop-sec"><b>Honnan szerezhetsz?</b><ul><li>Megnyert küldetés után, néha</li><li>Minden átvett napi feladatért 1</li><li>A heti kihívásért 5</li></ul></div>
+    <p class="note" style="margin:0">Pénzért nem vehető: aki rendszeresen játszik, annak jár.</p>
+    <button class="btn primary" data-act="closemg" style="width:100%">Értem</button></div></div>`; }
 function lpUse(){ if((state.lp||0)<1) return false; state.lp--; return true; }
 function spendPog(n){ if((state.pog||0)<n){ toast(`Ehhez ${n} pogácsa kell, neked ${state.pog||0} van.`); return false; } state.pog-=n; return true; }
 
@@ -7580,7 +7592,7 @@ document.addEventListener('click',e=>{
       state.inv.push(it); state.equip[k]=null; hideTip(); save(); render(); sfx('cloth'); toast(`${it.name} a hátizsákban.`); } break;
     case 'sell': { const i=state.inv.findIndex(x=>x.id===id); if(i<0) return; state.gold+=Math.round(state.inv[i].price*.4); state.inv.splice(i,1); save(); render(); } break;
     case 'buy': { const i=state.shop.findIndex(x=>x.id===id); if(i<0) return; const it=state.shop[i]; if(state.gold<it.price||(state.pog||0)<(it.pog||0)||state.inv.length>=invMax()) return; state.gold-=it.price; state.pog-=(it.pog||0); state.inv.push(it); state.shop.splice(i,1); nhMark('buy'); save(); render(); toast(`${it.name} a hátizsákban. Vedd fel a Karakter fülön.`); } break;
-    case 'lpinfo': toast(`${LP_N}: ${state.lp||0} darab. Pogácsa helyett használhatod küldetés közben (Azonnal ott vagyok) és a Mélységben (Lemerülök most). Így szerezhetsz: megnyert küldetés után néha, minden napi feladatért 1, a heti kihívásért 5. Pénzért nem vehető.`); return;
+    case 'lpinfo': openLpInfo(); return;
     case 'rushquest': if(state.active&&state.active.endsAt>now()&&(el.dataset.lp?lpUse():spendPog(1))){ state.active.endsAt=now(); save(); render(); } break;
     case 'reshoppog': if(spendPog(1)){ reshop(); toast('Feri kipakolt egy új adagot.'); } break;
     case 'reshop': { if(state.freeReshop){ state.freeReshop=false; reshop(); toast('Ingyenes új kínálat a szintlépésért!'); break; }
