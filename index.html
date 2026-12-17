@@ -6272,7 +6272,9 @@ function rangList(){ return RANG.tab==='ceh'?rangGuildRows():RANG.tab==='ered'?r
 function rangCount(){ return RANG.tab==='ered'?`${(ACHL.rows||[]).length||''}${(ACHL.rows||[]).length?' játékos':''}`:RANG.tab==='ceh'?`${rankGuilds().length} céh`:`${(typeof ONLINE!=='undefined'&&ONLINE.total)||realPlayers().length} játékos`; }
 // megnyitáskor / fülváltáskor a saját sorod kerüljön a lista közepére (a lista elején/végén a böngésző magától megáll)
 function rangCenter(){ if(!RANG.needC||view!=='rang'||RANG.q) return; const l=$('#rlist'), row=l&&l.querySelector('.lad-row.me'); if(!row) return;   // még töltődik: később újra
-  RANG.needC=false; if(l.scrollHeight<=l.clientHeight+2) return;   // telefonon a lista nem külön görgethető
+  RANG.needC=false;
+  if(l.scrollHeight<=l.clientHeight+2){   // telefonon a lista nem külön görgethető: az egész oldalt görgetjük (a menüváltás utáni lapozás után)
+    setTimeout(()=>{ const r2=$('#rlist .lad-row.me'); if(!r2||view!=='rang') return; const b=r2.getBoundingClientRect(); window.scrollTo(0,Math.max(0,Math.round(window.scrollY+b.top-(innerHeight-b.height)/2))); },60); return; }
   const lr=l.getBoundingClientRect(), rr=row.getBoundingClientRect(); l.scrollTop+=Math.round((rr.top-lr.top)-(l.clientHeight-rr.height)/2); }
 function rangRefresh(){ const l=$('#rlist'); if(l) l.innerHTML=rangList(); setTimeout(rangCenter,0); const m=$('.rang-card .rang-me'); if(m&&RANG.tab==='ered') m.outerHTML=achMe(); const c=$('#rcount'); if(c) c.textContent=rangCount(); const x=$('#rclear'); if(x) x.hidden=!RANG.q; }
 function renderRang(){
