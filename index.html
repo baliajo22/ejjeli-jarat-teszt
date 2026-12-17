@@ -4794,7 +4794,7 @@ function render(){
   if(view==='terkep') view='karakter';
   { const vk=view+'/'+(view==='bolt'?boltTab:''); if(vk!==BUB_VIEW){ BUB_VIEW=vk; BUB.k=null; } }
   app.innerHTML = renderHud() + `<main class="wrap">${nhStrip()}${({kocsma:renderKocsma,karakter:renderKarakter,bolt:renderBolt,arena:renderArena,kazamata:renderKazamata,ceh:renderCeh,rang:renderRang,terkep:renderTerkep,ered:renderEred,lakas:renderLakas})[view]()}</main>` + renderTabs();
-  syncViewBg(); kocsmaCols(); cehCols(); addHelpBtn(); safGrid();
+  syncViewBg(); kocsmaCols(); cehCols(); muhelyCols(); addHelpBtn(); safGrid();
   // a karakterkép lélegző animációi ne induljanak újra minden frissítéskor (ettől „ugrott” a kép pl. edzéskor): mind az oldal betöltéséhez igazodik
   try{ const dl=document.querySelector('.doll-live'); if(dl&&dl.getAnimations) for(const an of dl.getAnimations({subtree:true})) an.startTime=0; }catch(e){}
   if(lvlFx && !battle){ const L=lvlFx; lvlFx=false; showLevelUp(L); }
@@ -5681,7 +5681,19 @@ function cehCols(){ if(view!=='ceh'||typeof matchMedia!=='function'||!matchMedia
     if(guildTab==='fejlesztes'&&first){ first=false; B.appendChild(e); continue; }
     R.appendChild(e); }
   m.innerHTML=''; m.appendChild(C); foot.forEach(f=>m.appendChild(f)); }
-let KOC_W=null; if(typeof window!=='undefined') window.addEventListener('resize',()=>{ const w=matchMedia('(min-width:1200px)').matches; if(KOC_W!==null&&w!==KOC_W&&(view==='kocsma'||view==='ceh')&&!battle) render(); KOC_W=w; });
+// gépen a Műhely fix oszlopokban: bal = fülek, jelenet, nyersanyagok (+ Éjfél) · közép = tárgykészítés · jobb = szétszedés.
+// Így a nyersanyag-átváltás lenyitásakor a kártya nem ugrik át másik hasábba (a hasábos elrendezés újraosztotta volna).
+function muhelyCols(){ if(view!=='bolt'||boltTab!=='muhely'||typeof matchMedia!=='function'||!matchMedia('(min-width:1200px)').matches) return;
+  const m=document.querySelector('main.wrap'); if(!m||m.querySelector('.muh-cols')) return; const mat=m.querySelector(':scope>section .mat-conv'); if(!mat) return;
+  const C=document.createElement('div'); C.className='koc-cols muh-cols'; const A=document.createElement('div'), B=document.createElement('div'), R=document.createElement('div'); [A,B,R].forEach(x=>{ x.className='kc'; C.appendChild(x); });
+  const matCard=mat.closest('section'), foot=[]; let phase=0;
+  for(const e of [...m.children]){ if(e.matches('.fb-mini')){ foot.push(e); continue; }
+    if(phase===0){ A.appendChild(e); if(e===matCard) phase=1; continue; }
+    if(phase===1&&e.matches('.ejf-card')){ A.appendChild(e); continue; }
+    if(phase<=1){ B.appendChild(e); phase=2; continue; }
+    R.appendChild(e); }
+  m.innerHTML=''; m.appendChild(C); foot.forEach(f=>m.appendChild(f)); }
+let KOC_W=null; if(typeof window!=='undefined') window.addEventListener('resize',()=>{ const w=matchMedia('(min-width:1200px)').matches; if(KOC_W!==null&&w!==KOC_W&&(view==='kocsma'||view==='ceh'||(view==='bolt'&&boltTab==='muhely'))&&!battle) render(); KOC_W=w; });
 
 function fmtTime(ms){ const s=Math.ceil(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
 
