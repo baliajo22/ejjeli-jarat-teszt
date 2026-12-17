@@ -5240,11 +5240,13 @@ function passChip(){ if(!passOn()) return ''; const P=passSt(), s=passStop(P);
   return `<button class="mg-chip mg-wide pass-chip" data-act="openpass"><span class="mg-ic">${ic('moon')}</span>Éjszakai bérlet <span class="pass-mini mono">${s}/${PASS.stops}</span>${passClaimable()?'<span class="mg-dot" aria-label="átvehető jutalom"></span>':''}</button>`; }
 const EJF_LVL=50;
 // lila jelző a Bolt fülön és a Műhely gombon: 50 felett az első megnyitásig, utána ha össze lehet rakni egy követ
-function ejfNew(){ return !!state&&(state.level||1)>=EJF_LVL&&(!state.ejfSeen||(state.ejks||0)>=EJKS_N); }   // az Éjfél-szett és a szilánkok ettől a szinttől
+// az Éjfél-szett a bérlettel együtt indul (péntek, dec. 18. 0:00), a tesztoldalon mindig látszik
+function ejfOn(){ return passOn(); }
+function ejfNew(){ return ejfOn()&&!!state&&(state.level||1)>=EJF_LVL&&(!state.ejfSeen||(state.ejks||0)>=EJKS_N); }   // az Éjfél-szett és a szilánkok ettől a szinttől
 const EJF_RATE={quest_win:.006,arena_win:.01,deep:.035,dungeon:.02,boss:.015,raid:.015}, EJF_PITY=80, EJF_STONE=.0015;
 let EJF_DROP='';
 // ritka, véletlen lelet a győzelmek után; 80 üres harc után biztosan esik (rejtett szerencseszámláló)
-function ejfRoll(ev,arg){ if(!state||(state.level||1)<EJF_LVL) return; const k=ev==='dungeon'&&arg==='deep'?'deep':ev, p=EJF_RATE[k]; if(!p) return;
+function ejfRoll(ev,arg){ if(!ejfOn()||!state||(state.level||1)<EJF_LVL) return; const k=ev==='dungeon'&&arg==='deep'?'deep':ev, p=EJF_RATE[k]; if(!p) return;
   state.ejfPity=(state.ejfPity||0)+1;
   if((k==='deep'||k==='dungeon')&&Math.random()<EJF_STONE){ state.ejko=(state.ejko||0)+1; state.ejfPity=0; EJF_DROP=`<span class="chip ejf-drop">${pic('mat_ejfelko')}RITKA LELET: egy egész Éjfélkő!</span>`; return; }
   if(Math.random()<p||state.ejfPity>=EJF_PITY){ state.ejks=(state.ejks||0)+1; state.ejfPity=0; EJF_DROP=`<span class="chip ejf-drop">${pic('mat_ejfszilank')}Ritka lelet: Éjfélkő-szilánk!</span>`; } }
@@ -5273,7 +5275,7 @@ function ejfImgs(it){ const k=it.slot==='fegyver'?state.cls:it.slot; return [1,2
 function ejfCands(){ const out=[]; for(const [k,it] of Object.entries(state.equip)) if(it&&!it.ejf) out.push({it,where:'eq'}); for(const it of state.inv) if(it&&!it.ejf&&it.slot&&(it.slot!=='fegyver'||(WEAPONS[state.cls]||[]).includes(it.base))) out.push({it,where:'inv'}); return out; }
 function ejfFind(id){ for(const it of Object.values(state.equip)) if(it&&it.id===id) return it; return state.inv.find(x=>x&&x.id===id); }
 function ejfSetHtml(n){ return `<div class="ejf-tiers">${EJF_TIERS.map(([c,t])=>`<div class="ejf-tier ${n>=c?'on':''}"><b>${c}</b><span>${t}</span></div>`).join('')}</div>`; }
-function ejfCard(){ if((state.level||1)<EJF_LVL) return `<section class="card ejf-card ejf-locked"><span class="label">${pic('mat_ejfelko','ejf-lab')}Éjfél-átalakítás</span><p class="note" style="margin:6px 0 0">A ${EJF_LVL}. szinttől nyílik meg. Utána ritka Éjfélkő-szilánkokra bukkanhatsz a harcok után, és belőlük különleges Éjfél-szettet készíthetsz.</p>${ejfTestOk()?`<div class="ejf-test"><b>TESZT</b><button class="btn small" data-act="ejftest" data-k="give">+100 szilánk, +100 Éjfélkő</button>${(state.level||1)<EJF_LVL?`<button class="btn small" data-act="ejftest" data-k="lvl">Szint ${EJF_LVL}-re</button>`:''}<button class="btn small" data-act="ejftest" data-k="reset">Éjfél-tárgyak vissza</button></div>`:''}</section>`;
+function ejfCard(){ if(!ejfOn()) return ''; if((state.level||1)<EJF_LVL) return `<section class="card ejf-card ejf-locked"><span class="label">${pic('mat_ejfelko','ejf-lab')}Éjfél-átalakítás</span><p class="note" style="margin:6px 0 0">A ${EJF_LVL}. szinttől nyílik meg. Utána ritka Éjfélkő-szilánkokra bukkanhatsz a harcok után, és belőlük különleges Éjfél-szettet készíthetsz.</p>${ejfTestOk()?`<div class="ejf-test"><b>TESZT</b><button class="btn small" data-act="ejftest" data-k="give">+100 szilánk, +100 Éjfélkő</button>${(state.level||1)<EJF_LVL?`<button class="btn small" data-act="ejftest" data-k="lvl">Szint ${EJF_LVL}-re</button>`:''}<button class="btn small" data-act="ejftest" data-k="reset">Éjfél-tárgyak vissza</button></div>`:''}</section>`;
   const ek=state.ejko||0, sz=state.ejks||0, n=ejfCount(state.equip), sel=EJF_SEL&&ejfFind(EJF_SEL);
   const cands=ejfCands();
   return `<section class="card ejf-card"><div class="row between"><span class="label">${pic('mat_ejfelko','ejf-lab')}Éjfél-átalakítás</span><span class="note">Éjfél-szett: <b>${n}/9</b></span></div>
