@@ -5919,6 +5919,7 @@ function renderBolt(){
   }
   if(!state.shop.length) html+=`<p class="muted">Feri kifogyott. Kérj új kínálatot.</p>`;
   html+=`</section><p class="note">▲ jobb, ▼ gyengébb, mint ami most rajtad van. ${HOVER?'Vidd az egeret':'Koppints'} egy tárgyra, és látod, pontosan mit ad. A vett tárgy a hátizsákba kerül.</p>`;
+  html+=bagCard();   // a táska a boltban is: innen is egy kattintással eladhatod, ami nem kell
   return html;
 }
 /* ---------- inspecting other heroes ---------- */
