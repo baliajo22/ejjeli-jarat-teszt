@@ -5689,12 +5689,13 @@ function cehCols(){ if(view!=='ceh'||typeof matchMedia!=='function'||!matchMedia
 function muhelyCols(){ if(view!=='bolt'||boltTab!=='muhely'||typeof matchMedia!=='function'||!matchMedia('(min-width:1200px)').matches) return;
   const m=document.querySelector('main.wrap'); if(!m||m.querySelector('.muh-cols')) return; const mat=m.querySelector(':scope>section .mat-conv'); if(!mat) return;
   const C=document.createElement('div'); C.className='koc-cols muh-cols'; const A=document.createElement('div'), B=document.createElement('div'), R=document.createElement('div'); [A,B,R].forEach(x=>{ x.className='kc'; C.appendChild(x); });
-  const matCard=mat.closest('section'), foot=[], head=[], kids=[...m.children], tabI=kids.findIndex(e=>e.matches('.mg-bar,.mg-group')); let phase=0;
+  const matCard=mat.closest('section'), foot=[], head=[], kids=[...m.children], tabI=kids.findIndex(e=>e.matches('.mg-bar,.mg-group')); let phase=0, hasEjf=false;
   // a Kisbolt / Garázs / Műhely gombsor és ami fölötte van (pl. Első éjszaka sáv) marad fölül, ugyanott, mint a Kisboltban
   for(const [i,e] of kids.entries()){ if(e.matches('.fb-mini')){ foot.push(e); continue; } if(i<=tabI){ head.push(e); continue; }
     if(phase===0){ A.appendChild(e); if(e===matCard) phase=1; continue; }
-    if(phase===1&&e.matches('.ejf-card')){ A.appendChild(e); continue; }
-    if(phase<=1){ B.appendChild(e); phase=2; continue; }
+    // a nyersanyagok alatt a tárgykészítés, középen az Éjfél-átalakítás (ha nincs Éjfél-kártya, a tárgykészítés marad középen)
+    if(phase===1&&e.matches('.ejf-card')){ B.appendChild(e); hasEjf=true; continue; }
+    if(phase<=1){ (hasEjf||kids.some(k=>k.matches('.ejf-card'))?A:B).appendChild(e); phase=2; continue; }
     R.appendChild(e); }
   // a gombsor fölötti elemek (Első éjszaka sáv) a Kisboltban az első hasáb szélességében állnak: itt is
   m.innerHTML=''; const pre=head.filter(h=>!h.matches('.mg-bar,.mg-group')); if(pre.length){ const P=document.createElement('div'); P.className='muh-pre'; pre.forEach(h=>P.appendChild(h)); m.appendChild(P); }
