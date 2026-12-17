@@ -78,7 +78,7 @@ begin
   select max(floor) into mx from public.guild_deep_runs where session = s;
   f := least(f, coalesce(mx, 0));
   if f <= 0 then return 0; end if;
-  return (50 + 30 * lvl) * (f / 3.5 + f * f / 1200.0) * public.ej_gold_bonus(d) * 1.05;   -- egy nehéz küldetés díja × küldetésnyi
+  return (50 + 30 * lvl) * (f / 7.0 + f * f / 2400.0) * public.ej_gold_bonus(d) * 1.05;   -- egy nehéz küldetés díja × küldetésnyi
 end $$;
 
 do $$
