@@ -7222,30 +7222,33 @@ function gwRelay(A,D){ const duels=[]; if(!A.length||!D.length) return duels; le
    Aznap 0:00-tól 20:00-ig lehet jelentkezni. 20:00 után a jelentkezett valódi játékosok a legalacsonyabb szintűtől a legerősebbig
    sorban leereszkednek: aki nyer, a megmaradt életével megy tovább. Minden legyőzött emelet forintot ér, a saját szintedhez igazítva.
    Rögzített véletlen-maggal fut, így minden tag gépén ugyanaz jön ki; az eredményt az első tag gépe menti (guild_deep_runs). */
-const KUT_MAX=500, KUT_HOUR=20, KUT_N='A Céh Kútja';
+const KUT_MAX=1000, KUT_OPEN=18, KUT_HOUR=14, KUT_N='A Céh Kútja';
 const KUT={sigs:{}, runs:{}, best:{}, at:0, busy:false, comp:{}};
 function budParts(t){ const o={}; try{ for(const p of new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(new Date(t))) o[p.type]=p.value; }catch(e){ const d=new Date(t); return {y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),h:d.getHours(),dow:d.getDay()}; }
   return {y:+o.year,m:+o.month,d:+o.day,h:+o.hour,dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)}; }
 const kutKey=p=>`${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`;
 function budAt(key,h){ const [y,m,d]=key.split('-').map(Number), g=Date.UTC(y,m-1,d,h), p=budParts(g), off=Date.UTC(p.y,p.m-1,p.d,p.h)-g; return g-off; }   // budapesti y-m-d h:00 → ms
 const fmtDHMS=ms=>ms>=864e5?`${Math.floor(ms/864e5)} nap ${fmtHMS(ms%864e5)}`:fmtHMS(ms);
+const KUT_DAYS=['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'], kutDayName=k=>KUT_DAYS[budParts(budAt(k,12)).dow];
 function kutDayOk(p){ return p.dow===3||p.dow===0; }
-// a mostani/következő menet és a legutóbbi lezárult menet napja
-function kutState(t=now()){ const p=budParts(t), today=kutKey(p);
-  let next=null, last=null;
-  for(let i=0;i<8&&!next;i++){ const q=budParts(t+i*864e5), k=kutKey(q); if(kutDayOk(q)&&budAt(k,KUT_HOUR)>t) next=k; }
-  for(let i=0;i<8&&!last;i++){ const q=budParts(t-i*864e5), k=kutKey(q); if(kutDayOk(q)&&budAt(k,KUT_HOUR)<=t) last=k; }
-  const open=kutDayOk(p)&&budAt(today,KUT_HOUR)>t;
-  return {next, last, open, start:next?budAt(next,KUT_HOUR):0}; }
+// menet = a jelentkezés napja (szerda / vasárnap): 18:00-tól másnap 14:00-ig lehet jelentkezni, 14:00-kor indul
+const kutNextDay=k=>kutKey(budParts(budAt(k,12)+864e5));
+const kutOpenAt=k=>budAt(k,KUT_OPEN), kutRunAt=k=>budAt(kutNextDay(k),KUT_HOUR);
+function kutState(t=now()){ let next=null, last=null;
+  for(let i=-1;i<9&&!next;i++){ const q=budParts(t+i*864e5), k=kutKey(q); if(kutDayOk(q)&&kutRunAt(k)>t) next=k; }
+  for(let i=0;i<10&&!last;i++){ const q=budParts(t-i*864e5), k=kutKey(q); if(kutDayOk(q)&&kutRunAt(k)<=t) last=k; }
+  const open=!!next&&t>=kutOpenAt(next);
+  return {next, last, open, start:next?kutRunAt(next):0, opens:next?kutOpenAt(next):0}; }
 function kutLeader(){ if(!state) return null; if(state.guild) return state.cid; return state.memberOf&&memberGuild()?state.memberOf.leaderCid:null; }
 function kutOn(){ return gOnline()&&!!kutLeader(); }
-// a szörnyek: emeletenként +1 szint, minden 10. emelet főszörny (+2 szint, erősebb). 500 emelet: "végtelen"
-function kutFoe(f){ const boss=f%10===0, lvl=4+f+(boss?2:0), mi=Math.floor(deepRnd(f*1.7+.3)*DEEP_B.length), bi=Math.floor(f/10-1)%DEEP_BOSS.length;
+// a szörnyek: az 1. emeleten 30-as szint, emeletenként +1, mind főszörny-erősségű; minden 10. emeleten a Mélység főgonoszai
+function kutFoe(f){ const boss=f%10===0, lvl=29+f, mi=Math.floor(deepRnd(f*1.7+.3)*DEEP_B.length), bi=Math.floor(f/10-1)%DEEP_BOSS.length;
   const cls=Object.keys(CLASSES)[Math.floor(deepRnd(f+.77)*Object.keys(CLASSES).length)];
-  const x=withSeed(900000+f,()=>genFighter(boss?DEEP_BOSS[bi]:`${DEEP_A[Math.floor(deepRnd(f*2.3)*DEEP_A.length)]} ${DEEP_B[mi]}`,lvl,boss?1.12:1,cls));
+  const x=withSeed(900000+f,()=>genFighter(boss?DEEP_BOSS[bi]:`${DEEP_A[Math.floor(deepRnd(f*2.3)*DEEP_A.length)]} ${DEEP_B[mi]}`,lvl,1.12,cls));
   x.kutF=f; x.art=ENEMY_ART[boss?'deepb_'+bi:'deep_'+mi]||artOf(cls,null,x.name); return x; }
-// emeletenként forint a saját szintedhez igazítva (mélyebben többet ér); összesen F emeletre
-function kutGold(lvl,F){ F=Math.max(0,Math.min(KUT_MAX,F|0)); return Math.round((4+1.2*lvl)*(F+F*F/200)*goldMult()); }
+// forint: egy nehéz küldetés díja a saját szinteden × hány küldetésnyit ér a menet (57. emelet ≈ 19, 115. emelet ≈ 44)
+const kutQ=F=>F/3.5+F*F/1200;
+function kutGold(lvl,F){ F=Math.max(0,Math.min(KUT_MAX,F|0)); return Math.round((50+30*lvl)*kutQ(F)*goldMult()); }
 function kutSeed(sess,lc){ const s=sess+'|'+lc; let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 // a menet: a jelentkezők pillanatképeiből, a leggyengébbtől a legerősebbig
 function kutRun(sess,lc,sigs){ const A=sigs.filter(x=>x.snap&&x.snap.stats).map(x=>({...x.snap,cid:x.char_id,name:x.name||x.snap.name,level:x.level||x.snap.level}))
@@ -7274,13 +7277,13 @@ async function kutFetch(force){ const lc=kutLeader(); if(!lc||!gOnline()||KUT.bu
       if(ins.data) KUT.runs[lc+'|'+L]=ins.data; else { const r2=await SB.from('guild_deep_runs').select('session,floor,result').eq('leader_ch',lc).eq('session',L).maybeSingle(); if(r2.data) KUT.runs[lc+'|'+L]=r2.data; }
       if(KUT.runs[lc+'|'+L]&&(!KUT.best[lc]||KUT.runs[lc+'|'+L].floor>KUT.best[lc].floor)) KUT.best[lc]={session:L,floor:KUT.runs[lc+'|'+L].floor}; }
   }catch(e){ console.warn('kut',e); KUT.err=String(e.message||e); KUT.at=now(); } finally{ KUT.busy=false; if(view==='ceh'&&guildTab==='kut'&&!battle) render(); } }
-async function kutSign(on){ const lc=kutLeader(), S=kutState(); if(!lc||!S.open) return toast('Most nem lehet jelentkezni: szerdán és vasárnap 0:00 és 20:00 között.');
+async function kutSign(on){ const lc=kutLeader(), S=kutState(); if(!lc||!S.open) return toast(`Most nem lehet jelentkezni: szerdán és vasárnap ${KUT_OPEN}:00-tól másnap ${KUT_HOUR}:00-ig.`);
   const wt=typeof memberWait==='function'?memberWait():0; if(on&&wt>0) return toast(wt===Infinity?'Még nem vagy a céh tagja.':waitNote(wt));
   await flushCloud(); let r;
   if(on){ const me=gwHero(state.cid); if(!me) return; r=await SB.from('guild_deep_signups').upsert({session:S.next,leader_ch:lc,char_id:state.cid,name:state.name,level:state.level,snap:gwSnap(me)},{onConflict:'session,char_id'}); }
   else r=await SB.from('guild_deep_signups').delete().eq('session',S.next).eq('char_id',state.cid);
   if(r.error){ console.warn(r.error); return toast('Nem sikerült, próbáld újra.'); }
-  sfx('coins'); toast(on?`Jelentkeztél: ma ${KUT_HOUR}:00-kor leereszkedtek a Kútba.`:'Visszaléptél.'); await kutFetch(true); }
+  sfx('coins'); toast(on?`Jelentkeztél: ${kutDayName(kutNextDay(S.next))} ${KUT_HOUR}:00-kor leereszkedtek a Kútba.`:'Visszaléptél.'); await kutFetch(true); }
 function kutClaim(){ const lc=kutLeader(), S=kutState(), L=S.last, run=L&&KUT.runs[lc+'|'+L], sigs=L&&KUT.sigs[lc+'|'+L]||[];
   if(!run||!sigs.some(x=>x.char_id===state.cid)||(state.kut&&state.kut.s===L)) return;
   const g=kutGold(state.level,run.floor); state.gold+=g; state.kut={s:L,f:run.floor}; save(); flushCloud(); sfx('coins'); render();
@@ -7291,20 +7294,20 @@ function kutReplay(){ const lc=kutLeader(), L=kutState().last, sigs=L&&KUT.sigs[
 function kutCard(){ if(!gOnline()) return `<section class="card"><p class="muted" style="margin:0">${KUT_N} csak bejelentkezve, valódi céhben érhető el.</p></section>`;
   const lc=kutLeader(); if(!lc) return ''; kutFetch(); const S=kutState(), key=lc+'|'+S.next, sigs=(KUT.sigs[key]||[]).slice().sort((a,b)=>a.level-b.level), me=sigs.some(x=>x.char_id===state.cid);
   const L=S.last, run=L&&KUT.runs[lc+'|'+L], lsigs=L&&KUT.sigs[lc+'|'+L]||[], wasIn=lsigs.some(x=>x.char_id===state.cid), claimed=state.kut&&state.kut.s===L, best=KUT.best[lc];
-  const dayName=k=>{ const p=budParts(budAt(k,12)); return p.dow===3?'szerda':'vasárnap'; }, dt=k=>{ const [y,m,d]=k.split('-'); return `${+m}.${+d}.`; };
+  const dayName=kutDayName, dt=k=>{ const [y,m,d]=k.split('-'); return `${+m}.${+d}.`; }, rd=kutNextDay;
   let h=`<section class="card kut-card"><span class="label">${pic('mat_ejfszilank')}${KUT_N}</span><h3 style="margin:4px 0">Ahány emelet, annyi forint</h3>
-    <p class="muted" style="margin:0 0 8px">Szerdán és vasárnap ${KUT_HOUR}:00-kor a céh leereszkedik a Kútba. A jelentkezők a legalacsonyabb szintűtől a legerősebbig sorban harcolnak; aki nyer, a megmaradt életével megy tovább. Minden legyőzött emelet forintot ér, a saját szintedhez igazítva: nálad most kb. ${fmt(kutGold(state.level,1))} Ft az első emelet, és mélyebben egyre több.</p>
-    ${best?`<div class="kut-best">${ic('trophy')}A céh legmélyebb menete: <b>${best.floor}. emelet</b> <span class="note">(${dt(best.session)})</span></div>`:''}</section>`;
+    <p class="muted" style="margin:0 0 8px">Szerdán és vasárnap ${KUT_OPEN}:00-tól másnap ${KUT_HOUR}:00-ig lehet jelentkezni, akkor a céh leereszkedik a Kútba: ${KUT_MAX} emelet, az elsőn 30-as szintű szörny, és minden emelettel egy szinttel erősebb. A jelentkezők a legalacsonyabb szintűtől a legerősebbig sorban harcolnak; aki nyer, a megmaradt életével megy tovább. Minél mélyebbre jut a céh, annál több forintot kap mindenki, aki lement, a saját szintjéhez igazítva: nálad most az 50. emelet kb. ${fmt(kutGold(state.level,50))} Ft, a 100. kb. ${fmt(kutGold(state.level,100))} Ft.</p>
+    ${best?`<div class="kut-best">${ic('trophy')}A céh legmélyebb menete: <b>${best.floor}. emelet</b> <span class="note">(${dt(rd(best.session))})</span></div>`:''}</section>`;
   // jelentkezés
-  h+=`<section class="card"><div class="row between"><span class="label">${ic('clock')}${S.open?'Ma este':'Következő menet'}: ${dayName(S.next)} ${dt(S.next)} ${KUT_HOUR}:00</span><span class="mono" data-until="${S.start}" data-d="1">${fmtDHMS(S.start-now())}</span></div>`;
+  h+=`<section class="card"><div class="row between"><span class="label">${ic('clock')}${S.open?`Indulás: ${dayName(rd(S.next))} ${dt(rd(S.next))} ${KUT_HOUR}:00`:`Jelentkezés: ${dayName(S.next)} ${dt(S.next)} ${KUT_OPEN}:00-tól`}</span><span class="mono" data-until="${S.open?S.start:S.opens}" data-d="1">${fmtDHMS((S.open?S.start:S.opens)-now())}</span></div>`;
   if(S.open){ h+=`<p class="note" style="margin:6px 0">${sigs.length?`${sigs.length} jelentkező, ebben a sorrendben ereszkednek le:`:'Még senki nem jelentkezett. Légy te az első!'}</p>`;
     if(sigs.length) h+=`<div class="kut-list">${sigs.map((x,i)=>`<span class="kut-sig ${x.char_id===state.cid?'me':''}"><b class="mono">${i+1}.</b> ${esc(x.name||'?')} <small class="mono">${x.level}.</small></span>`).join('')}</div>`;
     h+=`<button class="btn ${me?'':'primary'}" data-act="kutsign" data-on="${me?0:1}" style="width:100%;margin-top:8px">${me?'Visszalépek':'Jelentkezem a Kútba'}</button>
       ${me?'<p class="note" style="margin:6px 0 0">A mostani felszereléseddel és statjaiddal harcolsz. Ha addig fejlődsz, jelentkezz újra (Visszalépek, majd Jelentkezem), hogy a frissebb erőd számítson.</p>':''}`; }
-  else h+=`<p class="note" style="margin:6px 0 0">Jelentkezni a menet napján 0:00-tól ${KUT_HOUR}:00-ig lehet. Csak a jelentkezett játékosok harcolnak, a gépi tagok nem.</p>`;
+  else h+=`<p class="note" style="margin:6px 0 0">Jelentkezni szerdán és vasárnap ${KUT_OPEN}:00-tól másnap ${KUT_HOUR}:00-ig lehet, akkor indul a menet. Csak a jelentkezett játékosok harcolnak, a gépi tagok nem.</p>`;
   h+=`</section>`;
   // a legutóbbi menet
-  if(L){ h+=`<section class="card"><span class="label">${ic('trophy')}Legutóbbi menet · ${dayName(L)} ${dt(L)}</span>`;
+  if(L){ h+=`<section class="card"><span class="label">${ic('trophy')}Legutóbbi menet · ${dayName(rd(L))} ${dt(rd(L))}</span>`;
     if(!lsigs.length&&!run) h+=`<p class="muted" style="margin:6px 0 0">Ezen a napon senki nem ereszkedett le.</p>`;
     else if(!run) h+=`<p class="muted" style="margin:6px 0 0">${KUT.err?'Az eredmény most nem érhető el.':'Az eredményt egy jelentkezett tag gépe számolja ki, amikor megnyitja ezt a fület.'}</p>`;
     else { const R=run.result||{}, H=(R.heroes||[]).slice().sort((a,b)=>b.floors-a.floors);
@@ -7436,7 +7439,15 @@ function gwTeams(){ const B=battle, d=B.duels[B.k]||{};
   const q=(list,cur)=>{ const left=list.filter(f=>f!==cur&&!fought.has(f)); return `<div class="label">Még hátra · ${left.length}</div>${left.length?left.map(f=>`<span class="gw-qn">${portrait(f.art,frc(f))}<span>${esc(f.name)}</span><small class="mono">${f.kutF?f.kutF+'. em.':f.level+'.'}</small></span>`).join(''):'<span class="note">senki</span>'}`; };
   $('#gw-ta').innerHTML=q(B.mine,d.a); $('#gw-tb').innerHTML=q(B.theirs,d.b); }
 function gwBtns(){ const B=battle, last=B.k>=B.duels.length-1;
-  $('#bend').innerHTML=`<div class="row gw-btns"><button class="btn primary" data-act="gwnext">${ic('fight')}${last?(B.ended?'Eredmény':'Kör vége'):'Következő harc'}</button><button class="btn" data-act="gwskip">${ic('skip')}Átugrás</button></div>`; }
+  $('#bend').innerHTML=`<div class="row gw-btns"><button class="btn primary" data-act="gwnext">${ic('fight')}${last?(B.ended?'Eredmény':'Kör vége'):'Következő harc'}</button><button class="btn" data-act="gwskip">${ic('skip')}${gwMineAhead()>=0?'Hozzám ugrás':'Átugrás'}</button></div>`; }
+// az Átugrás először a saját hősöd következő harcához ugrik, másodszorra a végére
+function gwIsMe(f){ return !!f&&!!state&&f.cid===state.cid; }
+function gwMineAhead(){ const B=battle; if(!B||!B.duels||B.jumped) return -1; const cur=B.duels[B.k]; if(cur&&(gwIsMe(cur.a)||gwIsMe(cur.b))) return -1;
+  for(let j=B.k+1;j<B.duels.length;j++) if(gwIsMe(B.duels[j].a)||gwIsMe(B.duels[j].b)) return j; return -1; }
+function gwSkip(){ const B=battle; if(!B||!B.guild) return; const j=gwMineAhead(); if(j<0) return gwFinal();
+  clearTimeout(B.timer); if(B.k>=0&&!B.ended) gwDuelEnd(true);
+  while(B.k<j-1){ const d=B.duels[++B.k]; B.alive[d.win?1:0]--; }
+  B.ended=true; B.jumped=true; $('#gw-w').textContent=B.alive[0]; $('#gw-l').textContent=B.alive[1]; gwNext(); }
 function gwNext(){
   const B=battle; if(!B||!B.guild) return; clearTimeout(B.timer);
   if(B.k>=0&&!B.ended) gwDuelEnd(true);
@@ -7662,7 +7673,7 @@ document.addEventListener('click',e=>{
     case 'gwar': gwDeclare(id); return;
     case 'gwsign': gwToggle(id,el.dataset.s); return;
     case 'gwreplay': gwReplay(id); return;
-    case 'gwskip': gwFinal(); break;
+    case 'gwskip': gwSkip(); break;
     case 'gwnext': gwNext(); break;
     case 'golvlkar': $('#overlay-root').innerHTML=''; view='karakter'; render(); openSkills(); break;
     case 'golvlkaz': $('#overlay-root').innerHTML=''; view='kazamata'; render(); window.scrollTo(0,0); break;
