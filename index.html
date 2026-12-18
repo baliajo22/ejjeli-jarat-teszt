@@ -5411,7 +5411,7 @@ function passRwArt(r){ const sx=String(state.sex||'m')[0];
   if(r.k==='skin') return portrait(artOf(state.cls,sx+'#'+r.s),'pb-port');
   if(r.k==='frame') return portrait(artOf(state.cls,sexLook(state)),frc({frame:r.f},'pb-port'));
   if(r.k==='gold') return pic('moneybag'); if(r.k==='xp') return ic('xp'); if(r.k==='cof') return pic('coffee'); if(r.k==='pog') return pic('pog'); if(r.k==='chest') return pic('chest_closed'); if(r.k==='pchest') return pic('pchest_closed'); if(r.k==='item') return `<span class="pb-rar r${r.n}">${pic('equip')}</span>`; if(r.k==='ejko') return pic('mat_ejfelko','ejko-ic'); if(r.k==='ejks') return pic('mat_ejfszilank','ejko-ic'); return ''; }
-function passRwDesc(r){ return r.k==='gold'?'Forint a szintedhez igazítva.':r.k==='xp'?'Tapasztalati pont a szintedhez igazítva.':r.k==='cof'?'Kávé (energia). A 100 fölé is felmehet.':r.k==='pog'?'Pogácsa, a játék prémium pénze.':r.k==='chest'?'Heti láda: a Kocsmában nyithatod ki.':r.k==='pchest'?`${PCHEST_N}: az Éjszakai bérlet ládája, a Kocsmában nyithatod ki. Tárgy, nyersanyag és forint van benne.`:r.k==='item'?`${RAR_NAME[r.n]} felszerelés a szintedhez, véletlen helyre.`:r.k==='ejko'?EJKO_D:r.k==='frame'?`${FRAME_BY[r.f].n}: kizárólagos portrékeret, csak a prémium bérletből. Mindenki látja.`:r.k==='skin'?`${SKINS[r.s].n}: kizárólagos skin, csak a prémium bérlet végállomásán. Mindenki látja.`:''; }
+function passRwDesc(r){ return r.k==='gold'?'Forint a szintedhez igazítva.':r.k==='xp'?'Tapasztalati pont a szintedhez igazítva.':r.k==='cof'?'Kávé (energia). A 100 fölé is felmehet.':r.k==='pog'?'Pogácsa, a játék prémium pénze.':r.k==='chest'?'Heti láda: a Kocsmában nyithatod ki.':r.k==='pchest'?`${PCHEST_N}: az Éjszakai bérlet ládája, a Kocsmában nyithatod ki. Biztosan Epikus vagy Különleges tárgy van benne, mellé nyersanyag és forint.`:r.k==='item'?`${RAR_NAME[r.n]} felszerelés a szintedhez, véletlen helyre.`:r.k==='ejko'?EJKO_D:r.k==='frame'?`${FRAME_BY[r.f].n}: kizárólagos portrékeret, csak a prémium bérletből. Mindenki látja.`:r.k==='skin'?`${SKINS[r.s].n}: kizárólagos skin, csak a prémium bérlet végállomásán. Mindenki látja.`:''; }
 function passPop(i,prem){ const P=passSt(), r=passRw((prem?PASS_PREMR:PASS_FREE)[i]), got=(prem?P.cp:P.cf).includes(i), can=passCan(P,i,prem), lock=prem&&!P.prem, reached=i<passStop(P);
   const st=got?'<span class="chip pp-st ok">✓ Átvetted</span>':can?'':lock?`<span class="chip pp-st">${ic('lock')} Prémium bérlet kell hozzá</span>`:!reached?`<span class="chip pp-st">Még ${fmt((i+1)*PASS.step-(P.pts||0))} parázs kell</span>`:'';
   const el=$('#passpop'); if(!el) return;
@@ -5476,13 +5476,13 @@ function renderTasks(){
     ${taskRow(W.task,'w')}
   </div></div>`;
 }
-const CHEST_POOL=()=>{ const r=Math.random(), rar=r<.10?4:r<.45?3:2, out=[];
+const CHEST_POOL=(force)=>{ const r=Math.random(), rar=force||(r<.10?4:r<.45?3:2), out=[];   // Éjféli láda: 70% Epikus (lila), 30% Különleges
   out.push({k:'item',it:genItem(state.level,null,null,rar)});
   out.push({k:'pog',n:rand(2,4)});
   const mi=rar>=3?3:2; out.push({k:'mat',i:mi,n:rand(2,3)});
   out.push({k:'gold',n:Math.round((150+state.level*60)*goldMult())});
   return out; };
-function openChest(p){ const key=p?'pchests':'chests'; if(!(state[key]>0)) return; state[key]--; const rw=CHEST_POOL().filter(x=>!p||x.k!=='pog'), m=mats(), N=p?PCHEST_N:'Heti láda', cc=p?'pchest':'chest';
+function openChest(p){ const key=p?'pchests':'chests'; if(!(state[key]>0)) return; state[key]--; const rw=CHEST_POOL(p?(Math.random()<.3?4:3):0).filter(x=>!p||x.k!=='pog'), m=mats(), N=p?PCHEST_N:'Heti láda', cc=p?'pchest':'chest';
   for(const x of rw){ if(x.k==='item'){ x.ok=addItem(x.it); LOOT[x.it.id]=x.it; } else if(x.k==='pog') state.pog=(state.pog||0)+x.n; else if(x.k==='mat') m[MATS[x.i].id]=(m[MATS[x.i].id]||0)+x.n; else if(x.k==='gold') state.gold+=x.n; }
   save();
   $('#overlay-root').innerHTML=`<div class="overlay"><div class="mg-card chest-card ${p?'pchest-card':''}" data-act="noop" role="dialog" aria-label="${N}">
