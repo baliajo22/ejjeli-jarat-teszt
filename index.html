@@ -3785,6 +3785,9 @@ const DUNG_HARD0=1.3, DUNG_HARD=1.5, DUNG_PAY=1.6, DUNG_RAMP=.03, DUNG_BOSS=1.2;
 let DUNG_BOSS_HP=.65;
 // high-level enemies outscale players faster, so later dungeons ease off a little to keep the same curve; dawn stays steeper
 function dungTune(d){ const l=d.unlock; return d.dawn||d.dusk?.93:(l<=15?1:Math.max(.9,1-(l-15)*.1/30)); }
+// a 300. szintű kazamatától +15% élet és +10% sebzés, a 400-astól még egyszer ennyi (egymásra épül)
+const DUNG_STEPS=[300,400], DUNG_STEP_HP=1.15, DUNG_STEP_DMG=1.1;
+function dungBoost(d,foe){ const n=DUNG_STEPS.filter(l=>d.unlock>=l).length; if(!n) return foe; foe.hp=Math.round(foe.hp*DUNG_STEP_HP**n); foe.fx={...(foe.fx||{}),dmg:(1+((foe.fx&&foe.fx.dmg)||0))*DUNG_STEP_DMG**n-1}; return foe; }
 function dungeonFoe(d,fl){ const boss=fl===9, p=floorPower(d,fl), lvl=p.lvl, first=DUNGEONS.indexOf(d)===0, mult=p.mult*dungTune(d)*(first?DUNG_HARD0:DUNG_HARD*(boss?DUNG_BOSS:1+fl*DUNG_RAMP))*(d.unlock>=200?DUNG_HARD70*DUNG_HARD200:d.unlock>=70?DUNG_HARD70:1); return {level:lvl, boss, hp:boss&&!first?DUNG_BOSS_HP:1, cls:Object.keys(CLASSES)[(fl+d.unlock)%Object.keys(CLASSES).length], mult, gold:Math.round((20+lvl*14)*(boss?3:1)*DUNG_PAY*goldMult()), xp:Math.round((40+lvl*22)*(boss?2:1)*DUNG_PAY*xpMult())}; }
 
 /* arena ladder */
@@ -7382,7 +7385,7 @@ function doDungeon(id,pay){
   const d=DUNGEONS.find(x=>x.id===id); if(!d||dungLocked(d)) return;
   const fl=state.dungeons[d.id]||0; if(fl>=10) return;
   if((state.dungeonReadyAt||0)>now()&&!(pay&&spendPog(1))) return;
-  const f=dungeonFoe(d,fl), foe=withSeed(800000+DUNGEONS.indexOf(d)*100+fl,()=>genFighter(d.floors[fl],f.level,f.mult,f.cls)); foe.hp=Math.round(foe.hp*f.hp); foe.art=ENEMY_ART[d.art[fl]];
+  const f=dungeonFoe(d,fl), foe=withSeed(800000+DUNGEONS.indexOf(d)*100+fl,()=>genFighter(d.floors[fl],f.level,f.mult,f.cls)); foe.hp=Math.round(foe.hp*f.hp); dungBoost(d,foe); foe.art=ENEMY_ART[d.art[fl]];
   const me=playerFighter(), res=simulate(me,foe); let rw='';
   if(res.win){
     state.dungeons[d.id]=fl+1; f.gold=Math.round(f.gold*petGold()); f.xp=Math.round(f.xp*petXp()); state.gold+=f.gold; track('dungeon',1);
