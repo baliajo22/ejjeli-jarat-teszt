@@ -2369,7 +2369,8 @@ main .gws-strip.gw-card{display:flex;flex-direction:row;align-items:center;gap:1
 /* céh fülek mindig egy sorban */
 .seg.seg6{grid-template-columns:repeat(6,minmax(0,1fr))!important}.seg.seg6 button{min-width:0}
 @media (max-width:420px){.seg.seg6{gap:2px;padding:3px}.seg.seg6 button{font-size:10px;padding-inline:0;letter-spacing:-.01em}}
-.ceh-pre{margin-bottom:16px}.ceh-pre>*{margin:0!important}
+html body main .ceh-cols>.kc>.card{overflow:visible}
+.ceh-pre{margin-bottom:22px;display:flex;flex-direction:column;gap:14px}.ceh-pre .seg button{flex-direction:row;font-size:14px;padding:11px 6px;gap:8px}.ceh-pre .seg button .ic{width:20px;height:20px}.ceh-pre>*{margin:0!important}
 /* ===== céh: főgonosz-aréna ===== */
 .rs{overflow:hidden;border-color:rgba(255,80,60,.55)!important}
 .rs-stage{position:relative;margin:10px -4px 0;border-radius:18px;overflow:hidden;isolation:isolate;padding:14px 12px 16px;text-align:center;background:radial-gradient(80% 60% at 50% 42%,#a5231c 0,#4d0d1c 48%,#14060f 100%);border:1px solid rgba(255,120,80,.35)}
@@ -5877,10 +5878,10 @@ function cehCols(){ if(view!=='ceh'||typeof matchMedia!=='function'||!matchMedia
   const P=document.createElement('div'); P.className='ceh-pre';
   const C=document.createElement('div'); C.className='koc-cols ceh-cols'; const A=document.createElement('div'), B=document.createElement('div'), R=document.createElement('div'); [A,B,R].forEach(x=>{ x.className='kc'; C.appendChild(x); });
   // bal: a céh adatai (mindig ugyanott) · közép: fülek és a fül fő része · jobb: a többi
-  let phase=0, first=true; const foot=[], late=[];
+  let phase=0, first=true, tabs=null; const foot=[], late=[];
   for(const e of [...m.children]){ if(e.matches('.fb-mini')){ foot.push(e); continue; } if(e.hidden) continue;
     if(e===head) phase=1;
-    if(e.matches('.seg')){ phase=2; B.appendChild(e); continue; }
+    if(e.matches('.seg')){ phase=2; tabs=e; continue; }
     if(!phase){ P.appendChild(e); continue; }
     if(phase<2||e.matches('.gws-done,.kut-test')){ A.appendChild(e); continue; }
     if(e.matches('.gws-tg,.g-members')){ late.push(e); continue; }
@@ -5890,7 +5891,7 @@ function cehCols(){ if(view!=='ceh'||typeof matchMedia!=='function'||!matchMedia
   // jobb oldalon a ranglétra alatt az ellenfelek, a Tagok fülön a tagok listája
   { const l=R.querySelector(':scope>.gws-hist'); late.forEach(e=>l?l.after(e):R.prepend(e)); }
   if(!R.children.length){ R.remove(); C.classList.add('no-r'); }
-  m.innerHTML=''; if(P.children.length) m.appendChild(P); m.appendChild(C); foot.forEach(f=>m.appendChild(f)); }
+  m.innerHTML=''; if(tabs) P.appendChild(tabs); if(P.children.length) m.appendChild(P); m.appendChild(C); foot.forEach(f=>m.appendChild(f)); }
 // gépen a Műhely fix oszlopokban: bal = fülek, jelenet, nyersanyagok (+ Éjfél) · közép = tárgykészítés · jobb = szétszedés.
 // Így a nyersanyag-átváltás lenyitásakor a kártya nem ugrik át másik hasábba (a hasábos elrendezés újraosztotta volna).
 function muhelyCols(){ if(view!=='bolt'||boltTab!=='muhely'||typeof matchMedia!=='function'||!matchMedia('(min-width:1200px)').matches) return;
@@ -6632,7 +6633,7 @@ function gDescHtml(g,lead){
 function gHead(g,o){ return `<section class="card g-head-wrap"><div class="g-head"><div class="g-emb-col"><div class="g-emb">${svg(emblemSvg(g.emblem))}</div>${o.edit?`<button class="g-emb-edit" data-act="embopen">${ic('pencil')}${HT('Címer','Crest')}</button>`:''}</div><div class="g-info"><div class="label">Céhszint ${1+Object.values(g.upg).reduce((a,b)=>a+b,0)}${o.member?' · tag vagy':''}</div><h3>${esc(g.name)}</h3><div class="g-stats">${o.rank?`<span class="with-ic">${ic('trophy','ic-fame')}#${o.rank} / ${o.ladLen}</span>`:''}<span class="with-ic">${ic('user')}${g.members.length+1}${o.cap?'/'+o.cap:''} fő</span><span class="with-ic">${ic('fame','ic-fame')}${g.honor} becsület</span><span class="with-ic">${ic('coin','ic-gold')}${fmt(o.treasury)} Ft${(pg=>pg?` · ${pg} pogácsa`:'')((g.pog||0)+(o.member?pendingDonations('pog'):0))} kassza</span></div></div></div>
   <div class="g-bonus">${GUILD_UPG.filter(u=>g.upg[u.id]).map(u=>`<span class="chip g-bon">${ic(u.icon)}${u.fx(g.upg[u.id])}</span>`).join('')}${o.view||!raidKills()?'':`<span class="chip raid-chip">${ic('fame')}rajtaütés: +${raidKills()}% Ft és XP</span>`}${!GUILD_UPG.some(u=>g.upg[u.id])&&(o.view||!raidKills())?'<span class="note">Még nincs fejlesztés.</span>':''}</div>${gDescHtml(g,!o.member&&!o.view)}</section>`; }
 const G_TABS0=[['tagok','Tagok','user'],['harc','Harc','fight'],['boss','Főgonosz','fame'],['kut','Kút','moon'],['fejlesztes','Fejlesztés','refresh'],['chat','Chat','chat']];
-const G_TABS_F=()=>G_TABS0.filter(t=>t[0]!=='kut'||(typeof kutOn==='function'&&kutOn()));
+const G_TABS_F=()=>G_TABS0.filter(t=>t[0]!=='kut'||!!(state&&(state.guild||state.memberOf)));
 function raidReady(){ if(!state||!guildChannel()||memberWait()>0) return false; return raidDay().used<RAID_FREE||raidClaimable()>0; }
 const gTabs=()=>`<div class="seg ${G_TABS_F().length>5?'seg6':'seg5'}" role="tablist">${G_TABS_F().map(([k,l,i])=>`<button role="tab" data-act="gtab" data-t="${k}" aria-selected="${guildTab===k}" style="position:relative">${ic(i)}<span>${l}</span>${(k==='harc'&&gwAttention())||(k==='boss'&&raidReady())||(k==='kut'&&kutAttention())?'<span class="mg-dot"></span>':''}</button>`).join('')}</div>`;
 function renderCeh(){
