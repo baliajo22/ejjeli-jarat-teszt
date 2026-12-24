@@ -2371,6 +2371,76 @@ main .gws-strip.gw-card{display:flex;flex-direction:row;align-items:center;gap:1
 @media (max-width:420px){.seg.seg6{gap:2px;padding:3px}.seg.seg6 button{font-size:10px;padding-inline:0;letter-spacing:-.01em}}
 html body main .ceh-cols>.kc>.card{overflow:visible}
 .ceh-pre{margin-bottom:22px;display:flex;flex-direction:column;gap:14px}.ceh-pre .seg button{flex-direction:row;font-size:14px;padding:11px 6px;gap:8px}.ceh-pre .seg button .ic{width:20px;height:20px}.ceh-pre>*{margin:0!important}
+/* ===== kazamata: történettérkép ===== */
+main.wrap:has(>.kz){column-count:1!important;max-width:1640px!important}
+.kz{display:flex;flex-direction:column;gap:16px;margin:0!important}
+.kz-rail{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:12px 8px 10px;border-radius:20px;background:rgba(12,14,30,.82);border:1px solid rgba(150,160,230,.22)}
+.kz-rail::before{content:'';position:absolute;left:8.5%;right:8.5%;top:41px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--rc) var(--rp),rgba(255,255,255,.13) var(--rp))}
+.kz-ch{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:0;border:0;background:none;color:#cfd2ee;font:600 12px/1.15 var(--f-body);cursor:pointer}
+.kz-ch>span{position:relative;width:58px;height:58px;border-radius:50%;padding:4px;background:conic-gradient(var(--cc) var(--pr),rgba(255,255,255,.16) 0);transition:transform .2s;flex:none}
+.kz-ch>span>u{display:block;width:100%;height:100%;border-radius:50%;background:var(--im) var(--ip) 30%/340% auto;box-shadow:inset 0 0 0 3px #0c0e1e}
+.kz-ch>span>i{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 var(--f-body);font-style:normal;background:#1a1d38;border:2px solid #0c0e1e;color:#fff}.kz-ch>span>i .ic{width:12px;height:12px}
+.kz-ch.full>span>i{background:#2fae66}.kz-ch.shut>span>u{filter:grayscale(1) brightness(.5)}.kz-ch.shut{color:#8488a8}
+.kz-ch.on>span{transform:scale(1.13);box-shadow:0 0 20px var(--cc)}.kz-ch.on b{color:var(--cc)}
+.kz-ch b{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kz-ch small{display:block;font-size:11px;opacity:.75}.kz-ch>div{min-width:0;max-width:100%}.kz-ch b{display:block}
+.kz-main{display:grid;gap:16px;align-items:start}
+.kz-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:repeating-radial-gradient(ellipse 90% 60% at 30% 78%,transparent 0 34px,color-mix(in srgb,var(--c) 8%,transparent) 34px 36px),linear-gradient(180deg,var(--d1),var(--d2));padding-bottom:14px}
+.kz-bg{position:absolute;inset:0 0 auto;height:min(100%,470px);z-index:-2;background-size:cover;background-position:60% 0;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.kz-stage::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,7,18,.62),rgba(6,7,18,.12) 130px,rgba(6,7,18,.45) 340px,transparent 520px);pointer-events:none}
+.kz-hd{position:relative;padding:18px 54px 0 20px;text-shadow:0 1px 8px #000,0 0 2px #000}
+.kz-hd small{font:700 12px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.kz-hd h2{margin:8px 0 5px;font-size:clamp(28px,3.4vw,44px);line-height:1;color:#fff}
+.kz-hd p{margin:0;max-width:680px;font-size:14.5px;line-height:1.45;color:#e9e9f8}
+.kz-pg{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:700;font-size:13px;white-space:nowrap}.kz-pg u{flex:0 1 240px;height:8px;border-radius:8px;background:rgba(0,0,0,.55);overflow:hidden;text-decoration:none}.kz-pg u i{display:block;height:100%;border-radius:8px;background:var(--c)}
+.kz-need{display:flex;align-items:center;gap:10px;margin:14px 20px 0;padding:10px 14px;border-radius:14px;background:rgba(6,7,18,.78);border:1px dashed color-mix(in srgb,var(--c) 60%,transparent);font-weight:600;font-size:14px}.kz-need .ic{width:22px;height:22px;flex:none}
+.kz-map{position:relative;margin:20px 6px 0}
+.kz-map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.kz-map path{fill:none;stroke-linecap:round}
+.kz-map .r0{stroke:rgba(5,6,16,.75);stroke-width:11}.kz-map .r1{stroke:rgba(255,255,255,.3);stroke-width:4;stroke-dasharray:1 11}.kz-map .r2{stroke:var(--c);stroke-width:5}.kz-map .rn{stroke:var(--c);stroke-width:5;stroke-dasharray:3 12}
+.kz-n{position:absolute;width:var(--cw);margin-left:calc(var(--cw)/-2);margin-top:calc(var(--ps)/-2);padding:0;border:0;background:none;color:#eef;display:flex;flex-direction:column;align-items:center;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.kz-p{position:relative;width:var(--ps);height:var(--ps);border-radius:50%;padding:4px;background:conic-gradient(var(--c) var(--pr,0%),rgba(120,126,170,.55) 0);transition:transform .18s}
+.kz-p .port{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 38%,#15172c),#0b0d1c 80%);border:0;box-shadow:inset 0 0 0 2px #0b0d1c;overflow:hidden}
+.kz-n.fin .kz-p{width:calc(var(--ps)*1.18);height:calc(var(--ps)*1.18);margin:calc(var(--ps)*-.09) 0}
+.kz-n>.kz-p>i{position:absolute;right:-2px;bottom:-1px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 var(--f-body);font-style:normal;background:#2fae66;color:#fff;border:2px solid #0b0d1c}.kz-n>.kz-p>i .ic{width:12px;height:12px}
+.kz-n b{margin-top:6px;font:700 12px/1.15 var(--f-body);max-width:96%;text-shadow:0 1px 4px #000,0 0 3px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kz-n small{font-size:11px;color:#c5c8e6;text-shadow:0 1px 3px #000}
+.kz-n.lock .port svg{filter:grayscale(1) brightness(.38) blur(1.5px)}.kz-n.lock>.kz-p>i{background:#2a2d49}.kz-n.lock b{color:#a3a6c4}.kz-n.lock small{color:#8d90b0}
+.kz-n.cur .kz-p::before{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px solid var(--c);animation:kzPulse 1.8s ease-out infinite}
+@keyframes kzPulse{from{transform:scale(.92);opacity:1}to{transform:scale(1.32);opacity:0}}
+.kz-n.sel .kz-p{transform:scale(1.1);box-shadow:0 0 0 3px #fff,0 0 22px var(--c)}
+@media (hover:hover){.kz-n:hover .kz-p,.kz-ch:hover>span{transform:scale(1.1)}}
+.kz-gate .kz-p{border-radius:46% 46% 14% 14%;background:color-mix(in srgb,var(--gc) 60%,#222)}.kz-gate .kz-p u{display:block;width:100%;height:100%;border-radius:inherit;background:var(--im) 60% 20%/340% auto}.kz-gate.lock .kz-p u{filter:grayscale(1) brightness(.4) blur(1px)}.kz-gate b{color:var(--gc)}
+.kz-me{position:absolute;z-index:3;width:38px;height:38px;margin:-19px 0 0 -19px;pointer-events:none}.kz-me>div{width:100%;height:100%;animation:kzBob 2s ease-in-out infinite}.kz-me .port{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 12px #000}
+@keyframes kzBob{50%{transform:translateY(-5px)}}
+.kz.enter .kz-n{animation:kzIn .4s calc(var(--i)*28ms) cubic-bezier(.2,1.4,.4,1) both}@keyframes kzIn{from{transform:scale(.4);opacity:0}}
+.kz-fx{position:absolute;inset:0 0 auto;height:min(100%,520px);z-index:-1;pointer-events:none;overflow:hidden}.kz-fx i{position:absolute;left:var(--x);top:var(--y);opacity:0;animation:kzUp var(--d) linear var(--l) infinite;width:5px;height:5px;border-radius:50%;background:var(--c)}
+@keyframes kzUp{15%{opacity:.8}100%{transform:translate(18px,-150px) scale(.4);opacity:0}}
+.w3 .kz-fx i{width:2px;height:26px;border-radius:2px;background:#cfe6ff;animation:kzRain calc(var(--d)*.2) linear var(--l) infinite}@keyframes kzRain{0%{opacity:.7;transform:rotate(14deg)}100%{transform:translate(-70px,300px) rotate(14deg);opacity:0}}
+.w4 .kz-fx i{width:9px;height:9px;background:none;border:2px solid #b8fff3}
+.w5 .kz-fx i{width:70px;height:2px;border-radius:2px;background:linear-gradient(270deg,transparent,#fff);animation:kzMet var(--d) ease-in var(--l) infinite}@keyframes kzMet{0%,70%{transform:rotate(-24deg) translateX(160px);opacity:0}76%{opacity:1}100%{transform:rotate(-24deg) translateX(-260px);opacity:0}}
+.kz-stage.shut .kz-bg{filter:grayscale(.9) brightness(.55) blur(2px)}
+.kz-card{padding:0!important;overflow:hidden!important;gap:0!important;opacity:1!important}
+.kz-ct{position:relative;isolation:isolate;padding:16px 16px 12px}.kz-ct::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,12,26,.35),rgba(10,12,26,.92)),var(--im) 60% 25%/cover}
+.kz-ct .label{color:var(--c)}.kz-ct h3{margin:4px 0;font-size:24px;line-height:1.05;text-shadow:0 2px 8px #000}.kz-ct p{margin:0;font-size:14px;color:#e2e3f5;text-shadow:0 1px 5px #000}
+.kz-bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.kz-foe{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center}.kz-foe .port{width:128px;height:128px;border-radius:20px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 40%,#171a30),#0b0d1c 80%);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 55%,transparent),0 0 22px color-mix(in srgb,var(--c) 28%,transparent)}
+.kz-foe b{display:block;font-family:var(--f-display);font-weight:400;font-size:23px;line-height:1.05;letter-spacing:.03em;margin:3px 0}.kz-foe.lk .port svg{filter:grayscale(1) brightness(.3) blur(2px)}
+.kz-fl{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.kz-fl button{position:relative;padding:0;border:0;aspect-ratio:1;border-radius:10px;background:#12152b;box-shadow:inset 0 0 0 1px rgba(150,160,230,.3);cursor:pointer;overflow:hidden}.kz-fl .port{width:100%;height:100%;border-radius:inherit;border:0;background:none;box-shadow:none}
+.kz-fl .dn{box-shadow:inset 0 0 0 2px #2fae66}.kz-fl .dn::after{content:'✓';position:absolute;right:1px;bottom:0;font:800 11px/1 var(--f-body);color:#6df0a2;text-shadow:0 0 3px #000,0 0 3px #000}.kz-fl .nx svg{filter:grayscale(1) brightness(.35)}.kz-fl .cr{box-shadow:0 0 0 2px var(--c),0 0 12px var(--c)}.kz-fl .bs:not(.dn):not(.cr){box-shadow:inset 0 0 0 2px #d8493f}
+.kz-cd{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:14px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.28)}
+.kz-next{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;margin:14px 12px 0;padding:8px 10px;border-radius:16px;background:rgba(8,10,24,.84);border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.kz-next .port{width:58px;height:58px;border-radius:14px}.kz-next b{display:block;font-size:14.5px;line-height:1.15}.kz-next small{font-size:12px;color:#c9cce8}.kz-next .btn{white-space:nowrap;margin:0}.kz-next>button.port-b{padding:0;border:0;background:none;cursor:pointer}
+.kz-modal .kz-card{margin:0;box-shadow:none!important}.mg-card.kz-modal{padding:0;overflow:auto;background:none;border:0}.mg-card.kz-modal .ins-x{z-index:5}
+.kz-intro{position:fixed;inset:0;z-index:5;display:grid;place-items:end center;overflow:hidden;background:#05060f}.kz-intro>div{position:absolute;inset:0 0 25%;background:var(--im) 60% 30%/cover;animation:kzKen 14s ease-out both}@keyframes kzKen{from{transform:scale(1.22)}to{transform:scale(1)}}
+.kz-intro::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,#05060f 74%)}
+.kz-intro>section{position:relative;z-index:1;max-width:620px;padding:0 24px calc(11vh + env(safe-area-inset-bottom,0px));text-align:center}.kz-intro section>*{animation:kzTxt .8s both}.kz-intro small{display:block;font:700 13px var(--f-body);letter-spacing:.22em;text-transform:uppercase;color:var(--c);animation-delay:.35s}.kz-intro h2{margin:16px 0 12px;font-size:clamp(42px,9vw,78px);line-height:.95;color:#fff;text-shadow:0 0 30px var(--c);animation-delay:.6s}.kz-intro p{margin:0 0 20px;font-size:17px;line-height:1.5;color:#eceaf8;animation-delay:1.1s}.kz-intro .btn{animation-delay:1.7s;padding-inline:44px}
+@keyframes kzTxt{from{opacity:0;transform:translateY(24px)}}
+.kaz-bar .mg-chip{white-space:nowrap}@media (max-width:820px){.kaz-bar .mg-chip[data-t]{flex:1 1 calc(50% - 8px)!important}}
+@media (min-width:821px){main.wrap>.kaz-bar{max-width:1080px!important;flex-wrap:nowrap}.kaz-bar .mg-chip[data-t]{flex:1 1 0!important}}
+@media (min-width:1100px){.kz-main{grid-template-columns:minmax(0,1fr) 430px}.kz-side{position:sticky;top:84px;display:flex;flex-direction:column;gap:14px;min-width:0}.kz-side>*{margin:0!important}.kz-ch{flex-direction:row;justify-content:center;gap:10px;text-align:left;font-size:15px}.kz-ch>div{min-width:0}.kz-ch b{display:block}.kz-rail::before{display:none}}
+@media (max-width:1099px){.kz-side{display:none}.kz-side.keep{display:flex;flex-direction:column;gap:14px}}
+@media (max-width:600px){.kz-rail{margin-inline:-6px;padding-inline:4px}.kz-ch{font-size:10.5px}.kz-ch>span{width:48px;height:48px}.kz-rail::before{top:36px}.kz-stage{margin-inline:-8px;border-radius:20px}.kz-hd{padding:16px 50px 0 16px}.kz-n b{font-size:11px}.kz-n small{font-size:10.5px}.kz-foe{grid-template-columns:104px 1fr}.kz-foe .port{width:104px;height:104px}.kz-fl{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.kz-fx i:nth-child(n+6){display:none}}
+@media (prefers-reduced-motion:reduce){.kz-fx i,.kz-me>div,.kz-n.cur .kz-p::before,.kz.enter .kz-n,.kz-intro>div,.kz-intro section>*{animation:none!important}}
 /* ===== céh: főgonosz-aréna ===== */
 .rs{overflow:hidden;border-color:rgba(255,80,60,.55)!important}
 .rs-stage{position:relative;margin:10px -4px 0;border-radius:18px;overflow:hidden;isolation:isolate;padding:14px 12px 16px;text-align:center;background:radial-gradient(80% 60% at 50% 42%,#a5231c 0,#4d0d1c 48%,#14060f 100%);border:1px solid rgba(255,120,80,.35)}
@@ -4399,7 +4469,7 @@ function openAppHow(){ const ios=IS_IOS;
   <button class="btn primary" data-act="closemg">Értem</button></div></div>`; }
 function addHelpBtn(){ addGuestBar(); guestPingMaybe(); addAppHint(); if(!state||!HELP[helpKey()]) return;
   if(view==='karakter'){ const col=document.querySelectorAll('.doll .doll-col')[1]; if(col&&!col.querySelector('.help-btn')){ const b=document.createElement('button'); b.className='help-btn help-inline'; b.dataset.act='help'; b.setAttribute('aria-label',HT('Segítség','Help')); b.title=HT('Segítség','Help'); b.textContent='?'; col.appendChild(b); } return; }
-  const host=(view==='ceh'&&$('main.wrap .g-head-wrap'))||$('main.wrap .scene')||$('main.wrap > section')||$('main.wrap .deep-col > section'); if(!host||host.querySelector('.help-btn')) return;
+  const host=(view==='ceh'&&$('main.wrap .g-head-wrap'))||$('main.wrap .kz-hd')||$('main.wrap .scene')||$('main.wrap > section')||$('main.wrap .deep-col > section'); if(!host||host.querySelector('.help-btn')) return;
   host.classList.add('has-help'); const b=document.createElement('button'); b.className='help-btn'; b.dataset.act='help'; b.setAttribute('aria-label',HT('Segítség','Help')); b.title=HT('Segítség','Help'); b.textContent='?'; host.appendChild(b); }
 
 /* ================= albérlet (lakás): élesben a 40. szinttől, a tesztoldalon azonnal ================= */
@@ -5006,7 +5076,7 @@ function render(){
   if(view==='terkep') view='karakter';
   { const vk=view+'/'+(view==='bolt'?boltTab:''); if(vk!==BUB_VIEW){ BUB_VIEW=vk; BUB.k=null; } }
   app.innerHTML = renderHud() + `<main class="wrap">${nhStrip()}${({kocsma:renderKocsma,karakter:renderKarakter,bolt:renderBolt,arena:renderArena,kazamata:renderKazamata,ceh:renderCeh,rang:renderRang,terkep:renderTerkep,ered:renderEred,lakas:renderLakas})[view]()}</main>` + renderTabs();
-  syncViewBg(); kocsmaCols(); cehCols(); muhelyCols(); addHelpBtn(); safGrid(); try{ if(view==='rang'&&RANG._v!=='rang') RANG.needC=true; RANG._v=view; rangCenter(); }catch(e){}
+  syncViewBg(); kocsmaCols(); cehCols(); muhelyCols(); kazFit(); addHelpBtn(); safGrid(); try{ if(view==='rang'&&RANG._v!=='rang') RANG.needC=true; RANG._v=view; rangCenter(); }catch(e){}
   // a karakterkép lélegző animációi ne induljanak újra minden frissítéskor (ettől „ugrott” a kép pl. edzéskor): mind az oldal betöltéséhez igazodik
   try{ const dl=document.querySelector('.doll-live'); if(dl&&dl.getAnimations) for(const an of dl.getAnimations({subtree:true})) an.startTime=0; }catch(e){}
   if(lvlFx && !battle){ const L=lvlFx; lvlFx=false; showLevelUp(L); }
@@ -6862,51 +6932,92 @@ function renderTerkep(){
   return `<section class="scene"><span class="label">${ic('pin')}Budapest · éjszakai járat</span><h2>${greet}, ${esc(state.name)}!</h2><p>Merre indulsz? Koppints egy helyszínre a térképen.</p></section>
    <section class="map">${mapSvg()}${spots}</section>`;
 }
+/* ---- a kazamaták történettérképe: fejezetek, útvonal, zónák ---- */
+const KZ=[
+  {s:['Éjszaka','Night'],t:['Az Éjféli Óra','The Midnight Clock'],c:'#ffcf6b',d:['#0c0f2c','#080a1c'],ip:'82%',L:()=>NIGHT,open:()=>true,
+   p:['Valaki összetörte a város nagy óráját, és azóta minden éjszaka éjfélkor ragad meg. Húsz helyen húsz főgonosz őriz belőle egy-egy darabot. Az utolsó magánál Éjfélnél van.','Someone shattered the great clock of the city, and every night has been stuck at midnight ever since. Twenty bosses in twenty places each guard a piece. Midnight itself holds the last one.'],
+   e:['Éjfél elesett, az óra újra jár. A hegyek mögött derengeni kezd valami.','Midnight has fallen and the clock is ticking again. Something glimmers behind the hills.'],n:['','']},
+  {s:['Hajnal','Dawn'],t:['A Hajnal','The Dawn'],c:'#ffc56e',d:['#2c1830','#170d1e'],ip:'62%',L:()=>DAWN_DUNGEONS,open:()=>!!state.dawn,
+   p:['Az óra újra jár, és hosszú idő után felkelt a nap. Csakhogy a fény is hozott magával valakit. Nem is egyet.','The clock is ticking and the sun has risen at last. But the light has brought someone along. More than one, in fact.'],
+   e:['Dél megdőlt. A nap megingott az ég tetején, és zuhanni kezdett.','Noon has been overthrown. The sun wavered at the top of the sky and began to fall.'],n:['Az Éjfél Szívének végigjárása után nyílik (100. szint).','Opens after clearing the Heart of Midnight (level 100).']},
+  {s:['Alkony','Dusk'],t:['Az Alkony','The Dusk'],c:'#ff8a62',d:['#33101f','#190812'],ip:'34%',L:()=>DUSK_DUNGEONS,open:()=>!!state.dusk,
+   p:['A vörös fényben megnőttek a város árnyékai, és nem akarnak visszamenni a helyükre. Este hétkor valami megkongat minden harangot.','In the red light the shadows of the city have grown, and they refuse to go back where they belong. At seven every evening something rings all the bells.'],
+   e:['Az Alkony véget ért, de az égen repedés maradt a helyén.','Dusk is over, but it left a crack in the sky.'],n:['A Dél Kapujának végigjárása után nyílik (200. szint).','Opens after clearing the Gate of Noon (level 200).']},
+  {s:['Vihar','Storm'],t:['A Vihar','The Storm'],c:'#93caff',d:['#111e30','#090f1a'],ip:'40%',L:()=>NEW_DUNGEONS.filter(d=>d.w===0),open:()=>!!state.dusk&&gateOpen(NEW_DUNGEONS[0]),
+   p:['Az égen maradt repedésen előbb a szél jött át, aztán a villámok, és végül az, aki küldte őket.','First the wind came through the crack in the sky, then the lightning, and finally the one who had sent them.'],
+   e:['A Vihar elült. Az eső viszont nem állt el.','The Storm has died down. The rain, however, has not stopped.'],n:['Az Alkony Szívének végigjárása után nyílik (300. szint).','Opens after clearing the Heart of Dusk (level 300).']},
+  {s:['Özönvíz','Deluge'],t:['Az Özönvíz','The Deluge'],c:'#66e6d2',d:['#07303a','#04171d'],ip:'50%',L:()=>NEW_DUNGEONS.filter(d=>d.w===1),open:()=>!!state.dusk&&gateOpen(NEW_DUNGEONS[10]),
+   p:['A Duna kilépett a medréből, és nem egyedül jött ki. A víz alatt még égnek a lámpák, és valaki sorban leoltja őket.','The Danube has left its bed, and it did not come out alone. The lamps are still burning under the water, and someone is putting them out one by one.'],
+   e:['A víz visszahúzódott. A tükrében idegen csillagok látszottak.','The water drew back. Unfamiliar stars were reflected in it.'],n:['A Vihar Szemének végigjárása után nyílik (400. szint).','Opens after clearing the Eye of the Storm (level 400).']},
+  {s:['Csillagok','Starfall'],t:['A Csillaghullás','The Starfall'],c:'#d8adff',d:['#221040','#0f0720'],ip:'66%',L:()=>NEW_DUNGEONS.filter(d=>d.w===2),open:()=>!!state.dusk&&gateOpen(NEW_DUNGEONS[20]),
+   p:['Hullani kezdtek a csillagok. Az egyik nem is csillag volt, hanem egy óramutató. Van egy óra éjfél és hajnal között, amit egyetlen számlap sem mutat.','The stars began to fall. One of them was not a star at all, but the hand of a clock. Between midnight and dawn there is an hour no clock face shows.'],
+   e:['Az Idő megállt egy pillanatra, meghajolt előtted, és továbbment. A város megint a tiétek.','Time stopped for a moment, bowed to you and moved on. The city is yours again.'],n:['Az Özönvíz Trónjának végigjárása után nyílik (500. szint).','Opens after clearing the Throne of the Deluge (level 500).']}];
+const KZ_ROM=['I','II','III','IV','V','VI'], kzIm=w=>`url(ui/kaz_${w}.webp)`, kzFl=d=>Math.min(10,(state.dungeons||{})[d.id]||0), kzWOf=d=>d.gate?3+d.w:d.dusk?2:d.dawn?1:0;
+const kzWide=()=>typeof matchMedia!=='function'||matchMedia('(min-width:1100px)').matches;
+let KZW=null, KZ_SEL=null, KZ_ENTER=false;
+const kzNext=L=>L.find(d=>kzFl(d)<10&&!dungLocked(d));
+function kzFront(){ const O=KZ.map((w,i)=>i).filter(i=>KZ[i].open()).reverse(); const a=O.find(i=>kzNext(KZ[i].L())); return a!=null?a:O[0]; }
+function kzSee(){ try{ return JSON.parse(localStorage.getItem('ej-kz-'+state.cid)||'{}'); }catch(e){ return {}; } }
+function kzSaw(o){ try{ localStorage.setItem('ej-kz-'+state.cid,JSON.stringify(o)); }catch(e){} }
+const kzNeed=d=>{ const w=KZ[kzWOf(d)]; return !w.open()?HT(w.n[0],w.n[1]):`${d.unlock}. szinttől nyílik`; };
+function kzBtn(d,left,short){ return state.active?`<button class="btn dung-btn" disabled>${ic('clock')}${short?HT('Úton vagy','On a job'):'Úton vagy egy küldetésen'}</button>`:left?`<button class="btn dung-btn pog-btn" data-act="dungeon" data-pog="1" data-id="${d.id}" ${(state.pog||0)<1?'disabled':''}>${pogIc()}${short?'1':'Lemerülök most · 1 pogácsa'}</button>`:`<button class="btn primary dung-btn" data-act="dungeon" data-id="${d.id}">${ic('descend')}Lemerülök</button>`; }
+const kzCd=left=>`<div class="kz-cd"><span class="with-ic">${ic('clock')}Következő lejutás</span><span class="mono" id="dcd">${left?fmtTime(left):'Most'}</span></div>`;
 function dungCard(d,left){
-  const fl=state.dungeons[d.id]||0, locked=dungLocked(d), done=fl>=10;
-  const pips=Array.from({length:10},(_,i)=>`<i class="${i<fl?'done':(i===fl&&!locked?'cur':'')}${i===9?' boss':''}"></i>`).join('');
-  let html=`<section class="card dung ${locked?'locked':''} ${d.dawn?'dawn':''}"><div class="dung-head">${portrait(ENEMY_ART['boss_'+d.id],d.dawn?'dawn':'')}<div><h3>${d.name}</h3><p class="muted">${d.desc}</p><div class="pips" aria-label="${fl}/10 emelet">${pips}</div><div class="note mono">${done?'Teljesítve':`${fl}/10 emelet`}${d.id===FINAL_ID?' · a történet vége':''}</div></div></div>`;
-  if(locked) html+=`<div class="dung-lock">${ic('lock')}${d.unlock}. szinttől nyílik</div>`;
-  else if(done) html+=`<div class="dung-done">${ic('trophy')}${d.dawn?'Legyőzted, a hajnal itt is győzött.':d.gate?HT('A főgonosz legyőzve, a város egy része megint a tiéd.','The boss is defeated, part of the city is yours again.'):`A főgonosz legyőzve, megszerezted az óra egy darabját.`}</div>`;
-  else {
-    const f=dungeonFoe(d,fl);
-    html+=`<div class="dung-next dn-big">${portrait(ENEMY_ART[d.art[fl]],d.dawn?'dawn':'')}<div><div class="label">${fl+1}. emelet${fl===9?' · főgonosz':''}</div><div class="item-name">${esc(d.floors[fl])}</div>
-      <div class="item-stats"><span>${f.level}. szint · ${CLASSES[f.cls].name}</span></div></div></div><div class="q-rewards"><span class="rw rw-gold">${ic('coin')}<b>+${fmt(f.gold)}</b> Ft</span><span class="rw rw-xp">${ic('xp')}<b>+${fmt(f.xp)}</b> XP</span>${f.boss?`<span class="rw rw-spec">${ic('box')}<b>Különleges</b> tárgy</span><span class="rw rw-pog">${pogIc()}<b>+${POG_BOSS}</b></span>`:`<span class="rw rw-item">${ic('box')}<b>${Math.round(FLOOR_DROP*100)}%</b> tárgy</span><span class="rw rw-spec"><b>${Math.round(SPECIAL_CHANCE*100)}%</b> különleges</span><span class="rw rw-pog">${pogIc()}<b>${Math.round(POG_RATE.floor*100)}%</b></span>`}</div>
-      ${state.active?`<button class="btn dung-btn" disabled>${ic('clock')}Úton vagy egy küldetésen</button>`:left?`<button class="btn dung-btn pog-btn" data-act="dungeon" data-pog="1" data-id="${d.id}" ${(state.pog||0)<1?'disabled':''}>${pogIc()}Lemerülök most · 1 pogácsa</button>`:`<button class="btn primary dung-btn" data-act="dungeon" data-id="${d.id}">${ic('descend')}Lemerülök</button>`}`;
-  }
-  return html+`</section>`;
+  const fl=kzFl(d), locked=dungLocked(d), done=fl>=10, w=kzWOf(d), W=KZ[w];
+  let h=`<section class="card dung kz-card ${locked?'locked':''}" style="--c:${W.c};--im:${kzIm(w)}"><div class="kz-ct"><span class="label">${d.unlock}. szint</span><h3>${d.name}</h3><p>${d.desc}</p></div><div class="kz-bd">`;
+  if(locked) h+=`<div class="kz-foe lk">${portrait(ENEMY_ART['boss_'+d.id])}<div><span class="label">${HT('Főgonosz','Boss')}</span><b>???</b><div class="dung-lock">${ic('lock')}<span>${kzNeed(d)}</span></div></div></div>`;
+  else if(done) h+=`<div class="kz-foe">${portrait(ENEMY_ART['boss_'+d.id])}<div><span class="label">${HT('Legyőzött főgonosz','Defeated boss')}</span><b>${esc(d.floors[9])}</b><div class="dung-done">${ic('trophy')}Teljesítve</div></div></div>`;
+  else { const f=dungeonFoe(d,fl);
+    h+=`<div class="kz-foe">${portrait(ENEMY_ART[d.art[fl]])}<div><span class="label">${fl+1}. emelet${fl===9?' · főgonosz':''}</span><b>${esc(d.floors[fl])}</b><span class="note">${f.level}. szint · ${CLASSES[f.cls].name}</span></div></div>`; }
+  h+=`<div class="kz-fl">${d.floors.map((n,i)=>`<button data-act="mondung" data-id="${d.id}" data-i="${i}" class="${i<fl?'dn':i===fl&&!locked?'cr':'nx'} ${i===9?'bs':''}" aria-label="${i+1}. emelet">${portrait(ENEMY_ART[d.art[i]])}</button>`).join('')}</div>`;
+  if(!locked&&!done){ const f=dungeonFoe(d,fl);
+    h+=`<div class="q-rewards"><span class="rw rw-gold">${ic('coin')}<b>+${fmt(f.gold)}</b> Ft</span><span class="rw rw-xp">${ic('xp')}<b>+${fmt(f.xp)}</b> XP</span>${f.boss?`<span class="rw rw-spec">${ic('box')}<b>Különleges</b> tárgy</span><span class="rw rw-pog">${pogIc()}<b>+${POG_BOSS}</b></span>`:`<span class="rw rw-item">${ic('box')}<b>${Math.round(FLOOR_DROP*100)}%</b> tárgy</span><span class="rw rw-spec"><b>${Math.round(SPECIAL_CHANCE*100)}%</b> különleges</span><span class="rw rw-pog">${pogIc()}<b>${Math.round(POG_RATE.floor*100)}%</b></span>`}</div>${kzCd(left)}${kzBtn(d,left)}`; }
+  return h+`</div></section>`;
 }
-function dungList(list,left){
-  const firstLocked=list.findIndex(d=>dungLocked(d)); let html='';
-  const done=list.filter(d=>(state.dungeons[d.id]||0)>=10);
-  if(done.length>1) html+=`<details class="card dung-done-list"><summary>${ic('trophy')}Teljesített kazamaták · ${done.length}</summary>${done.map(d=>`<div class="dung-mini">${portrait(ENEMY_ART['boss_'+d.id],d.dawn?'dawn':'')}<div><b>${d.name}</b><div class="note">${d.unlock}. szint · ${esc(d.floors[9])} legyőzve</div></div></div>`).join('')}</details>`;
-  list.forEach((d,i)=>{ if((firstLocked<0||i<=firstLocked)&&!(done.length>1&&done.includes(d))) html+=dungCard(d,left); });
-  if(firstLocked>=0&&firstLocked<list.length-1) html+=`<p class="note" style="text-align:center">${ic('lock')} További ${list.length-1-firstLocked} kazamata vár rád ${/^5/.test(list[list.length-1].unlock)?'az':'a'} ${list[list.length-1].unlock}. szintig.</p>`;
-  return html;
-}
+function kzModal(id){ const d=DUNGEONS.find(x=>x.id===id); if(!d) return; $('#overlay-root').innerHTML=`<div class="overlay" data-act="closemg"><div class="mg-card kz-modal" data-act="noop" role="dialog" aria-label="${esc(d.name)}"><button class="ins-x" data-act="closemg" aria-label="Bezárás">×</button>${dungCard(d,Math.max(0,(state.dungeonReadyAt||0)-now())).replace(' id="dcd"','')}</div></div>`; }
+function kzIntro(i){ const w=KZ[i]; sfx('down'); $('#overlay-root').innerHTML=`<div class="overlay" role="dialog" aria-label="${esc(HT(w.t[0],w.t[1]))}"><div class="kz-intro" style="--im:${kzIm(i)};--c:${w.c}"><div></div><section><small>${HT(`${KZ_ROM[i]}. fejezet`,`Chapter ${KZ_ROM[i]}`)}</small><h2>${HT(w.t[0],w.t[1])}</h2><p>${HT(w.p[0],w.p[1])}</p><button class="btn primary" data-act="closemg">${HT('Induljunk','Let us go')}</button></section></div></div>`; }
+function kzRail(sel){ const P=KZ.map(w=>{ const L=w.L(); return {o:w.open(),n:L.filter(d=>kzFl(d)>=10).length,N:L.length}; }), last=P.reduce((a,x,i)=>x.o?i:a,0);
+  return `<nav class="kz-rail" style="--rc:${KZ[last].c};--rp:${last*20}%" aria-label="${HT('Fejezetek','Chapters')}">${KZ.map((w,i)=>{ const x=P[i]; return `<button class="kz-ch ${i===sel?'on':''} ${x.o?'':'shut'} ${x.n===x.N?'full':''}" data-act="kzw" data-w="${i}" aria-pressed="${i===sel}" style="--cc:${w.c};--im:${kzIm(i)};--ip:${w.ip};--pr:${Math.round(100*x.n/x.N)}%"><span><u></u>${x.n===x.N?'<i>✓</i>':!x.o?`<i>${ic('lock')}</i>`:''}</span><div><b>${HT(w.s[0],w.s[1])}</b><small class="mono">${x.n}/${x.N}</small></div></button>`; }).join('')}</nav>`; }
+function kzWorld(wi,left){
+  const W=KZ[wi], L=W.L(), op=W.open(), n=L.filter(d=>kzFl(d)>=10).length, cur=kzNext(L), wide=kzWide(), full=n===L.length;
+  const sel=L.find(d=>d.id===KZ_SEL)||cur||L.find(d=>kzFl(d)<10)||L[L.length-1];
+  const nodes=L.map((d,i)=>{ const fl=kzFl(d), lk=dungLocked(d), dn=fl>=10; return `<button class="kz-n ${dn?'done':lk?'lock':'open'} ${d===cur?'cur':''} ${wide&&d===sel?'sel':''} ${i===L.length-1?'fin':''}" data-act="kzn" data-id="${d.id}" style="--i:${i};--pr:${fl*10}%"><span class="kz-p">${portrait(ENEMY_ART['boss_'+d.id])}${dn?'<i>✓</i>':lk?`<i>${ic('lock')}</i>`:''}</span><b>${d.name}</b><small>${dn?HT('Teljesítve','Cleared'):fl?`${fl}/10`:`${d.unlock}. szint`}</small></button>`; }).join('');
+  const nx=KZ[wi+1], gate=nx?`<button class="kz-n kz-gate ${nx.open()?'':'lock'}" data-act="kzw" data-w="${wi+1}" style="--i:${L.length};--gc:${nx.c};--im:${kzIm(wi+1)}"><span class="kz-p"><u></u>${nx.open()?'':`<i>${ic('lock')}</i>`}</span><b>${HT(nx.t[0],nx.t[1])}</b><small>${HT(`${KZ_ROM[wi+1]}. fejezet`,`Chapter ${KZ_ROM[wi+1]}`)}</small></button>`:'';
+  const fx=[[8,40,5,0],[22,62,7,1.4],[37,30,6,3],[52,70,8,.7],[66,44,5.5,2.2],[78,66,7.5,4],[90,36,6.5,1.8],[14,78,6,3.4]].map(([x,y,d,l])=>`<i style="--x:${x}%;--y:${y}%;--d:${d}s;--l:${l}s"></i>`).join('');
+  let next=''; if(!wide&&cur){ const fl=kzFl(cur); next=`<div class="kz-next"><button class="port-b" data-act="kzn" data-id="${cur.id}" aria-label="${esc(cur.name)}">${portrait(ENEMY_ART[cur.art[fl]])}</button><div><small>${cur.name} · ${fl+1}. emelet</small><b>${esc(cur.floors[fl])}</b><small class="with-ic">${ic('clock')}<span class="mono" id="dcd">${left?fmtTime(left):'Most'}</span></small></div>${kzBtn(cur,left,1)}</div>`; }
+  return `<div class="kz-main"><section class="kz-stage w${wi} ${op?'':'shut'}" style="--c:${W.c};--d1:${W.d[0]};--d2:${W.d[1]}"><div class="kz-bg" style="background-image:${kzIm(wi)}" aria-hidden="true"></div>${op?`<div class="kz-fx" aria-hidden="true">${fx}</div>`:''}
+    <div class="kz-hd"><small>${HT(`${KZ_ROM[wi]}. fejezet`,`Chapter ${KZ_ROM[wi]}`)}</small><h2>${HT(W.t[0],W.t[1])}</h2><p>${full?HT(W.e[0],W.e[1]):op?HT(W.p[0],W.p[1]):HT('Ide még nem vezet út. A köd mögött csak a körvonalak látszanak.','No road leads here yet. Only outlines show through the fog.')}</p><div class="kz-pg"><u><i style="width:${Math.round(100*n/L.length)}%"></i></u><span>${n}/${L.length} ${HT('zóna','zones')}</span></div></div>
+    ${op?'':`<div class="kz-need">${ic('lock')}<span>${HT(W.n[0],W.n[1])}</span></div>`}${next}<div class="kz-map" data-w="${wi}">${nodes}${gate}</div></section><aside class="kz-side">${dungCard(sel,left)}</aside></div>`; }
+// a csomópontok helye és az út a tényleges szélességből számolódik; ha a hős előrelépett, végigsétál az új szakaszon
+function kazFit(){ const M=document.querySelector('.kz-map'); if(!M) return; const wi=+M.dataset.w, L=KZ[wi].L(), N=[...M.querySelectorAll('.kz-n')], W=M.clientWidth; if(!W) return;
+  const small=W<620, C=Math.max(3,Math.min(N.length>12?7:6,Math.floor(W/(small?84:138)))), cw=W/C, ps=small?Math.min(62,cw*.7):84, rh=small?126:150, top=ps*.62+12, P=N.map((e,i)=>{ const r=Math.floor(i/C), k=i%C; return {x:((r%2?C-1-k:k)+.5)*cw,y:top+r*rh+Math.sin(i*1.9+wi)*(small?5:11),r,d:r%2?-1:1}; });
+  const H=P[P.length-1].r*rh+top+ps/2+52; M.style.height=H+'px'; M.style.setProperty('--cw',cw+'px'); M.style.setProperty('--ps',ps+'px'); N.forEach((e,i)=>{ e.style.left=P[i].x+'px'; e.style.top=P[i].y+'px'; });
+  const seg=(a,b)=>a.r===b.r?`M${a.x} ${a.y}C${(a.x+b.x)/2} ${a.y} ${(a.x+b.x)/2} ${b.y} ${b.x} ${b.y}`:`M${a.x} ${a.y}C${a.x+a.d*cw*.6} ${a.y+12} ${b.x+a.d*cw*.6} ${b.y-12} ${b.x} ${b.y}`;
+  const dn=i=>i<L.length&&kzFl(L[i])>=10, op=i=>i<L.length?!dungLocked(L[i]):!!(KZ[wi+1]&&KZ[wi+1].open());
+  let a='', b=''; for(let i=0;i<P.length-1;i++){ const q=seg(P[i],P[i+1]); a+=`<path class="r0" d="${q}"/>`; b+=`<path class="${dn(i)&&(dn(i+1)||op(i+1))?'r2':dn(i)?'rn':'r1'}" data-i="${i}" d="${q}"/>`; }
+  M.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true">${a}${b}</svg>`);
+  if(!KZ[wi].open()) return;
+  let T=L.findIndex(d=>kzFl(d)<10&&!dungLocked(d)); if(T<0) T=L.reduce((m,d,i)=>kzFl(d)>=10?i:m,0);
+  const off=ps*.42, me=document.createElement('div'); me.className='kz-me'; me.setAttribute('aria-hidden','true'); me.innerHTML=`<div>${portrait(artOf(state.cls,sexLook(state)))}</div>`; me.style.left=(P[T].x-off)+'px'; me.style.top=(P[T].y-off)+'px'; M.appendChild(me);
+  if(battle) return; const S=kzSee(), was=S['t'+wi];
+  if(was!==T){ S['t'+wi]=T; kzSaw(S); if(was!=null&&T>was&&!RM&&me.animate){ const from=Math.max(was,T-3), fr=[]; let D=0; const ps2=[];
+      for(let i=from;i<T;i++){ const q=M.querySelector(`path[data-i="${i}"]`); if(!q) continue; const l=q.getTotalLength(); ps2.push([q,l]); D+=l; for(let k=0;k<=8;k++){ const z=q.getPointAtLength(l*k/8); fr.push({transform:`translate(${z.x-P[T].x}px,${z.y-P[T].y}px)`}); } }
+      const ms=900+500*(T-from); me.animate(fr,{duration:ms,easing:'ease-in-out'}); let t0=0; ps2.forEach(([q,l])=>{ if(!q.classList.contains('r2')) return; q.style.strokeDasharray=l; q.animate([{strokeDashoffset:l},{strokeDashoffset:0}],{duration:ms*l/D,delay:t0,fill:'backwards'}); t0+=ms*l/D; });
+      const pn=N[T].querySelector('.kz-p'); pn.animate([{transform:'scale(.6)',filter:'grayscale(1) brightness(.4)'},{transform:'scale(1.3)',filter:'none',offset:.6},{transform:'scale(1)',filter:'none'}],{duration:650,delay:ms-150,fill:'backwards',easing:'ease-out'}); setTimeout(()=>{ if(M.isConnected) sfx('bell'); },ms-100); } }
+  // új fejezet: egyszer lejátszott nyitókép (a Hajnalnak saját ablaka van)
+  if(wi===kzFront()&&!S['i'+wi]&&state.level>=DUNGEON_UNLOCK){ S['i'+wi]=1; kzSaw(S); if(wi!==1&&!L.some(d=>kzFl(d)>0)&&!$('#overlay-root').innerHTML&&!SKIN_WIN) kzIntro(wi); } }
+if(typeof window!=='undefined'){ let W0=innerWidth; window.addEventListener('resize',()=>{ if(innerWidth===W0) return; W0=innerWidth; if(state&&view==='kazamata'&&kazTab==='kaz'&&!battle&&!$('#overlay-root').innerHTML) render(); }); }
 let kazTab='kaz';
 function kazBar(){ return `<div class="mg-bar kaz-bar" role="tablist">${[['kaz','Kazamaták','kazamata'],['boss','Főgonosz','fame'],['deep','A Mélység',state.level>=DEEP_LVL?'down':'lock'],...(xmasOn()?[['xmas','❄️ Fagyott Város','gift']]:[])].map(([k,l,i])=>`<button class="mg-chip ${kazTab===k?'on':''}" role="tab" data-act="kaztab" data-t="${k}" aria-selected="${kazTab===k}"><span class="mg-ic">${k==='kaz'?TAB_ICON.kazamata:ic(i)}</span>${l}${k==='boss'&&bossReady()?'<span class="mg-dot"></span>':''}</button>`).join('')}</div>`; }
 function renderKazamata(){
   if(kazTab==='boss') return renderBoss();
   if(kazTab==='deep') return renderDeep();
   if(kazTab==='xmas'&&xmasOn()) return renderXmas();
-  const left=Math.max(0,(state.dungeonReadyAt||0)-now()), open=state.level>=DUNGEON_UNLOCK;
-  const frags=NIGHT.filter(d=>(state.dungeons[d.id]||0)>=10).length;
-  let html=`${kazBar()}${banner('kazamata')}<section class="scene"><span class="label">${ic('pin')}A város alatt</span><h2>${state.dawn?'A város kivilágosodott':'Ahová a metró sem jár'}</h2><p>Emeletről emeletre egyre mélyebbre. Minden lejutás után pihenned kell, a tizedik emeleten pedig egy főgonosz vár.</p></section>`;
-  if(state.active&&open) html+=`<section class="card lock-card">${ic('clock')}<div><h3>Most nem tudsz lemerülni</h3><p class="muted">Úton vagy egy küldetésen. Ha végeztél vele a kocsmában, jöhet a kazamata.</p></div><button class="btn small" data-act="view" data-v="kocsma">Vissza a kocsmába</button></section>`;
-  html+=`<section class="card story ${state.dawn?'dawn':''}"><div class="row between"><span class="label">${ic('clock')}${state.dawn?'Hajnal':'Az éjféli óra'}</span><span class="mono note">${frags}/${NIGHT.length} darab</span></div>
-    <p>${state.dawn?'Éjfél legyőzve, az óra újra jár, és a városra hajnal virradt. A fény azonban új lényeket is felébresztett: a Hajnal kazamatái még nehezebb ellenfeleket rejtenek.':'Valaki összetörte a város nagy óráját, és azóta minden éjszaka éjfélkor ragad meg. Minden kazamata főgonosza őriz belőle egy darabot. Gyűjtsd össze mindet, és a 100. szinten szállj szembe magával Éjféllel.'}</p>
-    <div class="pips">${NIGHT.map((d,i)=>`<i class="${(state.dungeons[d.id]||0)>=10?'done':''}${d.id===FINAL_ID?' boss':''}"></i>`).join('')}</div></section>`;
-  if(!open) html+=`<section class="card lock-card">${ic('lock')}<div><h3>Az ${DUNGEON_UNLOCK}. szinten nyílik meg</h3><p class="muted">Még ${DUNGEON_UNLOCK-state.level} szintet kell lépned. Addig járd a kerületeket és az arénát.</p></div></section>`;
-  else html+=`<section class="card row between"><span class="label">${ic('clock')}Következő lejutás</span><span class="mono" id="dcd" style="font-size:16px">${left?fmtTime(left):'Most'}</span></section>`;
-  if(state.dusk){ const ws=WORLDS.map((w,i)=>({w,i,L:NEW_DUNGEONS.filter(d=>d.w===i)})), op=ws.filter(x=>gateOpen(x.L[0])), nx=ws.find(x=>!gateOpen(x.L[0]));
-    if(nx) html+=`<p class="note" style="text-align:center">${ic('lock')} ${HT(nx.w.need[0],nx.w.need[1])}</p>`;
-    op.reverse().forEach(x=>{ html+=`<div class="dgrp"><h3 class="dawn-title dusk" style="color:${x.w.c};text-shadow:0 0 14px ${x.w.c}88">${ic('moon')}${HT(x.w.n,x.w.en)}</h3>`+dungList(x.L,left)+`</div>`; }); }
-  if(state.dusk) html+=`<div class="dgrp"><h3 class="dawn-title dusk">${ic('fire')}${HT('Az Alkony kazamatái','The Dusk dungeons')}</h3>`+dungList(DUSK_DUNGEONS,left)+`</div>`;
-  if(state.dawn){ html+=`<h3 class="dawn-title">${ic('xp')}A Hajnal kazamatái</h3>`+dungList(DAWN_DUNGEONS,left)+(state.dusk?'':`<p class="note" style="text-align:center">${ic('fire')} ${HT('A Dél Kapujának legyőzése után (200. szint) megnyílnak az Alkony kazamatái.','After defeating the Gate of Noon (level 200) the Dusk dungeons open.')}</p>`)+`<h3 class="dawn-title night">${ic('clock')}Az éjszaka kazamatái</h3>`; }
-  html+=dungList(NIGHT,left);
-  if(!state.dawn) html+=`<p class="note" style="text-align:center">${ic('xp')} Éjfél legyőzése után megnyílnak a Hajnal kazamatái.</p>`;
-  if(state.level>=DEEP_LVL) html=html.replace(`${banner('kazamata')}`,`${banner('kazamata')}<section class="card deep-teaser row between"><div><span class="label">${ic('down')}Új: A Mélység</span><p class="note" style="margin:4px 0 0">Végtelen kazamata, saját ranglétrával. Eddig: ${deepSt().best}. emelet.</p></div><button class="btn small primary" data-act="kaztab" data-t="deep">Irány</button></section>`);
+  const left=Math.max(0,(state.dungeonReadyAt||0)-now()), wi=KZW!=null?KZW:kzFront(), en=KZ_ENTER; KZ_ENTER=false;
+  let html=`${kazBar()}<div class="kz ${en?'enter':''}">`;
+  if(state.active&&state.level>=DUNGEON_UNLOCK) html+=`<section class="card lock-card">${ic('clock')}<div><h3>Most nem tudsz lemerülni</h3><p class="muted">Úton vagy egy küldetésen. Ha végeztél vele a kocsmában, jöhet a kazamata.</p></div><button class="btn small" data-act="view" data-v="kocsma">Vissza a kocsmába</button></section>`;
+  if(state.level<DUNGEON_UNLOCK) html+=`<section class="card lock-card">${ic('lock')}<div><h3>Az ${DUNGEON_UNLOCK}. szinten nyílik meg</h3><p class="muted">Még ${DUNGEON_UNLOCK-state.level} szintet kell lépned. Addig járd a kerületeket és az arénát.</p></div></section>`;
+  html+=kzRail(wi)+kzWorld(wi,left)+`</div>`;
   return html;
 }
 
@@ -7275,6 +7386,7 @@ function doDungeon(id,pay){
   const me=playerFighter(), res=simulate(me,foe); let rw='';
   if(res.win){
     state.dungeons[d.id]=fl+1; f.gold=Math.round(f.gold*petGold()); f.xp=Math.round(f.xp*petXp()); state.gold+=f.gold; track('dungeon',1);
+    if(fl===9){ KZ_SEL=null; if(KZ[kzWOf(d)].L().every(x=>kzFl(x)>=10)) KZW=null; }
     if(d.id===FINAL_ID&&fl===9&&!state.dawn){ state.dawn=true; state.titles=Array.from(new Set([...(state.titles||[]),'Éjfél Legyőzője'])); state.pendingDawn=true; }
     if(d.id===DAWN_FINAL&&fl===9&&!state.dusk){ state.dusk=true; state.titles=Array.from(new Set([...(state.titles||[]),'A Dél Legyőzője'])); setTimeout(()=>toast(HT('A Dél legyőzve! A nap lemegy a városon: megnyíltak az Alkony kazamatái.','Noon is defeated! The sun sets over the city: the Dusk dungeons are open.')),2600); }
     if(fl===9){ const nw=WORLDS.findIndex((w,i)=>NEW_DUNGEONS[i*10].gate===d.id); if(nw>=0) setTimeout(()=>toast(HT(...WORLDS[nw].open)),2600);
@@ -7762,7 +7874,9 @@ document.addEventListener('click',e=>{
     case 'nhshow': if(state.nh){ state.nh.hide=0; save(); render(); } return;
     case 'instab': if(INSPECT){ const t=el.dataset.t; INSPECT.tab=INSPECT.tab===t?null:t; const sc=$('.ins-card')?.scrollTop||0; renderInspect(); const c=$('.ins-card'); if(c) c.scrollTop=sc; } return;
     case 'replay': playReplay(el.dataset.id); return;
-    case 'mondung': openMonDung(id,0); return;
+    case 'mondung': openMonDung(id,+el.dataset.i||0); return;
+    case 'kzw': KZW=+el.dataset.w; KZ_SEL=null; KZ_ENTER=true; sfx('tick'); { const y=scrollY; render(); window.scrollTo(0,el.closest('.kz-rail')?y:0); } return;
+    case 'kzn': KZ_SEL=id; sfx('tick'); if(kzWide()){ const y=scrollY; render(); window.scrollTo(0,y); } else kzModal(id); return;
     case 'monbig': openMonBig(el.dataset.k); return;
     case 'montog': { const g=el.dataset.g; MON_OPEN.has(g)?MON_OPEN.delete(g):MON_OPEN.add(g); monOpenSave(); render(); return; }
     case 'mdvnav': openMonDung(MDV.id,MDV.i+(+el.dataset.d)); sfx('tick'); return;
@@ -7775,7 +7889,7 @@ document.addEventListener('click',e=>{
     case 'bosshit': if(el.disabled) return; el.disabled=true; bossAttackFresh(el.dataset.pog); return;
     case 'bossclaim': claimBoss(); return;
     case 'arenatab': arenaTab=el.dataset.t; render(); window.scrollTo(0,0); return;
-    case 'kaztab': kazTab=el.dataset.t; render(); window.scrollTo(0,0); return;
+    case 'kaztab': kazTab=el.dataset.t; KZW=null; KZ_SEL=null; render(); window.scrollTo(0,0); return;
     case 'rangtab': RANG.tab=el.dataset.t; RANG.needC=true; render(); return;
     case 'rangclear': RANG.q=''; render(); { const i=$('#rsearch'); if(i) i.focus(); } return;
     case 'openwheel': openWheel(); return;
@@ -7935,7 +8049,7 @@ document.addEventListener('click',e=>{
     case 'kuttest': kutTest(el.dataset.a); break;
     case 'gwnext': gwNext(); break;
     case 'golvlkar': $('#overlay-root').innerHTML=''; view='karakter'; render(); openSkills(); break;
-    case 'golvlkaz': $('#overlay-root').innerHTML=''; view='kazamata'; render(); window.scrollTo(0,0); break;
+    case 'golvlkaz': $('#overlay-root').innerHTML=''; view='kazamata'; kazTab='kaz'; KZW=null; KZ_SEL=null; render(); window.scrollTo(0,0); break;
     case 'roomitem': toast(el.dataset.n); break;
     case 'inshome': openInsHome(); break;
     case 'insback': renderInspect(); break;
