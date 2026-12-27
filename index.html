@@ -1979,6 +1979,11 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 .ejf-smk.b i:nth-child(3){animation-delay:-2s;animation-name:fustSzall2}.ejf-smk.b i:nth-child(4){animation-delay:-4s}
 .ejf-smk.f i{opacity:.6;animation:fustKuszik 7s ease-in-out infinite}
 .ejf-smk.f i:nth-child(2){background-image:url(ui/fust_b.webp);opacity:.45;animation-duration:9s;animation-direction:reverse}
+/* harcban: kevesebb réteg, és a téli fényfolt nélkül, hogy a telefon ne melegedjen */
+.pw.ejf-lord{isolation:isolate}html.winter .fighter .pw.ejf-lord{filter:none}
+.pw.ejf-lord .ejf-smk{display:block;position:absolute;inset:-46% -38% -22%;pointer-events:none;z-index:-1}
+.pw.ejf-lord .ejf-smk.f{inset:50% -24% -22%;z-index:2}
+.pw.ejf-lord:has(.ko) .ejf-smk{opacity:0;transition:opacity 1.2s}
 @keyframes fustForog{0%,100%{transform:rotate(-7deg) scale(1)}50%{transform:rotate(9deg) scale(1.1)}}
 @keyframes fustSzall{0%{opacity:0;transform:translate(-4%,24%) scale(.72) rotate(-8deg)}30%{opacity:.85}65%{opacity:.6}100%{opacity:0;transform:translate(5%,-26%) scale(1.18) rotate(14deg)}}
 @keyframes fustSzall2{0%{opacity:0;transform:translate(6%,24%) scale(-.75,.75) rotate(-6deg)}30%{opacity:.85}65%{opacity:.6}100%{opacity:0;transform:translate(-7%,-24%) scale(-1.15,1.15) rotate(16deg)}}
@@ -6122,7 +6127,7 @@ let KOC_W=null; if(typeof window!=='undefined') window.addEventListener('resize'
 
 function fmtTime(ms){ const s=Math.ceil(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
 
-const ejfSmoke=eq=>ejfCount(eq)>=9?'<div class="ejf-smk b" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="ejf-smk f" aria-hidden="true"><i></i><i></i></div>':'';
+const ejfSmoke=eq=>ejfCount(eq)>=9?EJF_SMK:'', EJF_SMK_B='<div class="ejf-smk b" aria-hidden="true"><i></i><i></i><i></i></div><div class="ejf-smk f" aria-hidden="true"><i></i></div>', EJF_SMK='<div class="ejf-smk b" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="ejf-smk f" aria-hidden="true"><i></i><i></i></div>';
 function livePortrait(){ const art=artOf(state.cls,sexLook(state)), k=state.cls, rr=(i,n)=>{ const v=Math.sin((i+1)*n)*43758.5453; return v-Math.floor(v); };
   const fx=Array.from({length:18},(_,i)=>`<i style="--x:${(8+rr(i,12.9)*84).toFixed(1)}%;--y:${(12+rr(i,3.7)*70).toFixed(1)}%;--d:${(2.6+rr(i,78.2)*2.4).toFixed(2)}s;--dl:${(-rr(i,39.4)*6).toFixed(2)}s;--dx:${Math.round((rr(i,5.1)-.5)*44)}px;--s:${(3+rr(i,9.7)*3.5).toFixed(1)}px"></i>`).join('');
   const sheen=`<defs><mask id="dlm" style="mask-type:alpha">${art}</mask><linearGradient id="dlg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
@@ -7584,9 +7589,9 @@ function openBattle(a,b,res,rewardsHtml){
   battle={a,b,res,i:0,rewardsHtml,timer:null}; const bgk=BATTLE_BG; BATTLE_BG=null;
   $('#overlay-root').innerHTML=`<div class="overlay bf" role="dialog" aria-label="Harc"><div class="sheet wrap has-bg"><div class="bf-banner" aria-hidden="true"></div><div class="b-bg" aria-hidden="true">${battleScene(bgk)}</div>
     <div class="versus">
-      <div class="fighter" id="fa"><div class="pw${a.lord?' ejf-lord':''}">${portrait(a.art,frc(a))}${petIc(a)}</div><b>${esc(a.name)}${lvTxt(a)}</b><div class="bar hp"><span class="hpin"><u class="lag" id="la"></u><i id="ha" style="width:100%"></i></span><span class="hptxt" id="hta">${a.hp}/${a.hp}</span></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hna">${a.hp}/${a.hp}</span></span></div>
+      <div class="fighter" id="fa"><div class="pw${a.lord?' ejf-lord':''}">${portrait(a.art,frc(a))}${a.lord?EJF_SMK_B:''}${petIc(a)}</div><b>${esc(a.name)}${lvTxt(a)}</b><div class="bar hp"><span class="hpin"><u class="lag" id="la"></u><i id="ha" style="width:100%"></i></span><span class="hptxt" id="hta">${a.hp}/${a.hp}</span></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hna">${a.hp}/${a.hp}</span></span></div>
       <span class="vs"><b>VS</b></span><div class="bf-ground" aria-hidden="true"></div>
-      <div class="fighter right" id="fb"><div class="pw${b.lord?' ejf-lord':''}">${portrait(b.art,frc(b))}${petIc(b)}</div><b>${esc(b.name)}${lvTxt(b)}</b><div class="bar hp" style="--ok:var(--bad)"><span class="hpin"><u class="lag" id="lb"></u><i id="hb" style="width:100%;background:var(--bad)"></i></span><span class="hptxt" id="htb">${b.hp}/${b.hp}</span></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hnb">${b.hp}/${b.hp}</span></span></div>
+      <div class="fighter right" id="fb"><div class="pw${b.lord?' ejf-lord':''}">${portrait(b.art,frc(b))}${b.lord?EJF_SMK_B:''}${petIc(b)}</div><b>${esc(b.name)}${lvTxt(b)}</b><div class="bar hp" style="--ok:var(--bad)"><span class="hpin"><u class="lag" id="lb"></u><i id="hb" style="width:100%;background:var(--bad)"></i></span><span class="hptxt" id="htb">${b.hp}/${b.hp}</span></div><span class="hpnum mono with-ic">${ic('con','ic-hp')}<span id="hnb">${b.hp}/${b.hp}</span></span></div>
     </div>
     <button class="bf-logbtn" data-act="bflog" aria-expanded="false">${ic('mail')}${HT('Harcnapló','Fight log')} <span class="bf-chev">▾</span></button>
     <div class="blog" id="blog" aria-live="polite"></div>
@@ -8315,7 +8320,7 @@ function gwNext(){
   if(B.k>=B.duels.length-1) return gwFinal();
   const d=B.duels[++B.k]; B.a=d.a; B.b=d.b; B.res=d.res; B.i=0; B.ended=false;
   const fa=$('#fa'), fb=$('#fb');
-  const pv=B.duels[B.k-1]; [[fa,d.a,pv&&pv.a],[fb,d.b,pv&&pv.b]].forEach(([el,f,old])=>{ const w=el.querySelector('.pw'); w.innerHTML=portrait(f.art,frc(f)); w.className='pw'+(f.lord?' ejf-lord':''); if(old!==f){ void w.offsetWidth; w.classList.add('newin'); const i=el.querySelector('.hpin i'); i.style.cssText+=';transition:none!important'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ i.style.transition=''; })); } });
+  const pv=B.duels[B.k-1]; [[fa,d.a,pv&&pv.a],[fb,d.b,pv&&pv.b]].forEach(([el,f,old])=>{ const w=el.querySelector('.pw'); w.innerHTML=portrait(f.art,frc(f))+(f.lord?EJF_SMK_B:''); w.className='pw'+(f.lord?' ejf-lord':''); if(old!==f){ void w.offsetWidth; w.classList.add('newin'); const i=el.querySelector('.hpin i'); i.style.cssText+=';transition:none!important'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ i.style.transition=''; })); } });
   $('#fna').innerHTML=esc(d.a.name)+lvTxt(d.a); $('#fnb').innerHTML=esc(d.b.name)+lvTxt(d.b); setHp(d.aFrom,d.bFrom);
   $('#gw-round').textContent=d.b.kutF?`${d.b.kutF}. emelet`:`${B.k+1}. párharc`;
   $('#blog').innerHTML=`<div class="muted">${esc(d.a.name)} ${d.aFrom<d.a.hp?`(${Math.round(d.aFrom/d.a.hp*100)}% élettel) `:''}kiáll ${esc(d.b.name)} ellen${d.bFrom<d.b.hp?` (${Math.round(d.bFrom/d.b.hp*100)}% élettel)`:''}.</div>`;
