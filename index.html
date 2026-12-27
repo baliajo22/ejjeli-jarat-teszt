@@ -1974,16 +1974,15 @@ html[lang=en] .logo::after{content:"Budapest";display:block;margin-top:8px;font-
 .doll.ejf-lord .ejf-smk{display:block;position:absolute;inset:-20% -26% -8%;pointer-events:none;z-index:-1}
 .doll.ejf-lord .ejf-smk.f{inset:58% -20% -14%;z-index:3}
 .ejf-smk i{position:absolute;inset:0;background:url(ui/fust_a.webp) center/100% 100% no-repeat;opacity:0}
-.ejf-smk.b i:nth-child(1){opacity:.95;animation:fustForog 17s ease-in-out infinite}
-.ejf-smk.b i:nth-child(n+2){inset:6% 8% -6%;background-image:url(ui/fust_b.webp);animation:fustSzall 9s linear infinite}
-.ejf-smk.b i:nth-child(3){animation-delay:-3s;animation-name:fustSzall2}.ejf-smk.b i:nth-child(4){animation-delay:-6s}
-.ejf-smk.f i{opacity:.6;animation:fustKuszik 11s ease-in-out infinite}
-.ejf-smk.f i:nth-child(2){background-image:url(ui/fust_b.webp);opacity:.45;animation-duration:14s;animation-direction:reverse}
+.ejf-smk.b i:nth-child(1){opacity:.95;animation:fustForog 11s ease-in-out infinite}
+.ejf-smk.b i:nth-child(n+2){inset:6% 8% -6%;background-image:url(ui/fust_b.webp);animation:fustSzall 6s linear infinite}
+.ejf-smk.b i:nth-child(3){animation-delay:-2s;animation-name:fustSzall2}.ejf-smk.b i:nth-child(4){animation-delay:-4s}
+.ejf-smk.f i{opacity:.6;animation:fustKuszik 7s ease-in-out infinite}
+.ejf-smk.f i:nth-child(2){background-image:url(ui/fust_b.webp);opacity:.45;animation-duration:9s;animation-direction:reverse}
 @keyframes fustForog{0%,100%{transform:rotate(-7deg) scale(1)}50%{transform:rotate(9deg) scale(1.1)}}
 @keyframes fustSzall{0%{opacity:0;transform:translate(-4%,24%) scale(.72) rotate(-8deg)}30%{opacity:.85}65%{opacity:.6}100%{opacity:0;transform:translate(5%,-26%) scale(1.18) rotate(14deg)}}
 @keyframes fustSzall2{0%{opacity:0;transform:translate(6%,24%) scale(-.75,.75) rotate(-6deg)}30%{opacity:.85}65%{opacity:.6}100%{opacity:0;transform:translate(-7%,-24%) scale(-1.15,1.15) rotate(16deg)}}
-@keyframes fustKuszik{0%,100%{transform:translateX(-7%) scale(1.02)}50%{transform:translateX(7%) scale(1.12,1.05)}}
-.overlay .ejf-smk i{animation:none!important}.overlay .ejf-smk.b i:nth-child(2){opacity:.6;transform:translateY(-6%)}
+@keyframes fustKuszik{0%,100%{transform:translateX(-10%) scale(1.02)}50%{transform:translateX(10%) scale(1.16,1.08)}}
 @media (prefers-reduced-motion:reduce){.ejf-smk i{animation:none!important}}
 @keyframes ejfLord{0%,100%{filter:drop-shadow(0 0 6px rgba(150,70,255,.6))}50%{filter:drop-shadow(0 0 18px rgba(170,90,255,.95))}}
 /* Éjszakai bérlet */
