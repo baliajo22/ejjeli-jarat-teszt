@@ -2115,44 +2115,41 @@ main.wrap:has(>.kr){column-count:1!important;max-width:1240px!important}
 .kr-td:not(.ok):not(.bad):not(.go):has(.n) .go{white-space:nowrap}
 .kr-pn:first-of-type .kr-td:not(.ok):not(.bad) .go{background:rgba(31,201,138,.2);color:#a9f3d4}
 /*>KRC*/
-/*ERC<*/
-/* ===== A Rengeteg ===== */
-main.wrap:has(>.er){column-count:1!important;max-width:1180px!important}
-.er{display:flex;flex-direction:column;gap:12px;margin:0!important;--g:#7fe3a8;--gd:#ffd98a}
-.er .label{color:var(--gd)}
-.er-top{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:20px;border:1px solid rgba(127,227,168,.35);background:linear-gradient(90deg,rgba(5,20,14,.93) 30%,rgba(5,20,14,.45)),url(ui/er_fold.webp) center/cover}
-.er-top h2{margin:2px 0 10px;font-size:clamp(27px,3.6vw,40px);line-height:1.04}
-.er-pr{display:flex;gap:6px;flex-wrap:wrap}.er-pr i{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font:700 13px/1 var(--f-mono,inherit);font-style:normal;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.22);color:#c4dace}
-.er-pr .on{background:#1f7a4c;border-color:var(--g);color:#fff}.er-pr .cur{border-color:var(--gd);color:var(--gd)}
-.er-fr{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:center}.er-fr b{display:block;font-size:14px;color:#e6fff1}.er-fr small{color:#bfe3d0;font-size:13px}
-.er-fi{position:relative;display:block;width:120px;aspect-ratio:512/504}.er-fi svg{position:absolute;inset:15%;width:70%;height:70%}.er-fi img{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-.er-fi .b{filter:grayscale(1) brightness(.5);opacity:.6}.er-fi .c{-webkit-mask:conic-gradient(#000 var(--n),transparent 0);mask:conic-gradient(#000 var(--n),transparent 0)}
-.er-mn{display:grid;grid-template-columns:minmax(0,600px) minmax(260px,1fr);gap:14px;align-items:start}.er-sd{display:grid;gap:10px}
-.er-bw{border-radius:20px;border:1px solid rgba(127,227,168,.35);background:#071711;padding:10px}.er-nm{padding:2px 6px 8px;font-size:17px;color:#eafff2}
-.er-b{position:relative;display:grid;grid-template-columns:repeat(5,1fr);border-radius:14px;overflow:hidden;background:url(ui/er_fold.webp) center/cover;isolation:isolate;touch-action:manipulation}
-.er-b.nw{animation:erNew .7s ease-out}
-.er-t{position:relative;aspect-ratio:1;padding:0;margin:0;border:0;background:none;color:inherit;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}.er-t:disabled{cursor:default;opacity:1}
-.er-tr{position:absolute;inset:-26%;z-index:2;background-size:100% 100%;pointer-events:none;filter:brightness(.62) saturate(.85)}.er-tr.v1{transform:rotate(9deg)}.er-tr.v2{transform:scaleX(-1)}
-.er-t.can{z-index:3}.er-t.can .er-tr{filter:brightness(1.3) saturate(1.1)}
-.er-gl{position:absolute;inset:9%;z-index:4;border-radius:50%;background:radial-gradient(circle,rgba(255,240,160,.9),rgba(215,255,140,.42) 46%,transparent 72%);pointer-events:none;animation:erGl 2s ease-in-out infinite}
-.er-t.can:active .er-tr{filter:brightness(1.4)}
-.er-c{position:absolute;inset:14%;z-index:1;display:grid;place-items:center;pointer-events:none}.er-c img,.er-c svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.65))}
-.er-t.got .er-c{inset:27%;opacity:.55}.er-t.got.fx .er-c{animation:erPop .6s .18s cubic-bezier(.2,1.7,.4,1) backwards}
-.er-t.foe{z-index:6}.er-t.boss{z-index:7}.er-t.foe .er-c{inset:3%;z-index:3;border-radius:50%;overflow:hidden;background:#101c24;box-shadow:0 0 0 2px #ff8a6a,0 0 14px rgba(255,100,70,.75)}.er-c img.fo{border-radius:50%;object-fit:cover;filter:none}
-.er-t.boss .er-c{inset:-7%;box-shadow:0 0 0 3px var(--gd),0 0 20px rgba(255,190,80,.9)}.er-t.foe.fx .er-c{animation:erPop .5s .1s cubic-bezier(.2,1.7,.4,1) backwards}
-.er-t.dead .er-c{opacity:.35;inset:12%}.er-c .gh{opacity:.9;filter:brightness(.25) drop-shadow(0 0 4px #ffb65c)!important}.er-t:not(.op) .er-c{z-index:4;inset:8%}
-.er-t.fx .er-tr{animation:erOff .55s ease-in forwards}
-.er-tn{position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,8,10,.85)}
-.er-pn{padding:14px 16px;border-radius:18px;border:1px solid rgba(127,227,168,.25);background:linear-gradient(165deg,rgba(13,40,30,.95),rgba(8,18,24,.97))}.er-pn.win{border-color:var(--g)}
-.er-pn h3{margin:4px 0 8px;font-size:clamp(21px,2.4vw,26px);line-height:1.12}.er-pn p{margin:0 0 12px;font-size:16px;line-height:1.45;color:#e0f2ea}.er-pn>:last-child{margin-bottom:0}.er-pn p.note{margin-top:10px;font-size:14px}
-.er-bw .er-st{border:0;background:none;padding:2px 6px 10px}
-.er-st{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}.er-ln{display:flex;align-items:center;gap:10px}.er-ln img{width:38px;height:38px;object-fit:contain}.er-ln b{display:block;font-size:18px;color:#ffe7ad}.er-ln small{font-size:13px;color:#bcd6ca;line-height:1.25;display:block}.er-ln em{font-style:normal;color:#ffe7ad}
-.er-hp span{display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:6px}.er-hp u{display:block;height:9px;border-radius:9px;background:rgba(0,0,0,.5);overflow:hidden}.er-hp i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#d8432f,#ff8b5e)}
-.er-ms p{margin-bottom:8px}.er-ch{display:flex;gap:6px;flex-wrap:wrap}.er-ms.bo{border-color:rgba(255,217,138,.6)}.er-tst{border:1px dashed #ffd23f!important;justify-self:start}
-@keyframes erOff{to{opacity:0;transform:translateY(-14%) scale(1.18)}}@keyframes erPop{from{opacity:0;transform:scale(.3)}}@keyframes erGl{50%{opacity:.35;transform:scale(.86)}}@keyframes erNew{from{opacity:0;transform:scale(.94)}}
-@media(max-width:820px){html .kaz-bar .mg-chip.mg-chip[data-t=jarat],html .kaz-bar .mg-chip.mg-chip[data-t=erdo]{flex:1 1 40%!important;order:-1}.er{gap:9px}.er-top{padding:10px 14px;gap:10px;border-radius:16px}.er-top .label{display:none}.er-top h2{margin:0 0 6px;font-size:25px}.er-fi{width:62px}.er-fr{width:auto}.er-fr b{display:none}.er-bw .er-st{margin-bottom:6px}.er-pr{gap:4px}.er-pr i{width:23px;height:23px;font-size:11.5px}.er-mn{grid-template-columns:1fr;gap:9px}.er-bw{padding:6px;margin-inline:-6px}.er-st{gap:10px;padding:2px 6px 6px}.er-ln img{width:32px;height:32px}.er-nm{padding:0 6px 4px}.er-ln small{font-size:12.5px}}
-@media(prefers-reduced-motion:reduce){.er-gl,.er-b.nw,.er-t.fx *{animation-duration:.01s!important}}
-/*>ERC*/
+/*RHC<*/
+/* ===== Éjszakai Roham ===== */
+main.wrap:has(>.rh){column-count:1!important;max-width:1060px!important}
+.rh{display:flex;flex-direction:column;gap:12px;margin:0!important}.rh .label,.rh-ov .label{color:#ffb98a}
+.rh-hd{position:relative;overflow:hidden;border-radius:22px;border:1px solid rgba(255,140,90,.4);background:radial-gradient(90% 130% at 88% 40%,rgba(255,96,40,.42),transparent 60%),linear-gradient(120deg,#170d1f,#2a0f1a 60%,#120b1c);min-height:300px;display:flex;align-items:center}
+.rh-hx{position:relative;z-index:1;padding:22px 24px;max-width:590px}.rh-hx h2{margin:4px 0 10px;font-size:clamp(34px,5vw,58px);line-height:.98}.rh-hx p{margin:0 0 16px;font-size:16.5px;line-height:1.5;color:#f4e4e0}
+.rh-bs{position:absolute;right:2%;top:50%;height:112%;transform:translateY(-50%);object-fit:contain;filter:drop-shadow(0 0 26px rgba(255,110,50,.55))}
+.rh-go{font-size:18px;padding:14px 22px}.rh-tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:14.5px;color:#f0dcd6}.rh-dt{display:inline-flex;gap:5px}.rh-dt i{width:12px;height:12px;border-radius:50%;border:2px solid #ffb98a}.rh-dt .on{background:#ffb98a}
+.rh-kr{display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:20px;border:1px solid rgba(127,227,168,.35);background:linear-gradient(120deg,rgba(12,38,30,.95),rgba(10,18,26,.97))}.rh-kr h3{margin:0 0 4px;font-size:22px}.rh-kr p{margin:0 0 10px;font-size:15.5px;line-height:1.45;color:#dff2e8}.rh-fb{border:0;background:none;padding:0;cursor:pointer;flex:none}
+.rh-fi{position:relative;display:block;width:128px;aspect-ratio:512/504}.rh-fi svg{position:absolute;inset:15%;width:70%;height:70%}.rh-fi img{position:absolute;inset:0;width:100%;height:100%;z-index:1}.rh-fi .b{filter:grayscale(1) brightness(.5);opacity:.6}.rh-fi .c{-webkit-mask:conic-gradient(#000 var(--n),transparent 0);mask:conic-gradient(#000 var(--n),transparent 0)}
+.rh-ps{display:flex;gap:6px;flex-wrap:wrap}.rh-ps i{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font:700 13px/1 system-ui;font-style:normal;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.22)}.rh-ps .on{background:#1f7a4c;border-color:#7fe3a8}.rh-ps .cur{border-color:#ffd98a;color:#ffd98a}
+.rh-al{border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(14,14,28,.85);padding:4px 16px}.rh-al summary{cursor:pointer;padding:12px 0;font-weight:700}.rh-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding-bottom:14px}.rh-gr>div{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.04)}.rh-gr b{display:block;font-size:15px}.rh-gr small{font-size:13.5px;line-height:1.3;color:#cfd3ea;display:block}.rh-gr .rh-ci{width:44px;height:44px;border-radius:11px}
+.rh-ts{display:flex;gap:8px}.rh-ts .btn{border:1px dashed #ffd23f!important}
+.overlay.rh-ov{display:grid;place-items:center;padding:14px;overflow:auto;background:radial-gradient(80% 60% at 50% 12%,rgba(150,44,28,.5),transparent 70%),#0b0814;z-index:120}.rh-in{width:min(900px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:12px 0}.rh-ov.win{background:radial-gradient(80% 60% at 50% 12%,rgba(30,130,86,.5),transparent 70%),#07110f}.rh-ov h2{margin:0;font-size:clamp(28px,5vw,46px);line-height:1.04}.rh-ov p{margin:0;font-size:16px;line-height:1.5;max-width:54ch;color:#eee4ea}
+.rh-tp{width:min(560px,100%);display:grid;gap:10px}.rh-ld{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.rh-ld i{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;font:800 14px/1 system-ui;font-style:normal;color:#b9aebf;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}.rh-ld i svg{width:66%}.rh-ld .on{background:#c8452b;color:#fff;border-color:#ff9a70}.rh-ld .cur{border:2px solid #ffe08a;color:#ffe08a}
+.rh-hp{display:flex;align-items:center;gap:10px}.rh-hp span{display:inline-flex;gap:5px;align-items:center;font-weight:800;min-width:74px}.rh-hp u{flex:1;height:12px;border-radius:9px;background:rgba(0,0,0,.5);overflow:hidden}.rh-hp i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#d8432f,#ff8b5e)}
+.rh-cs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%}.rh-cs.n4{grid-template-columns:repeat(4,1fr)}
+.rh-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 14px 18px;min-height:270px;border-radius:20px;border:2px solid color-mix(in srgb,var(--e) 65%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--e) 26%,#15101f),#120d1b 62%);color:#fff;font:inherit;text-align:center;cursor:pointer;animation:rhIn .42s cubic-bezier(.2,1.3,.4,1) backwards;transition:transform .15s}.rh-c:nth-child(2){animation-delay:.07s}.rh-c:nth-child(3){animation-delay:.14s}.rh-c:nth-child(4){animation-delay:.21s}
+.rh-ci{display:grid;place-items:center;width:84px;height:84px;flex:none;border-radius:20px;background:radial-gradient(circle,color-mix(in srgb,var(--e) 60%,transparent),rgba(0,0,0,.35) 75%)}.rh-ci img,.rh-ci svg{width:70%;height:70%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.rh-ct{display:flex;flex-direction:column;gap:7px;flex:1;width:100%}.rh-ct b{font-size:20px;line-height:1.1}.rh-ct>span{font-size:15.5px;line-height:1.38;color:#f0e8f2}.rh-lv{display:flex;gap:5px;justify-content:center;margin-top:auto}.rh-lv u{width:20px;height:6px;border-radius:6px;background:rgba(255,255,255,.2)}.rh-lv .on{background:var(--e)}
+@media(hover:hover){.rh-c:hover{transform:translateY(-6px)}}.rh-cs.done .rh-c{pointer-events:none;opacity:.15;transition:opacity .25s}.rh-cs.done .ch{opacity:1;transform:scale(1.06);box-shadow:0 0 44px var(--e);transition:.25s}
+@keyframes rhIn{from{opacity:0;transform:translateY(40px) rotate(3deg)}}
+.rh-nx{display:flex;align-items:center;gap:12px;text-align:left}.rh-nx img{width:56px;height:56px;border-radius:14px;object-fit:cover;background:#1b1626}.rh-nx small{display:block;color:#d8c6d2;font-size:13.5px}.rh-nx b{font-size:18px}
+.rh-mn{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.rh-mn span{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:color-mix(in srgb,var(--e) 34%,#120d1b);border:1px solid var(--e)}.rh-mn img,.rh-mn svg{width:22px;height:22px;object-fit:contain}.rh-mn b{position:absolute;right:-4px;bottom:-5px;min-width:16px;padding:1px 3px;border-radius:8px;background:#fff;color:#1a1226;font:800 11px/1.2 system-ui}
+.rh-big b{display:block;font-size:74px;line-height:1;font-weight:800}.rh-big small{font-size:15.5px;color:#e8d8e0}.rh-pc{display:flex;flex-direction:column;align-items:center;gap:8px}.rh-pc .rh-fi{width:170px}.rh-pc b{font-size:19px;color:#aef5cd}.rh-ch,.rh-bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.versus:has(.rh-mn){align-items:flex-start!important}
+.pw.rh-gl{position:relative}.rh-au{position:absolute;inset:-7%;z-index:0;border-radius:22%;pointer-events:none;box-shadow:0 0 calc(10px + 26px*var(--s)) color-mix(in srgb,var(--e1) 85%,transparent),0 0 calc(18px + 54px*var(--s)) color-mix(in srgb,var(--e2) 65%,transparent);animation:rhAu 1.9s ease-in-out infinite}.pw.rh-gl>.port{position:relative;z-index:1}@keyframes rhAu{50%{opacity:.55}}#fa .rh-mn{order:9;margin:8px auto 0;max-width:190px}#fa .rh-mn b{font:800 10px/1.25 system-ui,sans-serif!important;letter-spacing:0;text-shadow:none;transform:none;color:#1a1226;min-width:13px;right:-4px;bottom:-4px}#fa .rh-mn span{width:26px;height:26px}#fa .rh-mn img,#fa .rh-mn svg{width:18px;height:18px}
+.rh-tx{position:absolute;left:50%;top:-6%;z-index:8;transform:translateX(-50%);font-weight:800;font-size:18px;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 8px #000;animation:rhTx 1s ease-out forwards;pointer-events:none}@keyframes rhTx{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px)}}
+.rh-f{position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:16%}.rh-f.villam{inset:-70% 8% 8%}.rh-f.villam svg{width:100%;height:100%;animation:rhVi .5s ease-out forwards;filter:drop-shadow(0 0 10px #ffe14d)}@keyframes rhVi{0%{opacity:0;transform:scaleY(.2);transform-origin:top}25%{opacity:1;transform:none}100%{opacity:0}}
+.rh-f.tuz{background:linear-gradient(0deg,rgba(255,110,30,.75),rgba(255,190,60,.25) 50%,transparent 80%);animation:rhFa .6s ease-out forwards}.rh-f.fagy,.rh-f.ki{background:rgba(150,225,255,.42);box-shadow:inset 0 0 0 3px #c9f3ff;animation:rhFa .6s ease-out forwards}.rh-f.hoher{background:radial-gradient(circle,rgba(150,110,255,.75),transparent 70%);animation:rhFa .6s ease-out forwards}.rh-f.esely{background:radial-gradient(circle,rgba(255,240,150,.85),transparent 72%);animation:rhFa .6s ease-out forwards}.rh-f.pajzs{box-shadow:0 0 0 3px #9fe6ff,0 0 18px #7fdcff;animation:rhFa .6s ease-out forwards}@keyframes rhFa{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@media(max-width:820px){html .kaz-bar .mg-chip.mg-chip[data-t=jarat],html .kaz-bar .mg-chip.mg-chip[data-t=roham]{flex:1 1 40%!important;order:-1}
+.rh-hd{min-height:0;flex-direction:column;align-items:stretch}.rh-bs{position:relative;right:auto;top:auto;transform:none;height:170px;margin:10px auto -14px}.rh-hx{padding:6px 16px 16px}.rh-go{width:100%;justify-content:center}.rh-kr{padding:12px 14px;gap:12px}.rh-fi{width:92px}.rh-ps{gap:4px}.rh-ps i{width:24px;height:24px;font-size:12px}
+.rh-cs,.rh-cs.n4{grid-template-columns:1fr;gap:9px}.rh-c{flex-direction:row;min-height:0;padding:12px 14px;gap:14px;text-align:left;border-radius:17px}.rh-ci{width:62px;height:62px;border-radius:15px}.rh-lv{justify-content:flex-start;margin-top:2px}.rh-ct{gap:4px}.rh-ct b{font-size:18px}.rh-ct>span{font-size:15px}.rh-ld i{font-size:12px;border-radius:7px}}
+@media(prefers-reduced-motion:reduce){.rh-c,.rh-au,.rh-tx,.rh-f *{animation:none!important}}
+/*>RHC*/
 /*ERDO*/.port.fr.fr-img.fr-erdo::after{inset:-17%;width:auto;height:auto;padding:0;background:none;-webkit-mask:none;mask:none;border:0 solid transparent;border-image-source:url(keret/erdo.webp);border-image-slice:20.5% 17.5% 20.5% 17.5% fill;border-image-width:17% 13.4% 16.2% 13.4%;border-image-repeat:stretch}
 .port.fr.lad-port.fr-img.fr-erdo::after,.port.fr.cmsg-p.fr-img.fr-erdo::after,.gw-sg .port.fr.fr-img.fr-erdo::after{inset:-17%;border-image-source:url(keret/erdo_s.webp)}
 .doll:has(>.dollframe.fr-dimg.fr-erdo){aspect-ratio:648/850;width:min(calc(100% + 24px),560px);margin-inline:max(-12px,calc((100% - 560px)/2));container-type:inline-size;padding:calc(min(22.32% + 5.36px, 124.99px) + 2px) calc(min(13.2% + 3.17px, 73.92px) + 0px) calc(min(19.35% + 4.64px, 108.36px) + 2px) calc(min(13.2% + 3.17px, 73.92px) + 0px)}
@@ -4979,7 +4976,7 @@ const FRAMES=[
   {k:'tuz',n:'Éjféli tűz',p:80,d:'Körbeforgó lángok.',anim:1},
   {k:'kiraly',n:'Az Éjszaka Királya',p:100,d:'Fekete obszidián, arany és lila drágakövek.',anim:1},
   {k:'berlet',n:'Éjszakai bérlet',p:0,d:'Lila-arany villamoskeret, csak a prémium Éjszakai bérletből.',anim:1,pass:1},
-  {k:'erdo',n:'A Rengeteg Őre',p:0,d:'Élő ágak, moha és egy zöld drágakő.',pass:1,src:['A Rengeteg','The Wildwood'],how:['Ezt a keretet A Rengeteg hét pályájának bejárásáért kapod, a Kazamata menüben.','You get this frame for exploring all seven maps of The Wildwood, in the Dungeon menu.']}];
+  {k:'erdo',n:'A Rengeteg Őre',p:0,d:'Élő ágak, moha és egy zöld drágakő.',pass:1,src:['Éjszakai Roham','Night Rush'],how:['Ezt a keretet az Éjszakai Roham hét fokozatának megnyeréséért kapod, a Kazamata menüben.','You get this frame for winning all seven ranks of the Night Rush, in the Dungeon menu.']}];
 const frOff=f=>!!f&&(f.pass||(f.lim&&!(typeof winterOn==='function'&&winterOn())));   // nem megvehető: bérletes, vagy lejárt limitált
 const FRAME_BY=Object.fromEntries(FRAMES.map(f=>[f.k,f]));
 function frameKeyOf(x){ if(!x) return ''; let f;
@@ -5373,7 +5370,7 @@ const CHATB=()=>!!MB.unread&&state.level>=GUILD_UNLOCK&&!(view==='ceh'&&guildTab
 function renderTabs(){
   const t=[['karakter','Karakter'],...(HOME_ON?[['lakas','Albérlet']]:[]),['kocsma','Kocsma'],['bolt','Bolt'],['rang','Ranglétra'],['arena','Aréna'],['kazamata','Kazamata'],['ceh','Céh']];
   const ready = state.active && state.active.endsAt<=now();
-  return `<nav class="tabs"><div class="in">${t.map(([k,l])=>`<button class="tab" data-act="view" data-v="${k}" ${view===k||(k==='karakter'&&view==='ered')?'aria-current="page"':''}>${TAB_ICON[k]}${l}${k==='ceh'&&CHATB()?`<span class="chat-b" title="Új üzenet a céh chatben" aria-label="Új üzenet a céh chatben"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="8" cy="10.5" r="1.4"/><circle cx="12" cy="10.5" r="1.4"/><circle cx="16" cy="10.5" r="1.4"/></svg></span>`:''}${(k==='kocsma'&&(ready||wheelFreeReady()||tasksClaimable())&&view!=='kocsma')||(k==='karakter'&&view!=='karakter'&&skillOpen()>=0)||(k==='ceh'&&!CHATB()&&view!=='ceh'&&state.level>=GUILD_UNLOCK&&(raidReady()||gwAttention()||kutAttention()))||(k==='kazamata'&&view!=='kazamata'&&(bossReady()||jrReady()||erReady()))||(k==='bolt'&&state.freeReshop&&view!=='bolt')?'<span class="dot"></span>':''}${k==='bolt'&&view!=='bolt'&&!state.freeReshop&&ejfNew()?'<span class="dot ejf-dot"></span>':''}${(k==='kazamata'&&state.level<DUNGEON_UNLOCK)||(k==='ceh'&&state.level<GUILD_UNLOCK)||(k==='lakas'&&state.level<HOME_LVL())?`<span class="lock-mini">${ic('lock')}</span>`:''}</button>`).join('')}</div></nav>`;
+  return `<nav class="tabs"><div class="in">${t.map(([k,l])=>`<button class="tab" data-act="view" data-v="${k}" ${view===k||(k==='karakter'&&view==='ered')?'aria-current="page"':''}>${TAB_ICON[k]}${l}${k==='ceh'&&CHATB()?`<span class="chat-b" title="Új üzenet a céh chatben" aria-label="Új üzenet a céh chatben"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="8" cy="10.5" r="1.4"/><circle cx="12" cy="10.5" r="1.4"/><circle cx="16" cy="10.5" r="1.4"/></svg></span>`:''}${(k==='kocsma'&&(ready||wheelFreeReady()||tasksClaimable())&&view!=='kocsma')||(k==='karakter'&&view!=='karakter'&&skillOpen()>=0)||(k==='ceh'&&!CHATB()&&view!=='ceh'&&state.level>=GUILD_UNLOCK&&(raidReady()||gwAttention()||kutAttention()))||(k==='kazamata'&&view!=='kazamata'&&(bossReady()||jrReady()||rhReady()))||(k==='bolt'&&state.freeReshop&&view!=='bolt')?'<span class="dot"></span>':''}${k==='bolt'&&view!=='bolt'&&!state.freeReshop&&ejfNew()?'<span class="dot ejf-dot"></span>':''}${(k==='kazamata'&&state.level<DUNGEON_UNLOCK)||(k==='ceh'&&state.level<GUILD_UNLOCK)||(k==='lakas'&&state.level<HOME_LVL())?`<span class="lock-mini">${ic('lock')}</span>`:''}</button>`).join('')}</div></nav>`;
 }
 function questCost(q){
   return `<span class="with-ic">${ic('clock','ic-time')}${fmtDur(effDur(q))}${mountRed()?` <s class="muted">${fmtDur(q.dur)}</s>`:''}</span><span class="with-ic">${ic('coffee','ic-coffee')}−${qCost(q)} kávé</span>`;
@@ -7716,98 +7713,126 @@ function jrFit(){ const E=document.querySelector('.jr'); if(!E) return; const fx
     an(q('.jr-roll'),[{opacity:0},{opacity:1}],{duration:260,delay:1420});
     an(q('.jr-pl b'),[{opacity:0,transform:'scale(2)'},{opacity:1,transform:'none'}],{duration:260,delay:1380,easing:'ease-out'}); an(q('.jr-out'),[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:420,delay:1500}); if(q('.jr-punch.no')) an(q('.jr-stage'),[{transform:'none'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:320,delay:1420}); [...E.querySelectorAll('.jr-chips>*')].forEach((c,i)=>an(c,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none'}],{duration:300,delay:1750+i*130,easing:'cubic-bezier(.2,1.6,.4,1)'})); return; }
   rise(0); [...E.querySelectorAll('.jr-chips>*')].forEach((c,i)=>an(c,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none'}],{duration:300,delay:300+i*130,easing:'cubic-bezier(.2,1.6,.4,1)'})); }
-/*ERJ<*/
-/* ===== A Rengeteg: erdőfelfedezés, jutalma A Rengeteg Őre keret ===== */
-const ER_LAMP=12, ER_W=5;
-/* pálya: név, főellenség [kép, név], jó végi történet, árnyalat */
-const ER_MAPS=[
- {n:['Az erdőszél','The forest edge'],b:['a_hegyek_0','Az Izzó Agyarú','The Ember Tusk'],c:'rgba(70,130,80,.0)',s:['A fatörzsbe egy zöld kabátgomb szorult. Valaki nemrég erre járt.','A green coat button is stuck in the bark. Someone came this way not long ago.']},
- {n:['A rókaösvény','The fox trail'],b:['a_hegyek_5','A Vörös Róka','The Red Fox'],c:'rgba(150,80,20,.20)',s:['A róka odúja előtt egy lyukasztott jegy hevert. Az É13-asra szólt.','A punched ticket lay outside the fox’s den. It was for the É13.']},
- {n:['A mohás mélyedés','The mossy hollow'],b:['sziget_7','A Mohatroll','The Moss Troll'],c:'rgba(60,110,10,.24)',s:['A troll egy megállótáblán ült. Ez áll rajta: „Rengeteg, végállomás.”','The troll was sitting on a bus stop sign. It says: “Wildwood, terminus.”']},
- {n:['Az indás liget','The vine grove'],b:['sziget_1','Az Indák Ura','The Lord of Vines'],c:'rgba(0,90,90,.28)',s:['Az indák alatt egy régi buszülés rejtőzött. A tizenhármas.','An old bus seat was hidden under the vines. Number thirteen.']},
- {n:['A láp','The bog'],b:['csatorna_5','A Lápi Asszony','The Bog Lady'],c:'rgba(20,60,120,.32)',s:['„Minden éjjel jár erre valaki” – súgta a Lápi Asszony. „Megigazítja a letört ágakat.”','“Someone passes here every night,” the Bog Lady whispered. “He mends the broken branches.”']},
- {n:['A gyökérváros','The root city'],b:['gellert_5','A Gyökérgólem','The Root Golem'],c:'rgba(70,20,110,.32)',s:['A gyökerek közt egy cetli: „Ha idáig eljutottál, már csak a Favágó van hátra.”','A note among the roots: “If you have come this far, only the Woodcutter is left.”']},
- {n:['Az utolsó tisztás','The last clearing'],b:['a_hegyek_8','A Favágó','The Woodcutter'],c:'rgba(10,10,60,.42)',s:['A Favágó letette a fejszét. A fák közül kilépett Az Utolsó Utas, és egy élő ágakból font keretet nyomott a kezedbe. „Most már te vigyázol rá.”','The Woodcutter put down his axe. The Last Passenger stepped out from the trees and handed you a frame woven from living branches. “Now you look after it.”']}];
-const ER_FOES=[['gellert_1','Fekete macska','Black cat'],['gellert_2','Óriás holló','Giant raven'],['gellert_4','Gombagyűjtő manó','Mushroom goblin'],['csatorna_1','Mocsári kígyó','Swamp snake'],['pince_6','Erdei patkány','Forest rat'],['gellert_0','Eltévedt boszorkány','Lost witch'],['sziget_6','Vadrózsa','Wild rose'],['csatorna_2','Iszaplény','Mud creature'],['sirkert_0','Fatuskó-manó','Stump imp'],['a_hegyek_7','Ködvándor','Mist walker']];
-const ER_FLAV=[['Csak avar. De szép avar.','Just leaves. Nice leaves, though.'],['Egy bagoly néz. Te is őt. Ő nyert.','An owl stares. You stare back. It wins.'],['Valaki itt piknikezett. Kb. 1983-ban.','Someone had a picnic here. Around 1983.'],['Csend. Gyanúsan nagy csend.','Silence. Suspiciously deep silence.'],['Egy tábla: „Fűre lépni tilos.” Erdőben vagy.','A sign: “Keep off the grass.” You are in a forest.']];
-const ER_TR=()=>kutTestOn()&&!!(typeof ONLINE!=='undefined'&&ONLINE.user);
-let ER_MEM={cid:null,d:{}}, ER_FX=null, ER_BUSY=0;
+/*RHJ<*/
+/* ===== Éjszakai Roham: 10 harc egymás után, győzelmenként egy választott kártyával. Jutalma A Rengeteg Őre keret, 7 darabban ===== */
+const RH_RUNS=3, RH_N=10, RH_PC=7, RH_MAXL=3;
+/* kártya: név, elem (a hős fényét is ez adja), ikon, legfeljebb hányszor vehető fel, leírás szintenként */
+const RH_EL={tuz:'#ff7a2f',villam:'#ffe14d',ver:'#ff3f63',arny:'#a98bff',jeg:'#7fdcff',ko:'#7fe3a8'};
+const RH_C={
+ utes:{n:['Nehéz kéz','Heavy hand'],e:'tuz',i:'sword',m:3,t:l=>[`+${25*l}% sebzés`,`+${25*l}% damage`]},
+ szem:{n:['Célzó szem','Sharp eye'],e:'arny',i:'target',m:3,t:l=>[`+${20*l}% esély kritikus ütésre, ami +${20*l}%-kal nagyobbat is szól`,`+${20*l}% critical chance, and crits deal +${20*l}% more`]},
+ krit:{n:['Robbanó krit','Explosive crit'],e:'tuz',i:'crit',m:3,t:l=>[`A kritikus ütés +${50*l}%-kal nagyobbat szól`,`Critical hits deal +${50*l}% more`]},
+ ver:{n:['Vérszomj','Bloodthirst'],e:'ver',i:'hp',m:3,t:l=>[`A sebzésed ${9*l}%-át visszagyógyítod`,`Heal for ${9*l}% of the damage you deal`]},
+ szeg:{n:['Szeges kabát','Spiked coat'],e:'ko',i:'armor',m:3,t:l=>[`Aki megüt, visszakapja a sebzés ${40*l}%-át`,`Attackers take ${40*l}% of the damage back`]},
+ dupla:{n:['Dupla ütés','Double hit'],e:'arny',i:'fight',m:3,t:l=>[`${20*l}% esély, hogy rögtön még egyet ütsz`,`${20*l}% chance to strike again at once`]},
+ ko:{n:['Kőbőr','Stone skin'],e:'ko',i:'str',m:3,t:l=>[`+${25*l}% életerő, és most rögtön gyógyulsz is`,`+${25*l}% health, and you heal right now`]},
+ vas:{n:['Vaslemez','Iron plate'],e:'ko',i:'block',m:3,t:l=>[`${14*l}%-kal kisebbet kapsz`,`Take ${14*l}% less damage`]},
+ kod:{n:['Ködlépés','Mist step'],e:'jeg',i:'dex',m:3,t:l=>[`${14*l}% eséllyel elhajolsz az ütés elől`,`${14*l}% chance to dodge`]},
+ villam:{n:['Villámcsapás','Lightning strike'],e:'villam',i:'szikra_piros',m:3,t:l=>[`Minden 2. ütésed után villám csap le, az ütésed ${75*l}%-ával`,`Every 2nd hit calls lightning for ${75*l}% of your hit`]},
+ tuz:{n:['Gyújtogató','Firestarter'],e:'tuz',i:'fire',m:3,t:l=>[`Az ellenfél ég: körönként elveszti az élete ${3*l}%-át`,`The enemy burns: loses ${3*l}% of its health each round`]},
+ fagy:{n:['Fagyos ütés','Frost hit'],e:'jeg',i:'snow',m:3,t:l=>[`${18*l}% eséllyel lefagy, és kimarad egy köre`,`${18*l}% chance to freeze it for a turn`]},
+ hoher:{n:['Hóhér','Executioner'],e:'arny',i:'dmg',m:2,t:l=>[`${12+10*l}% élet alatt azonnal végzel vele`,`Kills at once below ${12+10*l}% health`]},
+ lakoma:{n:['Lakoma','Feast'],e:'ver',i:'pog',m:3,t:l=>[`Minden győzelem után +${12*l}% élet`,`+${12*l}% health after every win`]},
+ duh:{n:['Utolsó düh','Last rage'],e:'ver',i:'fire',m:2,t:l=>[`Fél élet alatt +${50*l}% sebzés`,`+${50*l}% damage below half health`]},
+ raj:{n:['Rajtaütés','Ambush'],e:'arny',i:'skip',m:2,t:l=>[`Te kezdesz, és az első ütésed ${l>1?'kétszer':'másfélszer'} akkora`,`You go first, and your first hit deals ${1+.5*l}x`]},
+ pajzs:{n:['Buborék','Bubble'],e:'jeg',i:'sparkle',m:3,t:l=>[`Minden harc elején pajzs, az életed ${10*l}%-áig`,`Start each fight with a shield worth ${10*l}% health`]},
+ lend:{n:['Lendület','Momentum'],e:'villam',i:'xp',m:3,t:l=>[`Minden ütésed után +${12*l}% sebzés a harc végéig`,`+${12*l}% damage after each hit, until the fight ends`]},
+ esely:{n:['Második esély','Second chance'],e:'villam',i:'star',m:1,t:()=>['Ha elesnél, egyszer 40% élettel felállsz','When you would fall, get up once with 40% health']},
+ uveg:{n:['Üvegágyú','Glass cannon'],e:'tuz',i:'idea',m:1,t:()=>['+70% sebzés, de 25%-kal kevesebb életerő','+70% damage, but 25% less health']},
+ lap:{n:['Jó lapjárás','Lucky draw'],e:'villam',i:'dice',m:1,t:()=>['Ezután 4 kártyából választhatsz','Choose from 4 cards from now on']}};
+const RH_FO=[['gellert_1','Fekete macska','Black cat'],['pince_6','Óriáspatkány','Giant rat'],['gellert_2','Óriás holló','Giant raven'],['csatorna_1','Mocsári kígyó','Swamp snake'],['gellert_4','Manó','Goblin'],['sziget_6','Vadrózsa','Wild rose'],['sirkert_0','Fatuskó-manó','Stump imp'],['a_hegyek_7','Ködvándor','Mist walker'],['gellert_0','Boszorkány','Witch'],['csatorna_2','Iszaplény','Mud creature'],['a_lampa_0','Lámpagyújtó','Lamplighter'],['a_vurstli_5','Szomorú bohóc','Sad clown']];
+const RH_BO=[['a_hegyek_0','Az Izzó Agyarú','The Ember Tusk'],['a_hegyek_5','A Vörös Róka','The Red Fox'],['sziget_7','A Mohatroll','The Moss Troll'],['sziget_1','Az Indák Ura','The Lord of Vines'],['csatorna_5','A Lápi Asszony','The Bog Lady'],['gellert_5','A Gyökérgólem','The Root Golem'],['a_hegyek_8','A Favágó','The Woodcutter']];
+const RH_TR=()=>kutTestOn()&&!!(typeof ONLINE!=='undefined'&&ONLINE.user);
+let RH_MEM={cid:null,d:{}}, RH_LOCK=0;
 // a teszten bejelentkezve próba mód: a hőshöz nem írunk semmit
-function erS(){ if(!ER_TR()) return state.erdo||(state.erdo={}); if(ER_MEM.cid!==state.cid){ let d={}; try{ d=JSON.parse(localStorage.getItem('ej-erdo-t-'+state.cid)||'{}'); }catch(e){} ER_MEM={cid:state.cid,d}; } return ER_MEM.d; }
-function erSave(){ if(!ER_TR()){ save(); return; } try{ localStorage.setItem('ej-erdo-t-'+state.cid,JSON.stringify(ER_MEM.d)); }catch(e){} }
-// naponta 12 lámpás és teljes életerő
-function erGet(){ const S=erS(); if(S.day!==todayKey()){ S.day=todayKey(); S.lp=ER_LAMP; S.hp=1; } if(S.n==null) S.n=0; if(!S.t&&S.n<ER_MAPS.length) erNew(S); return S; }
-const erFull=()=>(erS().n||0)>=ER_MAPS.length, erReady=()=>!!state&&state.level>=DUNGEON_UNLOCK&&!erFull()&&(erS().day!==todayKey()||erS().lp>0);
-const erShuf=L=>{ const a=[...L]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-const ER_ST=22;
-/* 25 mező: indulás alul középen, a főellenség a felső két sorban. r: ellenség, g: pénz, l: láda, m: gomba, v: szentjánosbogár (+2 lámpás), n: nyom (megmutatja a főellenséget), o: semmi */
-function erNew(S){ const top=erShuf([0,1,2,3,4,5,9])[0], rest=erShuf(['r','r','r','r','r','g','g','g','g','g','g','l','l','m','m','m','v','n','o','o','o','o','o']), t=[]; for(let i=0;i<25;i++) t.push(i===ER_ST?'s':i===top?'b':rest.pop());
-  S.t=t; S.op=[ER_ST]; S.fo={}; S.bs=0; S.see=0; S.tr=0; S.msg=null; const F=erShuf(ER_FOES.map((_,i)=>i)); let k=0; t.forEach((x,i)=>{ if(x==='r') S.fo[i]={f:F[k++%F.length]}; }); }
-const erNb=i=>[i-ER_W,i+ER_W,i%ER_W?i-1:-1,i%ER_W<ER_W-1?i+1:-1].filter(j=>j>=0&&j<25);
-const erPass=(S,i)=>S.op.includes(i)&&!(S.t[i]==='r'&&S.fo[i])&&!(S.t[i]==='b'&&!S.bs), erCan=(S,i)=>!S.op.includes(i)&&erNb(i).some(j=>erPass(S,j));
-const erG=k=>Math.round((50+30*state.level)*k*goldMult()), erX=k=>Math.round((14+state.level*9)*k*xpMult());
-function erGive(o){ const c=[]; if(o.g){ const g=erG(o.g); if(!ER_TR()) state.gold+=g; c.push(`<span class="chip">${ic('coin','ic-gold')}+${fmt(g)} Ft</span>`); } if(o.x){ const x=erX(o.x); if(!ER_TR()) gainXp(x); c.push(`<span class="chip">${ic('xp','ic-xp')}+${fmt(x)} XP</span>`); }
-  if(o.it){ const it=genItem(state.level,null,null,o.it); if(!ER_TR()) addItem(it); c.push(`<span class="chip"><span class="item-name ${rarCls(it)}">${esc(it.name)}</span></span>`); } return c.join(''); }
-const erFx=(k,i)=>{ ER_FX={k,i}; };
-function erTap(i){ const S=erGet(); if(erFull()||!S.t[i]) return; const T=S.t[i];
-  if(S.op.includes(i)){ if((T==='r'&&S.fo[i])||(T==='b'&&!S.bs)) erFight(i); return; }
-  if(!erCan(S,i)) return; if(S.lp<1){ S.msg={t:HT('Elfogytak a lámpásaid. Éjfélkor újakat kapsz.','You are out of lanterns. You get new ones at midnight.')}; erSave(); render(); return; }
-  S.lp--; S.op.push(i); erFx('open',i); sfx('tick'); let m;
-  if(T==='g') m={i:'coin',t:HT('Pénz az avarban!','Money in the leaves!'),c:erGive({g:.5})};
-  else if(T==='l') m={i:'chest',t:HT('Egy eldugott láda!','A hidden chest!'),c:erGive({g:.3,it:Math.random()<.25?3:2})};
-  else if(T==='m'){ const b=S.hp; S.hp=Math.min(1,S.hp+.35); m={t:HT('Ehető gomba. Szerencsére.','An edible mushroom. Luckily.'),c:`<span class="chip">${ic('con','ic-hp')}${S.hp>b?`+${Math.round((S.hp-b)*100)}% ${HT('élet','health')}`:HT('Már tele volt az életed','Your health was already full')}</span>`}; }
-  else if(T==='v'){ S.lp+=2; m={t:HT('Szentjánosbogarak! Elkísérnek egy darabon.','Fireflies! They will walk with you for a while.'),c:`<span class="chip">+2 ${HT('lámpás','lanterns')}</span>`}; }
-  else if(T==='n'){ S.see=1; m={t:HT('Friss nyomok! Most már látod, hol lakik a főellenség.','Fresh tracks! Now you can see where the boss lives.')}; }
-  else if(T==='b') m={t:HT(`Megtaláltad: ${ER_MAPS[S.n].b[1]}! Ő őrzi a keretdarabot.`,`You found ${ER_MAPS[S.n].b[2]}! The frame piece is here.`)};
-  else if(T==='r') m={t:HT(`${ER_FOES[S.fo[i].f][1]} ugrott elő!`,`${ER_FOES[S.fo[i].f][2]} jumped out!`)};
-  else m={t:HT(...ER_FLAV[Math.floor(Math.random()*ER_FLAV.length)])};
-  S.msg=m; erSave(); render(); if(T==='r'){ ER_BUSY=performance.now()+900; const cid=state.cid; setTimeout(()=>{ ER_BUSY=0; if(state&&state.cid===cid&&view==='kazamata'&&kazTab==='erdo'&&!battle&&S.fo[i]) erFight(i); },850); } }
-function erFight(i){ const S=erGet(), boss=S.t[i]==='b', D=boss?ER_MAPS[S.n].b:ER_FOES[S.fo[i].f], me=jrMe(null), base=genFighter(HT(D[1],D[2]),state.level,1), want=boss?.42:.2;
-  const mk=q=>({...base,hp:Math.max(5,Math.round(base.hp*q)),fx:{...(base.fx||{}),dmg:(1+((base.fx||{}).dmg||0))*q-1}}); let lo=.02, hi=12;
-  for(let z=0;z<10;z++){ const q=Math.sqrt(lo*hi), f=mk(q); let loss=0; for(let j=0;j<22;j++){ const r=simulate(me,f), L=r.log[r.log.length-1]; loss+=r.win?1-(L?L.hA:me.hp)/me.hp:1; } if(loss/22>want) hi=q; else lo=q; }
-  const tr=boss?S.tr||0:S.fo[i].t||0, foe=mk(Math.sqrt(lo*hi)*Math.pow(.88,tr)); foe.art=`<image href="boss/${D[0]}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`;
-  const cur=Math.max(1,Math.round(me.hp*S.hp)), res=simulate({...me,hp:cur,maxHp:me.hp},foe), last=res.log[res.log.length-1]||{hA:cur}; res.replay=true; let rw='';
-  if(res.win){ S.hp=Math.max(.05,last.hA/me.hp); rw=erGive(boss?{g:4,x:4,it:3}:{g:.4,x:.7}); if(boss){ S.bs=1; S.msg=null; if(S.n===ER_MAPS.length-1){ if(!ER_TR()){ state.frames=state.frames||[]; if(!state.frames.includes('erdo')) state.frames.push('erdo'); } } } else { delete S.fo[i]; S.msg={t:HT(`${D[1]} legyőzve, szabad az út.`,`${D[2]} defeated, the way is clear.`),c:rw}; } }
-  else { S.hp=.6; if(boss) S.tr=tr+1; else S.fo[i].t=tr+1; S.msg={t:HT(`${D[1]} most erősebb volt. Kipihented magad, ő viszont elfáradt: legközelebb gyengébb lesz.`,`${D[2]} was stronger this time. You rested a bit, and they got tired: they will be weaker next time.`)}; }
-  erSave(); BATTLE_BG='jarat'; openBattle({...me},foe,res,rw); setHp(cur,foe.hp); }
-function erAct(a,i){ if(ER_BUSY>performance.now()) return; const S=erGet();
-  if(a==='t') return erTap(+i);
-  if(a==='next'){ if(!S.bs) return; S.n++; S.t=null; S.bs=0; S.see=0; S.msg=null; if(S.n<ER_MAPS.length) erNew(S); erFx('new'); sfx('bell'); }
-  else if(a==='frame') return frPreview('erdo');
-  else if(a==='nap'){ if(!kutTestOn()) return; S.lp=ER_LAMP; S.hp=1; }
-  else if(a==='ujra'){ if(!kutTestOn()) return; for(const k of Object.keys(S)) delete S[k]; }
-  erSave(); render(); }
-const ER_GOMBA='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 24c1 8-1 13-3 17 3 3 15 3 18 0-2-4-4-9-3-17z" fill="#f1e2c4" stroke="#3a2415" stroke-width="2"/><path d="M4 25C5 12 15 5 24 5s19 7 20 20c-5 4-35 4-40 0z" fill="#d0432f" stroke="#3a1410" stroke-width="2"/><path d="M8 21C10 13 16 9 22 8" stroke="#ff9b80" stroke-width="2.5" fill="none" stroke-linecap="round"/><g fill="#fff3dc"><ellipse cx="17" cy="16" rx="3.6" ry="3"/><ellipse cx="29" cy="12" rx="3" ry="2.4"/><ellipse cx="35" cy="20" rx="3.4" ry="2.6"/><ellipse cx="24" cy="22" rx="2.6" ry="2"/></g></svg>';
-const erEnd=()=>{ const d=nowB(); return now()+864e5-((d.getHours()*60+d.getMinutes())*60+d.getSeconds())*1000; };
-function erTile(S,i){ const T=S.t[i], op=S.op.includes(i), can=erCan(S,i), fx=ER_FX&&ER_FX.k==='open'&&ER_FX.i===i, v=(i*7+S.n*3)%4, tree=`<span class="er-tr v${i%3}" style="background-image:url(ui/er_fa_${v}.webp)"></span>`;
-  let c='', cls='', nm=HT('Fák','Trees');
-  if(op){ const pic=n=>`<img src="ic/${n}.webp" alt="">`;
-    if(T==='s'){ c=`<svg class="er-me" viewBox="0 0 64 64" aria-hidden="true">${artOf(state.cls,sexLook(state))}</svg>`; nm=HT('Innen indultál','You started here'); }
-    else if(T==='r'&&S.fo[i]){ c=`<img class="fo" src="boss/${ER_FOES[S.fo[i].f][0]}.webp" alt="">`; cls='foe'; nm=HT(ER_FOES[S.fo[i].f][1],ER_FOES[S.fo[i].f][2]); }
-    else if(T==='b'){ c=`<img class="fo" src="boss/${ER_MAPS[S.n].b[0]}.webp" alt="">`; cls=S.bs?'dead':'foe boss'; nm=HT(ER_MAPS[S.n].b[1],ER_MAPS[S.n].b[2]); }
-    else { c=T==='g'?pic('coin'):T==='l'?pic('chest'):T==='m'?ER_GOMBA:T==='v'?'<img src="ui/jr_tk_lampa.webp" alt="">':T==='n'?pic('paw'):T==='r'?pic('fight'):''; cls='got'; nm=HT('Felfedezve','Explored'); } }
-  else if(T==='b'&&S.see){ c=`<img class="fo gh" src="boss/${ER_MAPS[S.n].b[0]}.webp" alt="">`; }
-  return `<button class="er-t ${op?'op':''} ${can?'can':''} ${cls} ${fx?'fx':''}" ${can||cls.startsWith('foe')?`data-act="er" data-a="t" data-i="${i}"`:'disabled'} aria-label="${esc(can?HT('Felfedezem','Explore'):nm)}">${op&&!fx?'':tree}${c?`<span class="er-c">${c}</span>`:''}${can?'<span class="er-gl"></span>':''}</button>`; }
-function erFrame(n){ return `<button class="er-fr" data-act="er" data-a="frame" aria-label="${HT('A keret előnézete','Preview the frame')}"><span class="er-fi" style="--n:${n/ER_MAPS.length*360}deg"><img class="b" src="keret/erdo.webp" alt=""><img class="c" src="keret/erdo.webp" alt=""><svg viewBox="0 0 64 64" aria-hidden="true">${artOf(state.cls,sexLook(state))}</svg></span><span><b>${HT('A Rengeteg Őre','Warden of the Wildwood')}</b><small>${n>=ER_MAPS.length?HT('A keret a tiéd','The frame is yours'):HT(`${n}/${ER_MAPS.length} darab`,`${n}/${ER_MAPS.length} pieces`)}</small></span></button>`; }
-function renderErdo(){ const S=erGet(), full=erFull(), N=ER_MAPS.length, pc=Math.min(N,S.n+(S.bs?1:0)), M=full?null:ER_MAPS[S.n], first=!S.n&&S.op&&S.op.length<2;
-  const head=`<header class="er-top"><div><span class="label">${HT('Az Utolsó Utas nyomában','On the trail of The Last Passenger')}</span><h2>${HT('A Rengeteg','The Wildwood')}</h2><div class="er-pr">${ER_MAPS.map((_,i)=>`<i class="${i<pc?'on':i===S.n&&!full?'cur':''}">${i<pc?'✓':i+1}</i>`).join('')}</div></div>${erFrame(pc)}</header>`;
-  const tst=kutTestOn()?`<button class="btn er-tst" data-act="er" data-a="${full?'ujra':'nap'}">🧪 ${full?HT('Teszt: elölről','Test: start over'):HT('Teszt: 12 új lámpás','Test: 12 new lanterns')}</button>`:'';
-  if(full){ ER_FX=null; return `${kazBar()}<div class="er">${head}<section class="er-pn"><h3>${HT('Az erdő rád van bízva','The forest is in your care')}</h3><p>${HT('Mind a hét pályát bejártad, a keret a tiéd. A karakterlapon, a Kinézetnél veheted fel.','You explored all seven maps and the frame is yours. Put it on under Look on your character page.')}</p>${tst}</section></div>`; }
-  const out=S.lp<1, last=S.n===N-1, hp=Math.round(S.hp*100), foeAt=S.op.find(i=>S.t[i]==='b')!=null&&!S.bs;
-  const stat=`<section class="er-st"><div class="er-ln"><img src="ui/jr_tk_lampa.webp" alt=""><div><b>${S.lp} ${HT('lámpás','lanterns')}</b><small>${out?`${HT('Újak','New ones in')}: <em class="mono" data-until="${erEnd()}" data-j="1">${fmtHMS(erEnd()-now())}</em>`:HT('egy koppintás egyet fogyaszt','each tap uses one')}</small></div></div>
-      <div class="er-hp"><span>${ic('con','ic-hp')}${hp}%</span><u><i style="width:${hp}%"></i></u></div></section>`, side=`
-    ${S.bs?`<section class="er-pn win"><span class="label">${HT(`${ER_MAPS[S.n].b[1]} legyőzve`,`${ER_MAPS[S.n].b[2]} defeated`)}</span><h3>${last?HT('Összeállt a keret!','The frame is complete!'):HT('Megvan egy keretdarab!','You have a frame piece!')}</h3><p>${HT(...M.s)}</p>${last&&ER_TR()?`<p class="note">${HT('Ez próba volt, élesben most megkapnád a keretet.','This was a trial. On the live game you would now get the frame.')}</p>`:''}<button class="btn primary" data-act="er" data-a="next">${last?HT('Kész','Done'):HT('Tovább a következő erdőbe','On to the next forest')}</button>${last||S.lp<1?'':`<p class="note">${HT('Előtte még körülnézhetsz a maradék mezőkön.','You can still explore the remaining tiles first.')}</p>`}</section>`:''}
-    ${S.msg?`<section class="er-pn er-ms" aria-live="polite"><p>${esc(S.msg.t)}</p>${S.msg.c?`<div class="er-ch">${S.msg.c}</div>`:''}</section>`:first?`<section class="er-pn er-ms"><p>${HT('Koppints egy világító fára, és kiderül, mi van alatta. Valahol fent lakik a főellenség, ő őrzi a keretdarabot.','Tap a glowing tree to see what is under it. The boss lives somewhere at the top and guards the frame piece.')}</p></section>`:''}
-    ${foeAt?`<section class="er-pn er-ms bo"><p>${HT(`Koppints rá, ha készen állsz: ${ER_MAPS[S.n].b[1]}. A gomba gyógyít, ha kevés az életed.`,`Tap ${ER_MAPS[S.n].b[2]} when you are ready. Mushrooms heal you if your health is low.`)}</p></section>`:''}${tst}`;
-  const nw=ER_FX&&ER_FX.k==='new'; const h=`${kazBar()}<div class="er">${head}<div class="er-mn"><section class="er-bw"><div class="er-nm"><b>${S.n+1}. ${HT(...M.n)}</b></div>${stat}<div class="er-b ${nw?'nw':''}">${S.t.map((_,i)=>erTile(S,i)).join('')}<span class="er-tn" style="background:${M.c}"></span></div></section><div class="er-sd">${side}</div></div></div>`;
-  ER_FX=null; return h; }
-/*>ERJ*/
-function kazBar(){ return `<div class="mg-bar kaz-bar" role="tablist">${[['kaz','Kazamaták','kazamata'],['boss','Főgonosz','fame'],['deep','A Mélység',state.level>=DEEP_LVL?'down':'lock'],...(xmasOn()?[['xmas','❄️ Fagyott Város','gift']]:[]),['jarat',HT('Éjszakai Járat','Night Service'),'moon'],['erdo',HT('A Rengeteg','The Wildwood'),'xtree']].map(([k,l,i])=>`<button class="mg-chip ${kazTab===k?'on':''}" role="tab" data-act="kaztab" data-t="${k}" aria-selected="${kazTab===k}"><span class="mg-ic">${k==='kaz'?TAB_ICON.kazamata:ic(i)}</span>${l}${(k==='boss'&&bossReady())||(k==='jarat'&&jrReady())||(k==='erdo'&&erReady())?'<span class="mg-dot"></span>':''}</button>`).join('')}</div>`; }
+function rhS(){ if(!RH_TR()) return state.roham||(state.roham={}); if(RH_MEM.cid!==state.cid){ let d={}; try{ d=JSON.parse(localStorage.getItem('ej-roham-t-'+state.cid)||'{}'); }catch(e){} RH_MEM={cid:state.cid,d}; } return RH_MEM.d; }
+function rhSave(){ if(!RH_TR()){ save(); return; } try{ localStorage.setItem('ej-roham-t-'+state.cid,JSON.stringify(RH_MEM.d)); }catch(e){} }
+const rhUsed=()=>{ const S=rhS(); return S.day===todayKey()?S.u||0:0; }, rhLeft=()=>Math.max(0,RH_RUNS-rhUsed()), rhGot=()=>rhS().pd===todayKey(), rhPc=()=>rhS().p||0;
+// a keretdarabhoz tartozó fokozat: naponta egy darab, ezért a mai után még ugyanazon a fokozaton lehet menni
+const rhTier=()=>Math.min(RH_PC,Math.max(1,rhPc()+(rhGot()?0:1))), rhReady=()=>!!state&&state.level>=DUNGEON_UNLOCK&&(rhLeft()>0||!!rhS().run)&&rhPc()<RH_PC;
+const rhMe=c=>{ const f=jrMe(null), h=Math.round(f.hp*(1+.25*(c.ko||0))*(c.uveg?.75:1)); return {...f,hp:h}; };
+const rhShuf=L=>{ const a=[...L]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+/* alaperő: ennyiszeres gépi ellenfél viszi el kártyák nélkül az élet kb. 30%-át */
+function rhBase(){ const me=jrMe(null), b=genFighter('x',state.level,1); let lo=.02, hi=14; for(let z=0;z<11;z++){ const q=Math.sqrt(lo*hi), f=rhMk(b,q); let L=0; for(let j=0;j<24;j++){ const r=simulate(me,f), e=r.log[r.log.length-1]; L+=r.win?1-(e?e.hA:me.hp)/me.hp:1; } if(L/24>.3) hi=q; else lo=q; } return Math.sqrt(lo*hi); }
+// segítség: minden elbukott menet után 4%-kal gyengébb ellenfelek (legfeljebb 24%), amíg a keretdarab meg nem lesz
+const rhEz=()=>1-.04*Math.min(6,rhS().fl||0);
+const rhMk=(b,q)=>({...b,hp:Math.max(5,Math.round(b.hp*q)),fx:{...(b.fx||{}),dmg:(1+((b.fx||{}).dmg||0))*q-1}});
+/* nehézség: harcról harcra és fokozatonként nő; a 10. után egyre meredekebben */
+const rhQ=(i,t)=>(i<RH_N?[.62,.72,.84,.97,1.24,1.2,1.36,1.52,1.7,2.12][i]:2.12*Math.pow(1.13,i-RH_N+1))*(1.5+.06*(t-1));
+function rhOffer(R){ const n=R.c.lap?4:3, L=rhShuf(Object.keys(RH_C).filter(k=>(R.c[k]||0)<RH_C[k].m)); const own=L.filter(k=>R.c[k]), a=L.slice(0,n); if(own.length&&!a.some(k=>R.c[k])&&Math.random()<.45) a[Math.floor(Math.random()*n)]=own[0]; return a; }
+function rhFoe(R){ const i=R.i, D=i%RH_N===RH_N-1?RH_BO[(R.t-1+Math.floor(i/RH_N))%RH_BO.length]:RH_FO[R.fo[i%RH_FO.length]]; return D; }
+function rhStart(){ const S=rhS(); if(S.run||rhLeft()<1) return; const u=rhUsed(); S.day=todayKey(); S.u=u+1; S.last=null; const R=S.run={t:rhTier(),i:0,hp:1,c:{},fo:rhShuf(RH_FO.map((_,i)=>i)),q:rhBase(),ez:rhEz(),st:'pick',g:0,x:0,it:[],rv:0,kl:0}; R.o=rhOffer(R); rhSave(); sfx('bell'); rhShow(); }
+/* saját harcszámítás a kártyák hatásaival; a napló bejegyzései a meglévő harcanimációval futnak, az rh mező a különleges hatás */
+function rhSim(me,foe,c,hp0,R){ const M=me.hp, mB=foe.hp, l=k=>c[k]||0, log=[]; let hA=hp0, hB=mB, sh=Math.round(M*.10*l('pajzs')), nh=0, mom=0, t=l('raj')||Math.random()<.5?0:1, frz=0, n=0; const boss=foe.boss;
+  const put=o=>{ log.push({dmg:0,side:0,hA,hB,...o}); n++; }, hurt=d=>{ hB=Math.max(0,hB-d); }, heal=v=>{ const h=Math.min(M,hA+v)-hA; hA+=h; return h; };
+  while(hA>0&&hB>0&&n<260){ if(!t){ let k=0; do{ const r=strike(me,foe,k>0); if(r.dmg){ let d=r.dmg; if(!r.crit&&Math.random()<.2*l('szem')){ d*=2+((me.fx||{}).critx||0); r.crit=true; } if(r.crit) d*=1+.5*l('krit')+.2*l('szem'); d*=(1+.25*l('utes'))*(c.uveg?1.7:1)*(1+mom*.12*l('lend'))*(l('duh')&&hA<M*.5?1+.5*l('duh'):1); let tag=null; if(!nh&&l('raj')){ d*=1+.5*l('raj'); tag='raj'; } nh++; mom++; d=Math.max(1,Math.round(d)); const hit=Math.min(d,hB); hurt(d); const g=l('ver')?heal(Math.round(hit*.09*l('ver'))):0; put({dmg:d,crit:r.crit,extra:k>0,heal:g||undefined,rh:tag});
+          if(hB>0&&l('villam')&&nh%2===0){ const z=Math.max(1,Math.round(d*.75*l('villam'))); hurt(z); put({dmg:z,extra:true,rh:'villam'}); }
+          if(hB>0&&l('hoher')&&hB<mB*(.12+.1*l('hoher'))*(boss?.5:1)){ const z=hB; hurt(z); put({dmg:z,extra:true,crit:true,rh:'hoher'}); }
+          if(hB>0&&!frz&&Math.random()<.18*l('fagy')){ frz=1; put({dmg:0,rh:'fagy',fxo:1}); } } else put({...r,extra:k>0}); k++; }while(hB>0&&k<4&&Math.random()<(k===1?((CLASSES[me.cls].hits||1)>1?1:0)+((me.fx||{}).extra||0)+.2*l('dupla'):.2*l('dupla')*.5));
+      if(hB>0&&l('tuz')){ const z=Math.max(1,Math.round(mB*.03*l('tuz')*(boss?.6:1))); hurt(z); put({dmg:z,rh:'tuz',fxo:1}); } }
+    else if(frz){ frz=0; put({side:1,dmg:0,rh:'ki',fxo:1}); }
+    else { if(Math.random()<.14*l('kod')) put({side:1,dodge:true}); else { const r=strike(foe,me); if(!r.dmg) put({...r,side:1}); else { let d=Math.max(1,Math.round(r.dmg*Math.pow(1-.14,l('vas')))); const ab=Math.min(sh,d); sh-=ab; d-=ab; hA=Math.max(0,hA-d); let rv=0; if(hA<=0&&c.esely&&!R.rv){ R.rv=1; hA=Math.round(M*.4); rv=1; } const th=l('szeg')?Math.max(1,Math.round(r.dmg*.4*l('szeg'))):0; if(th&&hA>0) hurt(th); put({side:1,dmg:d,crit:r.crit,thorns:th&&hA>0?th:undefined,rh:rv?'esely':ab?'pajzs':undefined,ab}); } } }
+    t=1-t; }
+  if(hA>0&&hB>0){ if(hA/M>=hB/mB){ const d=hB; hB=0; put({dmg:d,finish:true}); } else { const d=hA; hA=0; put({side:1,dmg:d,finish:true}); } }
+  return {log,win:hB<=0,hA,hB}; }
+function rhFight(){ const S=rhS(), R=S.run; if(!R||R.st!=='fight') return; const D=rhFoe(R), boss=R.i%RH_N===RH_N-1, me=rhMe(R.c), foe=rhMk(genFighter(HT(D[1],D[2]),state.level,1),R.q*rhQ(R.i,R.t)*(R.ez||1)); foe.boss=boss; foe.art=`<image href="boss/${D[0]}.webp" x="1" y="2" width="62" height="62" preserveAspectRatio="xMidYMid meet"/>`;
+  const cur=Math.max(1,Math.round(me.hp*R.hp)), res=rhSim(me,foe,R.c,cur,R); res.replay=true; let rw='';
+  if(res.win){ R.i++; R.hp=Math.min(1,res.hA/me.hp+.14+.12*(R.c.lakoma||0)); const g=Math.round((50+30*state.level)*.3*goldMult()), x=Math.round((14+state.level*9)*.45*xpMult()); R.g+=g; R.x+=x; rw=`<span class="chip">${ic('coin','ic-gold')}+${fmt(g)} Ft</span><span class="chip">${ic('xp','ic-xp')}+${fmt(x)} XP</span>`;
+    if(R.i===5||R.i===RH_N){ const it=genItem(state.level,null,null,R.i===5?2:3); R.it.push(it); rw+=`<span class="chip"><span class="item-name ${rarCls(it)}">${esc(it.name)}</span></span>`; }
+    if(R.i===RH_N){ R.st='top'; if(!rhGot()&&rhPc()<RH_PC){ S.p=rhPc()+1; S.fl=0; S.pd=todayKey(); R.pc=S.p; if(S.p>=RH_PC&&!RH_TR()){ state.frames=state.frames||[]; if(!state.frames.includes('erdo')) state.frames.push('erdo'); } } }
+    else { R.st='pick'; R.o=rhOffer(R); } }
+  else R.st='over';
+  if(R.i>(S.best||0)) S.best=R.i; rhSave(); BATTLE_BG=boss?'ejfel':'jarat'; openBattle(me,foe,res,rw); if(battle){ battle.rh={c:{...R.c},n:R.i+(res.win?0:1)}; rhGlow(battle.rh.c); setHp(cur,foe.hp); } }
+// a menet vége: a jutalom ilyenkor kerül a hőshöz
+function rhEnd(){ const S=rhS(), R=S.run; if(!R) return; if(R.i<RH_N&&!rhGot()) S.fl=(S.fl||0)+1; if(!RH_TR()){ state.gold+=R.g; R.it.forEach(it=>addItem(it)); } S.last={n:R.i,g:R.g,x:R.x,it:R.it,pc:R.pc||0,t:R.t,c:R.c,tr:RH_TR()}; S.run=null; if(!RH_TR()) gainXp(R.x); rhSave(); }
+function rhAct(a,el){ const S=rhS(), R=S.run; if(performance.now()<RH_LOCK) return;
+  if(a==='start') return rhStart();
+  if(a==='cont') return R?rhShow():null;
+  if(a==='frame') return frPreview('erdo');
+  if(a==='pick'){ const k=el.dataset.k; if(!R||R.st!=='pick'||!R.o.includes(k)) return; RH_LOCK=performance.now()+430; const f0=rhMe(R.c).hp; R.c[k]=(R.c[k]||0)+1; if(k==='ko') R.hp=Math.min(1,(R.hp*f0+f0*.25)/rhMe(R.c).hp); R.st='fight'; R.o=null; rhSave(); sfx('equip'); const box=document.querySelector('.rh-cs'); if(box){ box.classList.add('done'); el.classList.add('ch'); } const cid=state.cid; setTimeout(()=>{ if(state&&state.cid===cid&&!battle) rhFight(); },RM?60:430); return; }
+  if(a==='go'){ if(R&&R.st==='fight') rhFight(); return; }
+  if(a==='tovabb'){ if(R&&R.st==='top'){ R.st='pick'; R.o=rhOffer(R); rhSave(); rhShow(); } return; }
+  if(a==='vege'){ rhEnd(); rhShow(); return; }
+  if(a==='bezar'){ $('#overlay-root').innerHTML=''; render(); return; }
+  if(a==='nap'&&kutTestOn()){ S.u=0; S.pd=null; S.last=null; rhSave(); render(); return; }
+  if(a==='ujra'&&kutTestOn()){ for(const k of Object.keys(S)) delete S[k]; rhSave(); render(); } }
+// harc után a következő kártyaválasztás (vagy az összegzés) nyílik meg
+function rhAfter(){ const R=rhS().run; if(!R) return; if(R.st==='over') rhEnd(); rhShow(); }
+const RH_SK='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4C12 4 6 12 6 22c0 6 3 10 7 12v6c0 2 1 4 3 4h16c2 0 3-2 3-4v-6c4-2 7-6 7-12C42 12 36 4 24 4z" fill="#efe9ff" stroke="#1d1433" stroke-width="2.5"/><ellipse cx="16.5" cy="23" rx="5" ry="5.8" fill="#1d1433"/><ellipse cx="31.5" cy="23" rx="5" ry="5.8" fill="#1d1433"/><path d="M24 28l-3 6h6zM19 38v6M24 38v6M29 38v6" fill="#1d1433" stroke="#1d1433" stroke-width="2"/></svg>';
+const RH_VI='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 3L9 27h12l-4 18 22-27H26z" fill="#ffe14d" stroke="#4a2f00" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+const rhIc=k=>k==='hoher'?RH_SK:k==='villam'?RH_VI:`<img src="ic/${RH_C[k].i}.webp" alt="">`;
+function rhCard(R,k){ const C=RH_C[k], l=(R.c[k]||0)+1; return `<button class="rh-c" style="--e:${RH_EL[C.e]}" data-act="rh" data-a="pick" data-k="${k}"><span class="rh-ci">${rhIc(k)}</span><span class="rh-ct"><b>${HT(...C.n)}</b><span>${HT(...C.t(l))}</span>${C.m>1?`<i class="rh-lv" aria-label="${HT(`${l}. szint a ${C.m}-ból`,`level ${l} of ${C.m}`)}">${[...Array(C.m)].map((_,i)=>`<u class="${i<l?'on':''}"></u>`).join('')}</i>`:''}</span></button>`; }
+const rhMini=c=>Object.keys(c).length?`<div class="rh-mn">${Object.entries(c).map(([k,l])=>`<span style="--e:${RH_EL[RH_C[k].e]}" title="${esc(HT(...RH_C[k].n))}: ${esc(HT(...RH_C[k].t(l)))}">${rhIc(k)}${l>1?`<b>${l}</b>`:''}</span>`).join('')}</div>`:'';
+function rhLad(R){ const b=Math.floor((R.i-(R.st==='top'?1:0))/RH_N)*RH_N, at=R.st==='top'?RH_N:R.i-b; return `<div class="rh-ld" aria-label="${HT(`${R.i} győzelem`,`${R.i} wins`)}">${[...Array(RH_N)].map((_,i)=>`<i class="${i<at?'on':i===at&&R.st!=='over'?'cur':''} ${i===RH_N-1?'bo':''}">${i===RH_N-1?RH_SK:b+i+1}</i>`).join('')}</div>`; }
+const rhOv=(h,c='')=>`<div class="overlay rh-ov ${c}" role="dialog" aria-label="${HT('Éjszakai Roham','Night Rush')}"><div class="rh-in">${h}</div></div>`;
+function rhShow(){ const S=rhS(), R=S.run, L=S.last; battle=null; if(!R&&!L){ $('#overlay-root').innerHTML=''; render(); return; }
+  if(!R){ const w=L.n>=RH_N; $('#overlay-root').innerHTML=rhOv(`<span class="label">${HT(`${L.t}. fokozat`,`Rank ${L.t}`)}</span><h2>${w?HT('Végigértél a Rohamon!','You made it through the Rush!'):HT('Itt ért véget a menet','The run ends here')}</h2><div class="rh-big"><b>${L.n}</b><small>${HT('legyőzött szörny','monsters beaten')}</small></div>${L.pc?`<div class="rh-pc">${rhFr(L.pc)}<b>${L.pc>=RH_PC?HT('Összeállt A Rengeteg Őre keret!','The Warden of the Wildwood frame is complete!'):HT(`Megvan a ${L.pc}. keretdarab!`,`You got frame piece ${L.pc}!`)}</b></div>`:''}<div class="rh-ch"><span class="chip">${ic('coin','ic-gold')}+${fmt(L.g)} Ft</span><span class="chip">${ic('xp','ic-xp')}+${fmt(L.x)} XP</span>${L.it.map(it=>`<span class="chip"><span class="item-name ${rarCls(it)}">${esc(it.name)}</span></span>`).join('')}</div>${rhMini(L.c)}${!w?`<p>${HT('Amit összeszedtél, a tiéd. A kártyák minden menetben mások.','You keep what you earned. The cards are different every run.')}</p>`:''}${L.tr?`<p class="note">${HT('Ez próba volt, a hősöd nem kapta meg.','This was a trial, nothing was added to your hero.')}</p>`:''}<button class="btn primary" data-act="rh" data-a="bezar">${HT('Rendben','OK')}</button>`,w?'win':''); sfx(w?'fanfare':'down'); render(); return; }
+  const hp=Math.round(R.hp*100), top=`<div class="rh-tp">${rhLad(R)}<div class="rh-hp"><span>${ic('con','ic-hp')}${hp}%</span><u><i style="width:${hp}%"></i></u></div></div>`, D=R.st==='top'?null:rhFoe(R), nx=D?`<div class="rh-nx"><img src="boss/${D[0]}.webp" alt=""><span><small>${R.i%RH_N===RH_N-1?HT('Főellenség következik','Boss next'):HT(`${R.i+1}. harc`,`Fight ${R.i+1}`)}</small><b>${HT(D[1],D[2])}</b></span></div>`:'';
+  if(R.st==='top') $('#overlay-root').innerHTML=rhOv(`${top}<h2>${HT('Tíz győzelem!','Ten wins!')}</h2>${R.pc?`<div class="rh-pc">${rhFr(R.pc)}<b>${R.pc>=RH_PC?HT('Összeállt A Rengeteg Őre keret!','The Warden of the Wildwood frame is complete!'):HT(`Megvan a ${R.pc}. keretdarab!`,`You got frame piece ${R.pc}!`)}</b></div>`:`<p>${rhPc()>=RH_PC?HT('A keret már a tiéd, a zsákmány most is jár.','The frame is already yours, you still get the loot.'):HT('A mai keretdarab már megvan, a következő holnap szerezhető.','You already have today’s piece, the next one opens tomorrow.')}</p>`}<p>${HT('Megállhatsz itt, vagy mehetsz tovább a rekordért. A jutalmadat már nem veszítheted el.','You can stop here or go on for the record. You cannot lose your reward any more.')}</p>${rhMini(R.c)}<div class="rh-bt"><button class="btn primary" data-act="rh" data-a="vege">${HT('Megállok','Stop here')}</button><button class="btn" data-act="rh" data-a="tovabb">${HT('Megyek a rekordért','Go for the record')}</button></div>`,'win');
+  else if(R.st==='pick') $('#overlay-root').innerHTML=rhOv(`${top}<h2>${R.i?HT('Válassz egy kártyát','Choose a card'):HT('Az első kártyád','Your first card')}</h2><div class="rh-cs n${R.o.length}">${R.o.map(k=>rhCard(R,k)).join('')}</div>${nx}${rhMini(R.c)}`);
+  else $('#overlay-root').innerHTML=rhOv(`${top}${nx}${rhMini(R.c)}<button class="btn primary" data-act="rh" data-a="go">${ic('fight')}${HT('Harc','Fight')}</button>`); }
+/* a hős fénye a harcban: a felvett kártyák két leggyakoribb eleméből */
+function rhGlow(c){ const n={}; for(const k in c) n[RH_C[k].e]=(n[RH_C[k].e]||0)+c[k]; const L=Object.entries(n).sort((a,b)=>b[1]-a[1]), pw=$('#fa .pw'); if(!L.length||!pw) return; const s=Math.min(1,L.reduce((a,x)=>a+x[1],0)/10); pw.classList.add('rh-gl'); pw.style.setProperty('--e1',RH_EL[L[0][0]]); pw.style.setProperty('--e2',RH_EL[(L[1]||L[0])[0]]); pw.style.setProperty('--s',s.toFixed(2)); pw.insertAdjacentHTML('afterbegin','<span class="rh-au" aria-hidden="true"></span>'); const b=$('#fa'); b.insertAdjacentHTML('beforeend',rhMini(c)); }
+/* különleges hatások látványa */
+function rhFxPlay(e){ const T={villam:['VILLÁM','LIGHTNING'],tuz:['ÉG','BURNS'],fagy:['LEFAGYOTT','FROZEN'],ki:['kimarad','skips'],hoher:['HÓHÉR','EXECUTED'],raj:['RAJTAÜTÉS','AMBUSH'],esely:['FELÁLL!','GETS UP!'],pajzs:['pajzs','shield']}[e.rh]; if(!T) return; const dp=$(e.rh==='esely'||e.rh==='pajzs'?'#fa .pw':'#fb .pw'); if(!dp) return; const col={villam:RH_EL.villam,tuz:RH_EL.tuz,fagy:RH_EL.jeg,ki:RH_EL.jeg,hoher:RH_EL.arny,raj:RH_EL.arny,esely:RH_EL.villam,pajzs:RH_EL.jeg}[e.rh];
+  const t=document.createElement('span'); t.className='rh-tx'; t.style.color=col; t.textContent=HT(...T)+(e.fxo&&e.dmg?` −${e.dmg}`:''); dp.appendChild(t); setTimeout(()=>t.remove(),1000); if(RM) return;
+  const f=document.createElement('span'); f.className='rh-f '+e.rh; f.innerHTML=e.rh==='villam'?'<svg viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M58 0L30 92h24L36 200 78 78H52L74 0z" fill="#fffbe0" stroke="#ffe14d" stroke-width="5" stroke-linejoin="round"/></svg>':''; dp.appendChild(f); setTimeout(()=>f.remove(),620); }
+function rhFr(n){ return `<span class="rh-fi" style="--n:${n/RH_PC*360}deg"><img class="b" src="keret/erdo.webp" alt=""><img class="c" src="keret/erdo.webp" alt=""><svg viewBox="0 0 64 64" aria-hidden="true">${artOf(state.cls,sexLook(state))}</svg></span>`; }
+function renderRoham(){ const S=rhS(), p=rhPc(), t=rhTier(), left=rhLeft(), R=S.run, full=p>=RH_PC, B=RH_BO[t-1];
+  return `${kazBar()}<div class="rh"><section class="rh-hd"><img class="rh-bs" src="boss/${B[0]}.webp" alt=""><div class="rh-hx"><span class="label">${HT(`${t}. fokozat a 7-ből`,`Rank ${t} of 7`)}</span><h2>${HT('Éjszakai Roham','Night Rush')}</h2><p>${HT(`Tíz harc egymás után, a végén vár: ${B[1]}. Minden győzelem után választasz egy kártyát, ami a menet végéig erősít.`,`Ten fights in a row, with ${B[2]} waiting at the end. After every win you choose a card that makes you stronger until the run ends.`)}</p>
+    ${R?`<button class="btn primary rh-go" data-act="rh" data-a="cont">${ic('fight')}${HT(`Folytatom (${R.i} győzelem)`,`Continue (${R.i} wins)`)}</button>`:left?`<button class="btn primary rh-go" data-act="rh" data-a="start">${ic('fight')}${HT('Indulhat a Roham','Start the Rush')}</button>`:`<div class="jr-wait">${ic('clock')}<span>${HT('Mára elfogytak a menetek. Újak','No runs left today. New ones in')}: <em class="mono" data-until="${rhMid()}" data-j="1">${fmtHMS(rhMid()-now())}</em></span></div>`}
+    <div class="rh-tr"><span class="rh-dt">${[...Array(RH_RUNS)].map((_,i)=>`<i class="${i<left?'on':''}"></i>`).join('')}</span>${HT(`Ma még ${left} menet`,`${left} runs left today`)}${S.best?` · ${HT('Rekordod','Your record')}: <b>${S.best}</b>`:''}</div></div></section>
+    <section class="rh-kr"><button class="rh-fb" data-act="rh" data-a="frame" aria-label="${HT('A keret előnézete','Preview the frame')}">${rhFr(p)}</button><div><h3>${HT('A Rengeteg Őre keret','Warden of the Wildwood frame')}</h3><p>${full?HT('Mind a hét darab megvan, a keret a tiéd.','You have all seven pieces, the frame is yours.'):rhGot()?HT('A mai darab megvan. A következő holnaptól szerezhető, egy fokozattal nehezebben.','You have today’s piece. The next one opens tomorrow, one rank harder.'):HT(`A ${t}. darabért nyerd meg mind a tíz harcot. Naponta egy darab szerezhető.${S.fl?` Az ellenfelek most ${4*Math.min(6,S.fl)}%-kal gyengébbek, mert legutóbb nem sikerült.`:''}`,`Win all ten fights to earn piece ${t}. You can earn one piece a day.${S.fl?` Enemies are ${4*Math.min(6,S.fl)}% weaker now, because the last tries failed.`:''}`)}</p><div class="rh-ps">${[...Array(RH_PC)].map((_,i)=>`<i class="${i<p?'on':i===p?'cur':''}">${i<p?'✓':i+1}</i>`).join('')}</div></div></section>
+    <details class="rh-al"><summary>${HT(`Milyen kártyák vannak? (${Object.keys(RH_C).length})`,`Which cards are there? (${Object.keys(RH_C).length})`)}</summary><div class="rh-gr">${Object.keys(RH_C).map(k=>`<div style="--e:${RH_EL[RH_C[k].e]}"><span class="rh-ci">${rhIc(k)}</span><span><b>${HT(...RH_C[k].n)}</b><small>${HT(...RH_C[k].t(1))}</small></span></div>`).join('')}</div></details>
+    ${kutTestOn()?`<div class="rh-ts"><button class="btn small" data-act="rh" data-a="nap">🧪 ${HT('Teszt: következő nap','Test: next day')}</button><button class="btn small" data-act="rh" data-a="ujra">${HT('Teszt: elölről','Test: start over')}</button></div>`:''}</div>`; }
+const rhMid=()=>{ const d=nowB(); return now()+864e5-((d.getHours()*60+d.getMinutes())*60+d.getSeconds())*1000; };
+/*>RHJ*/
+function kazBar(){ return `<div class="mg-bar kaz-bar" role="tablist">${[['kaz','Kazamaták','kazamata'],['boss','Főgonosz','fame'],['deep','A Mélység',state.level>=DEEP_LVL?'down':'lock'],...(xmasOn()?[['xmas','❄️ Fagyott Város','gift']]:[]),['jarat',HT('Éjszakai Járat','Night Service'),'moon'],['roham',HT('Éjszakai Roham','Night Rush'),'fire']].map(([k,l,i])=>`<button class="mg-chip ${kazTab===k?'on':''}" role="tab" data-act="kaztab" data-t="${k}" aria-selected="${kazTab===k}"><span class="mg-ic">${k==='kaz'?TAB_ICON.kazamata:ic(i)}</span>${l}${(k==='boss'&&bossReady())||(k==='jarat'&&jrReady())||(k==='roham'&&rhReady())?'<span class="mg-dot"></span>':''}</button>`).join('')}</div>`; }
 function renderKazamata(){
   if(kazTab==='boss') return renderBoss();
   if(kazTab==='deep') return renderDeep();
   if(kazTab==='jarat') return renderJarat();
-  if(kazTab==='erdo') return renderErdo();
+  if(kazTab==='roham') return renderRoham();
   if(kazTab==='xmas'&&xmasOn()) return renderXmas();
   const left=Math.max(0,(state.dungeonReadyAt||0)-now()), wi=KZW!=null?KZW:kzFront(), en=KZ_ENTER; KZ_ENTER=false;
   let html=`${kazBar()}<div class="kz ${en?'enter':''}">`;
@@ -7919,11 +7944,12 @@ async function stepBattle(){
   if(B.i>=B.res.log.length){ B.guild?gwDuelEnd():endBattle(); return; }
   const e=B.res.log[B.i++], k=B.k;
   // long guild duels: animate the opening blows, then let the rest run quickly
-  const fast=kutFast(B); const lim=fast?1:B.kut!=null||B.e&&B.e.kut?6:10; if(!(B.guild&&B.i>lim)) await playFx(e); else if(B.i%4===0) sfx('hit');
+  const rq=!!B.rh; if(e.rh) rhFxPlay(e); if(rq&&e.fxo){ setHp(e.hA,e.hB); if(e.dmg) sfx('hit'); B.timer=setTimeout(stepBattle,RM?120:B.i>16?60:260); return; }
+  const fast=kutFast(B); const lim=fast?1:B.kut!=null||B.e&&B.e.kut?6:10; if(!(B.guild&&B.i>lim)&&!(rq&&B.i>14&&!e.rh)) await playFx(e); else if(B.i%4===0) sfx('hit');
   if(battle!==B||B.ended||B.k!==k) return;
   $('#blog').insertAdjacentHTML('beforeend', logLine(e,B.a,B.b)); $('#blog').scrollTop=1e6;
   setHp(e.hA,e.hB);
-  B.timer=setTimeout(stepBattle, RM?320:fast?(B.i>1?40:200):B.guild?(B.i>lim?(lim<10?60:110):400):B.i>24?220:560);
+  B.timer=setTimeout(stepBattle, RM?320:rq?(B.i>14?70:300):fast?(B.i>1?40:200):B.guild?(B.i>lim?(lim<10?60:110):400):B.i>24?220:560);
 }
 
 /* ---- battle effects ---- */
@@ -8109,10 +8135,10 @@ function endBattle(){
   winEl.querySelector('.port').classList.add('win');
   sfx('ko'); setTimeout(()=>sfx(B.res.win?'win':'lose'),900); if(B.res.ejfDrop) setTimeout(()=>sfx('special'),1500); { const m=B.rewardsHtml.match(/loot-card lr(\d)/); if(m&&+m[1]>=2){ setTimeout(()=>sfx('special'),1700); } else if(m) setTimeout(()=>sfx('equip'),750); }
   { const b=$('.bf-banner'); if(b&&!RM){ b.className='bf-banner end '+(B.res.win?'win':'lose'); bfPos(b); b.textContent=B.res.win?HT('GYŐZELEM!','VICTORY!'):HT('VERESÉG','DEFEAT'); b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(2.4) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}); } }
-  $('#bend').innerHTML=`<div class="result ${B.res.win?'win':'lose'}">${B.res.win?'Győzelem!':'Vereség'}</div><div class="rewards">${B.rewardsHtml}</div><button class="btn primary" data-act="closebattle">Tovább</button>`;
+  $('#bend').innerHTML=`<div class="result ${B.res.win?'win':'lose'}">${B.res.win?'Győzelem!':'Vereség'}</div><div class="rewards">${B.rewardsHtml}</div><button class="btn primary" data-act="closebattle">${B.rh&&B.res.win?B.rh.n===RH_N?HT('Megvan a tizedik!','That was the tenth!'):HT('Jöhet a kártya','Pick a card'):'Tovább'}</button>`;
   if(B.res.win) setTimeout(()=>coinBurst($('#bend .result')),120);
 }
-function closeBattle(){ if(battle){ clearTimeout(battle.timer); battle=null; $('#overlay-root').innerHTML=''; } render(); if(SKIN_WIN){ const k=SKIN_WIN; SKIN_WIN=null; setTimeout(()=>showSkinWin(k),150); return; } if(state&&state.pendingDawn){ state.pendingDawn=false; save(); showDawn(); } }
+function closeBattle(){ const rh=battle&&battle.rh; if(battle){ clearTimeout(battle.timer); battle=null; $('#overlay-root').innerHTML=''; } if(rh){ rhAfter(); return; } render(); if(SKIN_WIN){ const k=SKIN_WIN; SKIN_WIN=null; setTimeout(()=>showSkinWin(k),150); return; } if(state&&state.pendingDawn){ state.pendingDawn=false; save(); showDawn(); } }
 function showDawn(){
   sfx('levelup');
   $('#overlay-root').innerHTML=`<div class="overlay lv-overlay" role="dialog" aria-label="Hajnal"><div class="lv-card dawn-card">
@@ -8712,7 +8738,7 @@ document.addEventListener('click',e=>{
     case 'instab': if(INSPECT){ const t=el.dataset.t; INSPECT.tab=INSPECT.tab===t?null:t; const sc=$('.ins-card')?.scrollTop||0; renderInspect(); const c=$('.ins-card'); if(c) c.scrollTop=sc; } return;
     case 'replay': playReplay(el.dataset.id); return;
     case 'mondung': openMonDung(id,+el.dataset.i||0); return;
-    case 'er': erAct(el.dataset.a,el.dataset.i); return;
+    case 'rh': rhAct(el.dataset.a,el); return;
     case 'jr': jrAct(el.dataset.a,el.dataset.i); return;
     case 'kzw': KZW=+el.dataset.w; KZ_SEL=null; KZ_ENTER=true; sfx('tick'); { const y=scrollY; render(); window.scrollTo(0,el.closest('.kz-rail')?y:0); } return;
     case 'kzn': KZ_SEL=id; sfx('tick'); if(kzWide()){ const y=scrollY; render(); window.scrollTo(0,y); } else kzModal(id); return;
@@ -8728,7 +8754,7 @@ document.addEventListener('click',e=>{
     case 'bosshit': if(el.disabled) return; el.disabled=true; bossAttackFresh(el.dataset.pog); return;
     case 'bossclaim': claimBoss(); return;
     case 'arenatab': arenaTab=el.dataset.t; render(); window.scrollTo(0,0); return;
-    case 'kaztab': kazTab=el.dataset.t; KZW=null; KZ_SEL=null; render(); window.scrollTo(0,0); if(kazTab==='erdo'&&innerWidth<821){ const e=document.querySelector('.er-mn')||document.querySelector('.er'); if(e) scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-100)); } return;
+    case 'kaztab': kazTab=el.dataset.t; KZW=null; KZ_SEL=null; render(); window.scrollTo(0,0); return;
     case 'rangtab': RANG.tab=el.dataset.t; RANG.needC=true; render(); return;
     case 'rangclear': RANG.q=''; render(); { const i=$('#rsearch'); if(i) i.focus(); } return;
     case 'openwheel': openWheel(); return;
